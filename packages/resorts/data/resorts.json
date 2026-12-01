@@ -21,7 +21,11 @@
       "statusUrl": "https://www.arapahoebasin.com/snow-report/#terrainAndLiftStatus",
       "snowReportUrl": "https://www.arapahoebasin.com/snow-report/",
       "webcamsUrl": "https://www.arapahoebasin.com/mountain-cams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["1e281ff389476a82150ad7ef7be5f1ea48edd5e5"],
+        "wikidataId": "Q4784196",
+        "osmIds": ["way/461239598"]
+      },
       "camera": { "center": [-105.8745, 39.63232], "zoom": 14, "pitch": 60, "bearing": 180 },
       "weatherPoints": {
         "base": [-105.87486, 39.64117, 3206],
@@ -40,7 +44,13 @@
       "elevation": { "base": 2134, "summit": 2684 },
       "website": "https://www.bigbearmountainresort.com",
       "webcamsUrl": "https://www.bigbearmountainresort.com/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": [
+          "553e5c0881466894501e5f56ab41ba951300fc75",
+          "78bac1237b378a398d712ba2cc962ddf9d1c6479"
+        ],
+        "osmIds": ["relation/4642556", "relation/4642684"]
+      },
       "camera": { "center": [-116.86827, 34.2224], "zoom": 13.5, "pitch": 60, "bearing": 130 },
       "weatherPoints": {
         "base": [-116.88572, 34.23458, 2134],
@@ -61,7 +71,11 @@
       "statusUrl": "https://www.bluemountain.ca/mountain/mountain-report",
       "snowReportUrl": "https://www.bluemountain.ca/mountain/mountain-report",
       "webcamsUrl": "https://www.bluemountain.ca/mountain/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["c5f70b639b76f6496d08a74e0691d5d71836cb4d"],
+        "wikidataId": "Q4929499",
+        "osmIds": ["way/1040649718"]
+      },
       "camera": { "center": [-80.31523, 44.49713], "zoom": 14, "pitch": 60, "bearing": 195 },
       "weatherPoints": {
         "base": [-80.31319, 44.50219, 230],
@@ -82,7 +96,11 @@
       "statusUrl": "https://www.coppercolorado.com/the-mountain/trail-lift-info/winter-trail-report/",
       "snowReportUrl": "https://www.coppercolorado.com/the-mountain/conditions-weather/snow-report/",
       "webcamsUrl": "https://www.coppercolorado.com/the-mountain/webcams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["0bab3102857cf4c7243d3db844c283a24413fa28"],
+        "wikidataId": "Q2362338",
+        "osmIds": ["way/531005986"]
+      },
       "camera": { "center": [-106.15146, 39.48527], "zoom": 14, "pitch": 60, "bearing": 195 },
       "weatherPoints": {
         "base": [-106.146, 39.49878, 2960],
@@ -103,7 +121,11 @@
       "statusUrl": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams",
       "snowReportUrl": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams",
       "webcamsUrl": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["89f555b5b8a62c0c002adaa796997b635f38e6da"],
+        "wikidataId": "Q1624333",
+        "osmIds": ["relation/11518092"]
+      },
       "camera": { "center": [-121.48947, 46.93155], "zoom": 14, "pitch": 60, "bearing": 255 },
       "weatherPoints": {
         "base": [-121.47423, 46.93482, 1341],
@@ -124,7 +146,10 @@
       "statusUrl": "https://www.eldora.com/the-mountain/current-conditions/trail-lift-status/",
       "snowReportUrl": "https://www.eldora.com/the-mountain/current-conditions/snow-report-weather/",
       "webcamsUrl": "https://www.eldora.com/the-mountain/current-conditions/webcams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["a2909bf21b379e545b5be4f1dbe9b6c334e9e41c"],
+        "osmIds": ["way/427517284"]
+      },
       "camera": { "center": [-105.60348, 39.94522], "zoom": 14, "pitch": 60, "bearing": 220 },
       "weatherPoints": {
         "base": [-105.59926, 39.9493, 2804],
@@ -145,7 +170,10 @@
       "statusUrl": "https://www.junemountain.com/mountain-information/mountain-report",
       "snowReportUrl": "https://www.junemountain.com/mountain-information/mountain-report",
       "webcamsUrl": "https://www.junemountain.com/mountain-information/live-cams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["1f94daed2b308fa325be064eebc82535fcc3861b"],
+        "osmIds": ["relation/4639999"]
+      },
       "camera": { "center": [-119.08141, 37.7541], "zoom": 13.75, "pitch": 60, "bearing": 155 },
       "weatherPoints": {
         "base": [-119.08976, 37.76792, 2300],
@@ -165,7 +193,10 @@
       "website": "https://www.mammothmountain.com",
       "statusUrl": "https://www.mammothmountain.com/on-the-mountain/mountain-report",
       "snowReportUrl": "https://www.mammothmountain.com/on-the-mountain/mountain-report",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["ba4944ecd2e640acedf666287f228427b607680e"],
+        "osmIds": ["way/682231907"]
+      },
       "camera": { "center": [-119.00925, 37.64034], "zoom": 13.25, "pitch": 60, "bearing": 245 },
       "weatherPoints": {
         "base": [-118.98528, 37.65003, 2424],
@@ -186,7 +217,14 @@
       "statusUrl": "https://www.palisadestahoe.com/mountain-information/mountain-report",
       "snowReportUrl": "https://www.palisadestahoe.com/mountain-information/mountain-report",
       "webcamsUrl": "https://www.palisadestahoe.com/mountain-information/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": [
+          "01fc91766cf1ba8156fdc3d233e90205b0dd3001",
+          "fa7bea0bfe372c06b3cccc3e8113949837d688fb"
+        ],
+        "wikidataId": "Q2182804",
+        "osmIds": ["relation/13336421", "relation/6704136"]
+      },
       "camera": { "center": [-120.25303, 39.19419], "zoom": 13.5, "pitch": 60, "bearing": 265 },
       "weatherPoints": {
         "base": [-120.22997, 39.19595, 1890],
@@ -207,7 +245,10 @@
       "statusUrl": "https://www.schweitzer.com/mountain-info/mountain-report",
       "snowReportUrl": "https://www.schweitzer.com/mountain-info/mountain-report",
       "webcamsUrl": "https://www.schweitzer.com/mountain-info/webcam",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["13b3d7f0eedbbdcdfc35e91a0bd55523e2d448ad"],
+        "osmIds": ["way/1388583977"]
+      },
       "camera": { "center": [-116.62613, 48.38243], "zoom": 13.25, "pitch": 60, "bearing": 220 },
       "weatherPoints": {
         "base": [-116.60745, 48.3976, 1219],
@@ -226,7 +267,11 @@
       "elevation": { "base": 2073, "summit": 2407 },
       "website": "https://www.bigbearmountainresort.com",
       "webcamsUrl": "https://www.bigbearmountainresort.com/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["11f2099ea10957844765b5bea3bbb1f13fd592b7"],
+        "wikidataId": "Q7548326",
+        "osmIds": ["relation/10534510"]
+      },
       "camera": { "center": [-117.03465, 34.2143], "zoom": 14, "pitch": 60, "bearing": 190 },
       "weatherPoints": {
         "base": [-117.03305, 34.22427, 2073],
@@ -246,7 +291,10 @@
       "website": "https://www.snowshoemtn.com",
       "statusUrl": "https://www.snowshoemtn.com/mountain-info/mountain-report",
       "snowReportUrl": "https://www.snowshoemtn.com/mountain-info/mountain-report",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["1facaf3d92da6719b1c7aa95f763fbeda72222b3"],
+        "osmIds": ["relation/5883752"]
+      },
       "camera": { "center": [-80.00746, 38.43219], "zoom": 14, "pitch": 60, "bearing": 35 },
       "weatherPoints": {
         "base": [-80.01598, 38.42347, 1020],
@@ -267,7 +315,10 @@
       "statusUrl": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps",
       "snowReportUrl": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps",
       "webcamsUrl": "https://www.solitudemountain.com/mountain-and-village/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["b40e925163e2330550f940711b8571409fafb3a4"],
+        "osmIds": ["way/682230006"]
+      },
       "camera": { "center": [-111.60426, 40.6127], "zoom": 14, "pitch": 60, "bearing": 185 },
       "weatherPoints": {
         "base": [-111.60207, 40.62652, 2435],
@@ -288,7 +339,11 @@
       "statusUrl": "https://www.steamboat.com/the-mountain/mountain-report",
       "snowReportUrl": "https://www.steamboat.com/the-mountain/mountain-report",
       "webcamsUrl": "https://www.steamboat.com/the-mountain/live-cams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["5267096488ef4504f32f94de066e28cd88b7830e"],
+        "wikidataId": "Q7605410",
+        "osmIds": ["way/530998526"]
+      },
       "camera": { "center": [-106.77482, 40.45596], "zoom": 13.25, "pitch": 60, "bearing": 90 },
       "weatherPoints": {
         "base": [-106.80551, 40.45681, 2103],
@@ -309,7 +364,13 @@
       "statusUrl": "https://www.stratton.com/the-mountain/mountain-report",
       "snowReportUrl": "https://www.stratton.com/the-mountain/mountain-report",
       "webcamsUrl": "https://www.stratton.com/the-mountain/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": [
+          "29d4f3257670a7a1101c27d7df60cb103d5dcd6c",
+          "856ac5fd0830012a280f9d3939ff687676b429c1"
+        ],
+        "osmIds": ["way/1367311040", "way/682228180"]
+      },
       "camera": { "center": [-72.90551, 43.09638], "zoom": 14, "pitch": 60, "bearing": 265 },
       "weatherPoints": {
         "base": [-72.89119, 43.09713, 571],
@@ -330,7 +391,11 @@
       "statusUrl": "https://www.sugarbush.com/mountain/conditions",
       "snowReportUrl": "https://www.sugarbush.com/mountain/conditions",
       "webcamsUrl": "https://www.sugarbush.com/mountain/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["51088afbd7eaf31cf6e677c0b2b6e3ca621754ba"],
+        "wikidataId": "Q7634969",
+        "osmIds": ["way/1094579154"]
+      },
       "camera": { "center": [-72.91434, 44.16879], "zoom": 13.75, "pitch": 60, "bearing": 230 },
       "weatherPoints": {
         "base": [-72.89954, 44.17704, 452],
@@ -351,7 +416,11 @@
       "statusUrl": "https://www.tremblant.ca/mountain-village/mountain-report",
       "snowReportUrl": "https://www.tremblant.ca/mountain-village/mountain-report",
       "webcamsUrl": "https://www.tremblant.ca/mountain-village/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["b7cad93e857de92335debf15f4d0bfe9a04f4d1b"],
+        "wikidataId": "Q3497349",
+        "osmIds": ["way/671144531"]
+      },
       "camera": { "center": [-74.56754, 46.21659], "zoom": 13.75, "pitch": 60, "bearing": 70 },
       "weatherPoints": {
         "base": [-74.5831, 46.21317, 265],
@@ -372,7 +441,10 @@
       "statusUrl": "https://www.winterparkresort.com/the-mountain/mountain-report",
       "snowReportUrl": "https://www.winterparkresort.com/the-mountain/mountain-report",
       "webcamsUrl": "https://www.winterparkresort.com/the-mountain/mountain-cams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["eac3283b22abc1d56081b11e2c4867209961f982"],
+        "osmIds": ["way/460246666"]
+      },
       "camera": { "center": [-105.77286, 39.86542], "zoom": 13.25, "pitch": 60, "bearing": 200 },
       "weatherPoints": {
         "base": [-105.76383, 39.88656, 2743],
@@ -392,7 +464,10 @@
       "website": "https://www.alta.com",
       "statusUrl": "https://www.alta.com/lift-terrain-status",
       "snowReportUrl": "https://www.alta.com/weather",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["317407e2fb14035f61d6d927530f04e42b3a277b"],
+        "osmIds": ["way/1023308077"]
+      },
       "camera": { "center": [-111.63312, 40.57792], "zoom": 14, "pitch": 60, "bearing": 160 },
       "weatherPoints": {
         "base": [-111.63787, 40.58862, 2600],
@@ -410,7 +485,10 @@
       "center": [-149.09118, 60.96435],
       "elevation": { "base": 76, "summit": 838 },
       "website": "https://www.alyeskaresort.com",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["aacaa8c57fc9318da09e9d03947887fa1c4d1ee1"],
+        "osmIds": ["way/934351306"]
+      },
       "camera": { "center": [-149.09118, 60.96136], "zoom": 13.75, "pitch": 60, "bearing": 85 },
       "weatherPoints": {
         "base": [-149.11152, 60.96013, 76],
@@ -428,7 +506,11 @@
       "center": [140.97195, 39.98839],
       "elevation": { "base": 628, "summit": 1269 },
       "website": "https://www.appi.co.jp/snow-mountain-resort/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["a1014f93cfa79a80399253712be268ff44b50a0e"],
+        "wikidataId": "Q11450901",
+        "osmIds": ["way/1087368359"]
+      },
       "camera": { "center": [140.96504, 39.98994], "zoom": 14, "pitch": 60, "bearing": 195 },
       "weatherPoints": {
         "base": [140.96979, 40.00171, 628],
@@ -446,7 +528,11 @@
       "center": [138.15946, 36.99072],
       "elevation": { "base": 338, "summit": 1278 },
       "website": "https://www.lottehotel.com/arai-resort/en.html",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["9d8adf255be42c6d09ad8dcb5c19ff34fa0f5908"],
+        "wikidataId": "Q11189531",
+        "osmIds": ["way/937101624"]
+      },
       "camera": { "center": [138.15939, 36.99201], "zoom": 13.75, "pitch": 60, "bearing": 275 },
       "weatherPoints": {
         "base": [138.1802, 36.99084, 338],
@@ -465,7 +551,11 @@
       "center": [-106.86014, 39.16486],
       "elevation": { "base": 2451, "summit": 3777 },
       "website": "https://www.aspensnowmass.com/four-mountains/aspen-highlands",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["0469463129ab65721499780f98a6394662564f32"],
+        "wikidataId": "Q4807815",
+        "osmIds": ["way/530531926"]
+      },
       "camera": { "center": [-106.86014, 39.16521], "zoom": 13, "pitch": 60, "bearing": 205 },
       "weatherPoints": {
         "base": [-106.8475, 39.18771, 2451],
@@ -484,7 +574,11 @@
       "center": [-106.81797, 39.16762],
       "elevation": { "base": 2422, "summit": 3417 },
       "website": "https://www.aspensnowmass.com/four-mountains/aspen-mountain",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["2a2d5ad1138c3aac0abe644e073bee96589412d4"],
+        "wikidataId": "Q4807834",
+        "osmIds": ["way/530531925"]
+      },
       "camera": { "center": [-106.81882, 39.16887], "zoom": 13.5, "pitch": 60, "bearing": 180 },
       "weatherPoints": {
         "base": [-106.81821, 39.18641, 2422],
@@ -503,7 +597,11 @@
       "center": [-106.8681, 39.19274],
       "elevation": { "base": 2399, "summit": 3018 },
       "website": "https://www.aspensnowmass.com/four-mountains/buttermilk",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["aecc514c89c8ea9a6b3b8bac5e7468ef23917b60"],
+        "wikidataId": "Q5003005",
+        "osmIds": ["way/530538581"]
+      },
       "camera": { "center": [-106.87042, 39.19274], "zoom": 13.75, "pitch": 60, "bearing": 210 },
       "weatherPoints": {
         "base": [-106.86041, 39.20597, 2399],
@@ -522,7 +620,11 @@
       "center": [-106.94834, 39.18636],
       "elevation": { "base": 2470, "summit": 3813 },
       "website": "https://www.aspensnowmass.com/four-mountains/snowmass",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["03b56bd47b26c384d82474a2fb4b3fbc3a0c4a31"],
+        "wikidataId": "Q4807795",
+        "osmIds": ["way/1144096092"]
+      },
       "camera": { "center": [-106.94264, 39.18636], "zoom": 12.75, "pitch": 60, "bearing": 215 },
       "weatherPoints": {
         "base": [-106.92061, 39.2127, 2470],
@@ -540,7 +642,10 @@
       "center": [126.61789, 43.41151],
       "elevation": { "base": 506, "summit": 1395 },
       "website": "https://www.beidahu.com",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["1de6206a0bf70c0499d14cff30a1db68d3b89a1f"],
+        "osmIds": ["way/1232164322"]
+      },
       "camera": { "center": [126.63072, 43.41625], "zoom": 13.5, "pitch": 60, "bearing": 105 },
       "weatherPoints": {
         "base": [126.6066, 43.42136, 506],
@@ -558,7 +663,10 @@
       "center": [-111.40899, 45.28407],
       "elevation": { "base": 2286, "summit": 3403 },
       "website": "https://bigskyresort.com",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["d4086b2e9d44022ca27bde811816b5a4fc859c87"],
+        "osmIds": ["way/1254863688"]
+      },
       "camera": { "center": [-111.41371, 45.27126], "zoom": 12.75, "pitch": 60, "bearing": 285 },
       "weatherPoints": {
         "base": [-111.37686, 45.26425, 2286],
@@ -577,7 +685,11 @@
       "elevation": { "base": 139, "summit": 469 },
       "website": "https://www.skibluemt.com",
       "webcamsUrl": "https://www.skibluemt.com/mountain-cams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["4bca16dce4783e4eab06c9a39ee02168c67ca488"],
+        "wikidataId": "Q4929534",
+        "osmIds": ["way/390536570"]
+      },
       "camera": { "center": [-75.51083, 40.81541], "zoom": 14, "pitch": 60, "bearing": 160 },
       "weatherPoints": {
         "base": [-75.51336, 40.82099, 139],
@@ -595,7 +707,10 @@
       "center": [-84.9411, 45.16265],
       "elevation": { "base": 218, "summit": 352 },
       "website": "https://www.boynemountain.com",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["449aa402eafd646e49025b6afbcd4962c77096e3"],
+        "osmIds": ["way/1351013953"]
+      },
       "camera": { "center": [-84.93585, 45.16294], "zoom": 14, "pitch": 60, "bearing": 240 },
       "weatherPoints": {
         "base": [-84.9324, 45.16433, 218],
@@ -615,7 +730,10 @@
       "website": "https://www.brightonresort.com",
       "statusUrl": "https://www.brightonresort.com/conditions",
       "snowReportUrl": "https://www.brightonresort.com/conditions",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["ab2b5807422f8a412c013e32e73b521f76a65d98"],
+        "osmIds": ["way/682230007"]
+      },
       "camera": { "center": [-111.57183, 40.596], "zoom": 14, "pitch": 60, "bearing": 115 },
       "weatherPoints": {
         "base": [-111.58203, 40.59939, 2669],
@@ -635,7 +753,11 @@
       "website": "https://www.camelbackresort.com",
       "statusUrl": "https://www.camelbackresort.com/snow-report-conditions",
       "snowReportUrl": "https://www.camelbackresort.com/snow-report-conditions",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["f34b05b63db9dcbcc7e3ba106a82072ec6a197f9"],
+        "wikidataId": "Q5025879",
+        "osmIds": ["way/52067284"]
+      },
       "camera": { "center": [-75.35367, 41.04721], "zoom": 14, "pitch": 60, "bearing": 220 },
       "weatherPoints": {
         "base": [-75.34966, 41.0507, 381],
@@ -654,7 +776,25 @@
       "elevation": { "base": 1035, "summit": 2765 },
       "website": "https://www.montblancnaturalresort.com/en",
       "webcamsUrl": "https://www.montblancnaturalresort.com/en/webcam",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": [
+          "15e2806f5f0f210d1ba7c60822a8133728aa7a88",
+          "1774e70952fbf18de7d0d52bc8ab989e67137bb2",
+          "412da978bd725beea63f221bf17bcdabbbff7939",
+          "c2fba992cc1711880d5f8d8ffa661f71eab950cf",
+          "d762c4dccef598aa44826f873182a1dd4db55af3",
+          "ec6b2979b043e2a1675a353aceb2d682af77dcaf"
+        ],
+        "wikidataId": "Q60747943",
+        "osmIds": [
+          "way/294934330",
+          "way/642233789",
+          "way/642247840",
+          "way/642251577",
+          "way/642252996",
+          "way/642256846"
+        ]
+      },
       "camera": { "center": [6.90634, 45.93729], "zoom": 11.75, "pitch": 60, "bearing": 70 },
       "weatherPoints": {
         "base": [6.86762, 45.92652, 1035],
@@ -674,7 +814,11 @@
       "website": "https://www.cypressmountain.com",
       "statusUrl": "https://www.cypressmountain.com/mountain-report",
       "snowReportUrl": "https://www.cypressmountain.com/mountain-report",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["7599cb6e98e206b310f1be3d95fe1e27fa08f307"],
+        "wikidataId": "Q1137200",
+        "osmIds": ["relation/15317924"]
+      },
       "camera": { "center": [-123.1972, 49.39948], "zoom": 14, "pitch": 60, "bearing": 5 },
       "weatherPoints": {
         "base": [-123.19794, 49.38877, 824],
@@ -695,7 +839,11 @@
       "statusUrl": "https://www.deervalley.com/explore-the-mountain/mountain-report",
       "snowReportUrl": "https://www.deervalley.com/explore-the-mountain/mountain-report",
       "webcamsUrl": "https://www.deervalley.com/explore-the-mountain/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["b7a200210f3dac1b9a5ca7b71429e6205c8c413e"],
+        "wikidataId": "Q3021172",
+        "osmIds": ["way/682241434"]
+      },
       "camera": { "center": [-111.48535, 40.61623], "zoom": 12.75, "pitch": 60, "bearing": 265 },
       "weatherPoints": {
         "base": [-111.44316, 40.62008, 2003],
@@ -713,7 +861,15 @@
       "center": [11.8, 46.515],
       "elevation": { "base": 1221, "summit": 3269 },
       "website": "https://www.dolomitisuperski.com/en",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": [
+          "2f31309864359e3bbc3810edc61641e82a952723",
+          "a848fe66f4aa22f54b96871f9b731c037c04a43f",
+          "dcb15d6d8592e307e3cf6da3bc1dd4e759d75d90"
+        ],
+        "wikidataId": "Q1236314",
+        "osmIds": ["relation/13798381", "relation/13798382", "way/540659516"]
+      },
       "camera": { "center": [11.8, 46.515], "zoom": 11, "pitch": 60, "bearing": 135 },
       "weatherPoints": {
         "base": [11.67544, 46.57128, 1221],
@@ -732,7 +888,11 @@
       "elevation": { "base": 245, "summit": 1209 },
       "website": "https://www.princehotels.co.jp/ski/furano/winter/",
       "snowReportUrl": "https://www.princehotels.co.jp/ski/furano/informations/snowreport",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["e197429644be3ecdfd0d5ef7fb5703a1b2754a22"],
+        "wikidataId": "Q5509476",
+        "osmIds": ["way/598421263"]
+      },
       "camera": { "center": [142.33925, 43.33386], "zoom": 13.5, "pitch": 60, "bearing": 235 },
       "weatherPoints": {
         "base": [142.35926, 43.34341, 245],
@@ -751,7 +911,10 @@
       "elevation": { "base": 1710, "summit": 2640 },
       "website": "https://www.grandvalira.com/en",
       "webcamsUrl": "https://www.grandvalira.com/en/resort/live-webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["de4f884c40976fe9d18c23d0bab174c1d6b79218"],
+        "osmIds": ["relation/3445954"]
+      },
       "camera": { "center": [1.6864, 42.55147], "zoom": 12.5, "pitch": 60, "bearing": 135 },
       "weatherPoints": {
         "base": [1.64899, 42.57744, 1710],
@@ -771,7 +934,10 @@
       "website": "https://www.skigranitepeak.com",
       "statusUrl": "https://www.skigranitepeak.com/mountain-info/mountain-report",
       "snowReportUrl": "https://www.skigranitepeak.com/mountain-info/snow-weather",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["462af6084a39a9d577327662f54101082cade2f7"],
+        "osmIds": ["way/317142448"]
+      },
       "camera": { "center": [-89.68727, 44.92554], "zoom": 14, "pitch": 60, "bearing": 230 },
       "weatherPoints": {
         "base": [-89.68065, 44.92953, 371],
@@ -791,7 +957,10 @@
       "website": "https://www.ischgl.com/en/winter",
       "snowReportUrl": "https://www.ischgl.com/en/winter/snow-report",
       "webcamsUrl": "https://www.ischgl.com/en/plan-your-trip/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["7c2f2690d339d9df6f820e7c6e596a9b0ba3dce5"],
+        "osmIds": ["relation/3508010"]
+      },
       "camera": { "center": [10.31398, 46.99085], "zoom": 12.75, "pitch": 60, "bearing": 145 },
       "weatherPoints": {
         "base": [10.29373, 47.01156, 1377],
@@ -809,7 +978,10 @@
       "center": [-110.8482, 43.59553],
       "elevation": { "base": 1924, "summit": 3185 },
       "website": "https://www.jacksonhole.com",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["2b812055300b5107fc2ffed8f5ae27a4c4f94f0a"],
+        "osmIds": ["way/1074335726"]
+      },
       "camera": { "center": [-110.84913, 43.59236], "zoom": 13.5, "pitch": 60, "bearing": 285 },
       "weatherPoints": {
         "base": [-110.82789, 43.58754, 1924],
@@ -831,7 +1003,11 @@
       "statusUrl": "https://killington.com/lifts-and-trails-status",
       "snowReportUrl": "https://killington.com/mountain-report",
       "webcamsUrl": "https://killington.com/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["ac774efde21231d04a2cd3a7b6cfd380dfcb4bef"],
+        "wikidataId": "Q14711916",
+        "osmIds": ["way/1228774360"]
+      },
       "camera": { "center": [-72.78774, 43.60965], "zoom": 13, "pitch": 60, "bearing": 260 },
       "weatherPoints": {
         "base": [-72.7568, 43.61456, 355],
@@ -853,7 +1029,11 @@
       "statusUrl": "https://picomountain.com/lifts-and-trails-status",
       "snowReportUrl": "https://picomountain.com/mountain-report",
       "webcamsUrl": "https://picomountain.com/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["5263141e47dd13bf5e7529ecdeb1d1f61aecb0ae"],
+        "wikidataId": "Q7191013",
+        "osmIds": ["way/1094586461"]
+      },
       "camera": { "center": [-72.83875, 43.65089], "zoom": 14, "pitch": 60, "bearing": 170 },
       "weatherPoints": {
         "base": [-72.84177, 43.66207, 610],
@@ -872,7 +1052,10 @@
       "elevation": { "base": 800, "summit": 2000 },
       "website": "https://www.kitzski.at/en/",
       "statusUrl": "https://www.kitzski.at/en/current-info/kitz-lift-status.html",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["1eeb56a80185ff1dff644357f9f747842d0f620c"],
+        "osmIds": ["relation/10938000"]
+      },
       "camera": { "center": [12.37698, 47.3009], "zoom": 11.5, "pitch": 60, "bearing": 315 },
       "weatherPoints": {
         "base": [12.40546, 47.28093, 800],
@@ -890,7 +1073,10 @@
       "center": [126.61677, 43.67283],
       "elevation": { "base": 320, "summit": 910 },
       "website": "https://www.ctgii.com/scenic/holiday/1233",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["a61289e1a39b5908befa9e06cadb0c036a7e38b9"],
+        "osmIds": ["way/1236753988"]
+      },
       "camera": { "center": [126.61716, 43.67282], "zoom": 14, "pitch": 60, "bearing": 170 },
       "weatherPoints": {
         "base": [126.6142, 43.68516, 320],
@@ -911,7 +1097,10 @@
       "statusUrl": "https://www.lemassif.com/en/the-mountain/winter/lifts-trails-grooming",
       "snowReportUrl": "https://www.lemassif.com/en/the-mountain/winter/snow-weather-webcams",
       "webcamsUrl": "https://www.lemassif.com/en/the-mountain/winter/snow-weather-webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["ef6c8dc160b9330d799cf95bf76ae29b58d33c5c"],
+        "osmIds": ["relation/8027590"]
+      },
       "camera": { "center": [-70.59499, 47.27864], "zoom": 13.75, "pitch": 60, "bearing": 285 },
       "weatherPoints": {
         "base": [-70.57489, 47.27469, 36],
@@ -931,7 +1120,11 @@
       "website": "https://www.loonmtn.com",
       "statusUrl": "https://www.loonmtn.com/mountain-report",
       "snowReportUrl": "https://www.loonmtn.com/mountain-report",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["84db66751dfc13969441d94cb66617193fe7407d"],
+        "wikidataId": "Q6675649",
+        "osmIds": ["way/334246239"]
+      },
       "camera": { "center": [-71.62707, 44.04522], "zoom": 14, "pitch": 60, "bearing": 155 },
       "weatherPoints": {
         "base": [-71.63422, 44.0554, 290],
@@ -952,7 +1145,10 @@
       "statusUrl": "https://www.lutsen.com/mountain-info/mountain-report",
       "snowReportUrl": "https://www.lutsen.com/mountain-info/snow-weather",
       "webcamsUrl": "https://www.lutsen.com/mountain-info/our-webcam",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["952dd7481a7a4aa784a4c61a385afa70238836a3"],
+        "osmIds": ["relation/20342475"]
+      },
       "camera": { "center": [-90.72683, 47.65058], "zoom": 14, "pitch": 60, "bearing": 280 },
       "weatherPoints": {
         "base": [-90.7195, 47.64951, 276],
@@ -970,7 +1166,13 @@
       "center": [138.28018, 36.84742],
       "elevation": { "base": 918, "summit": 1339 },
       "website": "https://www.madarao.jp/en/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": [
+          "b40167efeebd592f37e43e04e3f823a650cfbc9c",
+          "b7e060a1861cfe2b1eadc171cebdc5d145178d5b"
+        ],
+        "osmIds": ["way/997044731", "way/997044732"]
+      },
       "camera": { "center": [138.28008, 36.84638], "zoom": 14, "pitch": 60, "bearing": 215 },
       "weatherPoints": {
         "base": [138.28486, 36.85142, 918],
@@ -989,7 +1191,13 @@
       "elevation": { "base": 1113, "summit": 2353 },
       "website": "https://forfait.megeve.com/hiver/en/",
       "webcamsUrl": "https://www.megeve-tourisme.fr/en/informations-pratiques/infos-live/webcams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": [
+          "97a14cedc5b0e781e9bd9857df1426b9376c7462",
+          "ab64447adfc4646992e5e055f531038d949a74b2"
+        ],
+        "osmIds": ["relation/17261841", "relation/5993424"]
+      },
       "camera": { "center": [6.65532, 45.84262], "zoom": 12.5, "pitch": 60, "bearing": 115 },
       "weatherPoints": {
         "base": [6.61801, 45.85568, 1113],
@@ -1007,7 +1215,11 @@
       "center": [128.67515, 37.62807],
       "elevation": { "base": 750, "summit": 1458 },
       "website": "https://www.yongpyong.co.kr",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["a41ce0437ee1f189337fe833c125de6e0d30c15c"],
+        "wikidataId": "Q485409",
+        "osmIds": ["way/377688820"]
+      },
       "camera": { "center": [128.67625, 37.62815], "zoom": 13.75, "pitch": 60, "bearing": 190 },
       "weatherPoints": {
         "base": [128.68063, 37.64439, 750],
@@ -1028,7 +1240,10 @@
       "statusUrl": "https://www.mtbachelor.com/the-mountain/lift-trail-report/",
       "snowReportUrl": "https://www.mtbachelor.com/the-mountain/mountain-report/",
       "webcamsUrl": "https://www.mtbachelor.com/the-mountain/webcams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["df0ebcea3daf2a4ad2c46e99f043d37d57cf1b9b"],
+        "osmIds": ["way/1306486693"]
+      },
       "camera": { "center": [-121.70153, 43.9886], "zoom": 13.75, "pitch": 60, "bearing": 135 },
       "weatherPoints": {
         "base": [-121.71718, 43.99963, 1737],
@@ -1046,7 +1261,11 @@
       "center": [146.44008, -37.14808],
       "elevation": { "base": 1390, "summit": 1805 },
       "website": "https://www.mtbuller.com.au",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["fa08874099e7e3e2ae78ebd0e5a4c842d080d7e9"],
+        "wikidataId": "Q6919901",
+        "osmIds": ["way/1225432526"]
+      },
       "camera": { "center": [146.43308, -37.14925], "zoom": 14, "pitch": 60, "bearing": 325 },
       "weatherPoints": {
         "base": [146.43792, -37.15436, 1390],
@@ -1067,7 +1286,11 @@
       "statusUrl": "https://tanigawadake-joch.com/en/mt-t/conditions/#lift",
       "snowReportUrl": "https://tanigawadake-joch.com/en/mt-t/conditions/",
       "webcamsUrl": "https://tanigawadake-joch.com/en/mt-t/conditions/#camera",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["d764592885db846086b2e701a8519bb27ca70e55"],
+        "wikidataId": "Q11632877",
+        "osmIds": ["way/1221235497"]
+      },
       "camera": { "center": [138.95399, 36.82601], "zoom": 14, "pitch": 60, "bearing": 210 },
       "weatherPoints": {
         "base": [138.9619, 36.83636, 743],
@@ -1085,7 +1308,11 @@
       "center": [138.13817, 36.86341],
       "elevation": { "base": 731, "summit": 1855 },
       "website": "https://www.princehotels.com/en/ski/myoko_kogen/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["f80221da7a00e37b111e00be1d0432db5887d89f"],
+        "wikidataId": "Q11447091",
+        "osmIds": ["way/937086872"]
+      },
       "camera": { "center": [138.13817, 36.86341], "zoom": 13.25, "pitch": 60, "bearing": 305 },
       "weatherPoints": {
         "base": [138.16063, 36.85025, 731],
@@ -1103,7 +1330,11 @@
       "center": [140.03426, 37.60668],
       "elevation": { "base": 732, "summit": 1335 },
       "website": "https://www.nekoma.co.jp",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["e8cdffc42141b9eb5c6721dc02e895c9aad3df7f"],
+        "wikidataId": "Q11626773",
+        "osmIds": ["way/322310180"]
+      },
       "camera": { "center": [140.03083, 37.60075], "zoom": 14, "pitch": 60, "bearing": 350 },
       "weatherPoints": {
         "base": [140.03397, 37.58699, 732],
@@ -1122,7 +1353,10 @@
       "elevation": { "base": 255, "summit": 1200 },
       "website": "https://www.niseko.ne.jp/en/",
       "statusUrl": "https://www.niseko.ne.jp/en/niseko-lift-status/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["7467b4b92b34f135e5a3258eee64b992f39c95f0"],
+        "osmIds": ["relation/14756845"]
+      },
       "camera": { "center": [140.68221, 42.86458], "zoom": 13.75, "pitch": 60, "bearing": 295 },
       "weatherPoints": {
         "base": [140.70201, 42.85835, 255],
@@ -1141,7 +1375,10 @@
       "center": [168.73886, -44.92233],
       "elevation": { "base": 1168, "summit": 1649 },
       "website": "https://www.coronetpeak.co.nz",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["8d51d2e1d9edbc3ea557af7bf0ebaba02c7f7ef8"],
+        "osmIds": ["relation/6451819"]
+      },
       "camera": { "center": [168.73522, -44.92233], "zoom": 14, "pitch": 60, "bearing": 25 },
       "weatherPoints": {
         "base": [168.73135, -44.92809, 1168],
@@ -1160,7 +1397,10 @@
       "center": [171.53614, -43.49192],
       "elevation": { "base": 1403, "summit": 2086 },
       "website": "https://www.mthutt.co.nz",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["560383c6cf8f8eb3ae9967b20246bb74a9792f07"],
+        "osmIds": ["way/627625381"]
+      },
       "camera": { "center": [171.53457, -43.49192], "zoom": 14, "pitch": 60, "bearing": 345 },
       "weatherPoints": {
         "base": [171.53699, -43.49927, 1403],
@@ -1179,7 +1419,10 @@
       "center": [168.81758, -45.05801],
       "elevation": { "base": 1586, "summit": 1943 },
       "website": "https://www.theremarkables.co.nz",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["976d9a75995718d0e06985401b49091331695b48"],
+        "osmIds": ["way/482928468"]
+      },
       "camera": { "center": [168.81847, -45.05858], "zoom": 14, "pitch": 60, "bearing": 155 },
       "weatherPoints": {
         "base": [168.81534, -45.05334, 1586],
@@ -1199,7 +1442,11 @@
       "website": "https://www.panoramaresort.com",
       "snowReportUrl": "https://www.panoramaresort.com/panorama-today/daily-snow-report",
       "webcamsUrl": "https://www.panoramaresort.com/panorama-today/mountain-webcams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["7f0f9748509826cf58fa1961ee12560933bbf7ab"],
+        "wikidataId": "Q995986",
+        "osmIds": ["way/476844342"]
+      },
       "camera": { "center": [-116.22266, 50.44554], "zoom": 13.25, "pitch": 60, "bearing": 140 },
       "weatherPoints": {
         "base": [-116.23985, 50.45868, 1140],
@@ -1219,7 +1466,10 @@
       "website": "https://www.redresort.com",
       "statusUrl": "https://www.redresort.com/report/",
       "snowReportUrl": "https://www.redresort.com/report/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["d43bd0f16a1d4436ace9396379fcdfa999dd8033"],
+        "osmIds": ["way/397735832"]
+      },
       "camera": { "center": [-117.84214, 49.10959], "zoom": 13.5, "pitch": 60, "bearing": 300 },
       "weatherPoints": {
         "base": [-117.82072, 49.10159, 1185],
@@ -1240,7 +1490,11 @@
       "statusUrl": "https://www.revelstokemountainresort.com/mountain/conditions/lifts-grooming/",
       "snowReportUrl": "https://www.revelstokemountainresort.com/mountain/conditions/snow-report/",
       "webcamsUrl": "https://www.revelstokemountainresort.com/mountain/conditions/webcams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["f2df72ab0a583e1183c56c0a84810bf686d2eb9c"],
+        "wikidataId": "Q7317881",
+        "osmIds": ["way/475720359"]
+      },
       "camera": { "center": [-118.13273, 50.96063], "zoom": 13.25, "pitch": 60, "bearing": 85 },
       "weatherPoints": {
         "base": [-118.16318, 50.95832, 512],
@@ -1258,7 +1512,48 @@
       "center": [138.50925, 36.72342],
       "elevation": { "base": 1340, "summit": 2307 },
       "website": "https://www.shigakogen-ski.or.jp",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": [
+          "0b454312d4e0b89d39497313ba74c9a39587b6b3",
+          "302846b0be3ec72b7c818f64720065e8adb00ef6",
+          "30e931eaf450495b756ea63f7518a2d9951e4e65",
+          "46dace158e39e52c5689e9898b2ac36db18cd95a",
+          "490be64d20f03ec50f2f274129ae0509349213bf",
+          "4b7aa57ab66d16dd861cf2cee0cfad6d2a53d300",
+          "6da2b2a987966fa1d46460469cc1bd0c446c6c86",
+          "87b83d283c0beea90439513eba3cdcd2d4915dab",
+          "894ab14e1896c260cde7bd239cd48a966ee62c7a",
+          "8e31aee75b110393623f8eadd647738177f144fe",
+          "956c33e76089572ee7dfbfb95182522955b97b2e",
+          "973e1ccde21c849f93f2019d4c62499cc22bbcc6",
+          "9bb5e653c4902a84ee6d9050fdf22a806f0c4547",
+          "bf9a13164e4fbfd165bf8e040bce0cdd1d1d3c48",
+          "ea53f7cb40be5c60de1b243daaa40b47e198a894",
+          "f62b32b55ca87616e0acb32bb104c5488578cf52",
+          "f7ad90ac41f7cdabfae6fb4bbd0653e4fb4390f3",
+          "fed642dff38044b0620cc442015a1bd7c5ea68a9"
+        ],
+        "osmIds": [
+          "way/937384804",
+          "way/937384805",
+          "way/937384806",
+          "way/937384807",
+          "way/937384808",
+          "way/937384809",
+          "way/937384810",
+          "way/937384811",
+          "way/937398568",
+          "way/937398570",
+          "way/937398571",
+          "way/937398573",
+          "way/937398574",
+          "way/937398575",
+          "way/937398576",
+          "way/937404334",
+          "way/937404335",
+          "way/937404336"
+        ]
+      },
       "camera": { "center": [138.51002, 36.69547], "zoom": 12.75, "pitch": 60, "bearing": 155 },
       "weatherPoints": {
         "base": [138.49625, 36.72052, 1340],
@@ -1279,7 +1574,10 @@
       "statusUrl": "https://sierraattahoe.com/lifts-trails-grooming/",
       "snowReportUrl": "https://sierraattahoe.com/weather-snow-report/",
       "webcamsUrl": "https://sierraattahoe.com/live-cams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["0558a46359e12971010ba1ba17046a6bf304e6af"],
+        "osmIds": ["relation/9963336"]
+      },
       "camera": { "center": [-120.08042, 38.79855], "zoom": 14, "pitch": 60, "bearing": 100 },
       "weatherPoints": {
         "base": [-120.09792, 38.80136, 2024],
@@ -1300,7 +1598,11 @@
       "statusUrl": "https://www.skisilverstar.com/the-mountain/weather-conditions/lift-trail-status/",
       "snowReportUrl": "https://www.skisilverstar.com/the-mountain/weather-conditions/snow-report-forecast/",
       "webcamsUrl": "https://www.skisilverstar.com/the-mountain/webcams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["ca99961abe8fc871ad3abe87479e4dbb2875d978"],
+        "wikidataId": "Q3960702",
+        "osmIds": ["way/476840539"]
+      },
       "camera": { "center": [-119.044, 50.38162], "zoom": 13.25, "pitch": 60, "bearing": 225 },
       "weatherPoints": {
         "base": [-119.02438, 50.39376, 1155],
@@ -1322,7 +1624,11 @@
       "statusUrl": "https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-report",
       "snowReportUrl": "https://www.skibanff.com/the-mountain/mountain-report/current-conditions",
       "webcamsUrl": "https://www.skibanff.com/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["2e930948b63381f43e2f796fb4cafd3ce1657b3e"],
+        "wikidataId": "Q2366796",
+        "osmIds": ["way/739168515"]
+      },
       "camera": { "center": [-115.75904, 51.09441], "zoom": 13, "pitch": 60, "bearing": 170 },
       "weatherPoints": {
         "base": [-115.76361, 51.11496, 1660],
@@ -1343,7 +1649,10 @@
       "website": "https://www.skilouise.com",
       "statusUrl": "https://www.skilouise.com/explore-winter/winter-ski-ride/lift-runs-parks-status/",
       "snowReportUrl": "https://www.skilouise.com/snow-conditions/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["a29f5a7e7e0f4ce37aa98e1335aa75d994b791f8"],
+        "osmIds": ["way/1388611703"]
+      },
       "camera": { "center": [-116.15071, 51.45419], "zoom": 13.5, "pitch": 60, "bearing": 25 },
       "weatherPoints": {
         "base": [-116.16071, 51.44157, 1646],
@@ -1365,7 +1674,10 @@
       "statusUrl": "https://banffnorquay.com/conditions/",
       "snowReportUrl": "https://banffnorquay.com/conditions/",
       "webcamsUrl": "https://banffnorquay.com/webcam/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["aedc10b0b4b20c17f083be799be906cc5fdb41ac"],
+        "osmIds": ["way/1563251164"]
+      },
       "camera": { "center": [-115.60768, 51.20546], "zoom": 14, "pitch": 60, "bearing": 205 },
       "weatherPoints": {
         "base": [-115.60349, 51.21145, 1636],
@@ -1385,7 +1697,11 @@
       "website": "https://www.snowbasin.com",
       "statusUrl": "https://www.snowbasin.com/the-mountain/mountain-report",
       "snowReportUrl": "https://www.snowbasin.com/the-mountain/mountain-report",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["423504a1fa53bcfbe5bf956f0cd48c12868c7f06"],
+        "wikidataId": "Q2665933",
+        "osmIds": ["way/1201185853"]
+      },
       "camera": { "center": [-111.87193, 41.21051], "zoom": 14, "pitch": 60, "bearing": 240 },
       "weatherPoints": {
         "base": [-111.85957, 41.21625, 1948],
@@ -1406,7 +1722,10 @@
       "statusUrl": "https://www.snowbird.com/the-mountain/mountain-report/lift-trail-report/",
       "snowReportUrl": "https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/",
       "webcamsUrl": "https://www.snowbird.com/the-mountain/webcams/view-all-webcams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["8cbbb46cdace32e91492bfe6abd8014ed16328e6"],
+        "osmIds": ["way/1023308078"]
+      },
       "camera": { "center": [-111.65958, 40.56907], "zoom": 14, "pitch": 60, "bearing": 125 },
       "weatherPoints": {
         "base": [-111.67394, 40.57708, 2365],
@@ -1427,7 +1746,13 @@
       "statusUrl": "https://www.snowriver.com/mountain-info/mountain-report",
       "snowReportUrl": "https://www.snowriver.com/mountain-info/snow-weather",
       "webcamsUrl": "https://www.snowriver.com/mountain-info/our-webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": [
+          "459353fc5b6623087d5b8d3b7025fbbf270644f9",
+          "f2b439be0d3871653a7185642c5b80ecede02cb1"
+        ],
+        "osmIds": ["way/473859022", "way/473859023"]
+      },
       "camera": { "center": [-89.98511, 46.50235], "zoom": 14, "pitch": 60, "bearing": 100 },
       "weatherPoints": {
         "base": [-90.00015, 46.5043, 366],
@@ -1446,7 +1771,10 @@
       "elevation": { "base": 1822, "summit": 3057 },
       "website": "https://www.stmoritz.com/en/",
       "webcamsUrl": "https://www.stmoritz.com/en/live/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["f9beaf4e37ef88b422b9ee4aa2ae9224f10afd02"],
+        "osmIds": ["relation/9061197"]
+      },
       "camera": { "center": [9.81924, 46.50999], "zoom": 13, "pitch": 60, "bearing": 260 },
       "weatherPoints": {
         "base": [9.85077, 46.51457, 1822],
@@ -1464,7 +1792,11 @@
       "center": [-70.31823, 45.04932],
       "elevation": { "base": 432, "summit": 1291 },
       "website": "https://www.sugarloaf.com",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["ba6f009c039cdf1008684fbf790a3fef14ec068a"],
+        "wikidataId": "Q1547750",
+        "osmIds": ["relation/18484946"]
+      },
       "camera": { "center": [-70.31368, 45.04932], "zoom": 13.5, "pitch": 60, "bearing": 185 },
       "weatherPoints": {
         "base": [-70.31252, 45.06685, 432],
@@ -1483,7 +1815,14 @@
       "elevation": { "base": 914, "summit": 1652 },
       "website": "https://www.summitatsnoqualmie.com",
       "webcamsUrl": "https://www.summitatsnoqualmie.com/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": [
+          "012af6135e558d614d71a2af51f3b2a0f8fcf158",
+          "bd78d22761819b620dbaca7bdbdafc9205b08a32",
+          "fae4cdfb0e122f193cfa28cbf8b1fc533ad7f976"
+        ],
+        "osmIds": ["relation/6855067", "way/1361868120", "way/1499174311"]
+      },
       "camera": { "center": [-121.42991, 47.43193], "zoom": 13.25, "pitch": 60, "bearing": 310 },
       "weatherPoints": {
         "base": [-121.41706, 47.42503, 914],
@@ -1504,7 +1843,10 @@
       "statusUrl": "https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/lifts-trail-status",
       "snowReportUrl": "https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report",
       "webcamsUrl": "https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["9f1d79969a331ae7d0969bf41f5d4910c7d07a0d"],
+        "osmIds": ["way/1138470815"]
+      },
       "camera": { "center": [-119.90391, 50.89262], "zoom": 13.75, "pitch": 60, "bearing": 305 },
       "weatherPoints": {
         "base": [-119.88733, 50.88461, 1255],
@@ -1524,7 +1866,13 @@
       "website": "https://www.sunvalley.com",
       "statusUrl": "https://www.sunvalley.com/the-mountain/mountain-report",
       "snowReportUrl": "https://www.sunvalley.com/the-mountain/mountain-report",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": [
+          "1c76331ece5818c80d76890bc674c6687e89474d",
+          "b9ec1edd75823059c063c7c7b2a4078cf82542ab"
+        ],
+        "osmIds": ["way/1244098768", "way/1244099443"]
+      },
       "camera": { "center": [-114.38893, 43.66288], "zoom": 13.5, "pitch": 60, "bearing": 240 },
       "weatherPoints": {
         "base": [-114.36848, 43.67089, 1753],
@@ -1542,7 +1890,10 @@
       "center": [-70.8771, 44.47493],
       "elevation": { "base": 244, "summit": 960 },
       "website": "https://www.sundayriver.com",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["54bceeb62ccd2209e50b8dc7e06b8daa1727ce34"],
+        "osmIds": ["relation/10817722"]
+      },
       "camera": { "center": [-70.87622, 44.46479], "zoom": 13.25, "pitch": 60, "bearing": 260 },
       "weatherPoints": {
         "base": [-70.84695, 44.46919, 244],
@@ -1561,7 +1912,10 @@
       "elevation": { "base": 2806, "summit": 3804 },
       "website": "https://www.skitaos.com",
       "snowReportUrl": "https://www.skitaos.com/weather",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["8faa21d51bf5725e795c0972acbe92178a458347"],
+        "osmIds": ["relation/13573224"]
+      },
       "camera": { "center": [-105.44997, 36.5789], "zoom": 13.75, "pitch": 60, "bearing": 170 },
       "weatherPoints": {
         "base": [-105.45337, 36.59594, 2806],
@@ -1579,7 +1933,10 @@
       "center": [-84.94403, 45.47655],
       "elevation": { "base": 240, "summit": 400 },
       "website": "https://www.highlandsharborsprings.com",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["d70a38efa1745a52727cf449eb7a657610ebab1c"],
+        "osmIds": ["way/997160539"]
+      },
       "camera": { "center": [-84.94388, 45.47512], "zoom": 14, "pitch": 60, "bearing": 315 },
       "weatherPoints": {
         "base": [-84.93623, 45.46959, 240],
@@ -1600,7 +1957,10 @@
       "statusUrl": "https://www.thredbo.com.au/weather/lifts-trails/",
       "snowReportUrl": "https://www.thredbo.com.au/weather/weather-report/",
       "webcamsUrl": "https://www.thredbo.com.au/weather/snow-cams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["d02b7dc18ab40ddd76c8e4d9882f8451121e479f"],
+        "osmIds": ["way/499034347"]
+      },
       "camera": { "center": [148.29569, -36.49589], "zoom": 14, "pitch": 60, "bearing": 280 },
       "weatherPoints": {
         "base": [148.31209, -36.49863, 1365],
@@ -1620,7 +1980,10 @@
       "elevation": { "base": 1524, "summit": 3480 },
       "website": "https://www.cervinia.it/en",
       "webcamsUrl": "https://www.cervinia.it/en/webcam",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["fc76f378a2f19efc5228c60d97c895dde82ac2c5"],
+        "osmIds": ["way/540681046"]
+      },
       "camera": { "center": [7.66579, 45.91152], "zoom": 12.25, "pitch": 60, "bearing": 50 },
       "weatherPoints": {
         "base": [7.624, 45.88823, 1524],
@@ -1640,7 +2003,10 @@
       "elevation": { "base": 1224, "summit": 2755 },
       "website": "https://www.courmayeur-montblanc.com/en",
       "webcamsUrl": "https://www.courmayeur-montblanc.com/en/weather-cam/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["f93e740601821a663803ec50529854339b744b27"],
+        "osmIds": ["way/447819146"]
+      },
       "camera": { "center": [6.93902, 45.77983], "zoom": 13, "pitch": 60, "bearing": 240 },
       "weatherPoints": {
         "base": [6.96239, 45.78899, 1224],
@@ -1660,7 +2026,10 @@
       "elevation": { "base": 1441, "summit": 2641 },
       "website": "https://www.lathuile.it/en",
       "webcamsUrl": "https://www.lathuile.it/en/webcam",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["064c258440982ec02bbffeb24ad3acffc7fa5ef0"],
+        "osmIds": ["relation/5752851"]
+      },
       "camera": { "center": [6.92623, 45.6965], "zoom": 13, "pitch": 60, "bearing": 225 },
       "weatherPoints": {
         "base": [6.94916, 45.71143, 1441],
@@ -1679,7 +2048,10 @@
       "center": [7.83646, 45.86102],
       "elevation": { "base": 1212, "summit": 3275 },
       "website": "https://monterosaski.eu/en",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["5ffd86e2374dc98261a846de36bfc510ab758dfc"],
+        "osmIds": ["relation/12402754"]
+      },
       "camera": { "center": [7.89615, 45.8719], "zoom": 12, "pitch": 60, "bearing": 305 },
       "weatherPoints": {
         "base": [7.93513, 45.85329, 1212],
@@ -1700,7 +2072,10 @@
       "website": "https://pila.it/en/",
       "snowReportUrl": "https://pila.it/en/real-time/snow-report/",
       "webcamsUrl": "https://pila.it/en/real-time/webcams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["80f1b9fb69d6d58d8c0211a019de956673e86a18"],
+        "osmIds": ["relation/3545279"]
+      },
       "camera": { "center": [7.31137, 45.67077], "zoom": 13, "pitch": 60, "bearing": 180 },
       "weatherPoints": {
         "base": [7.31097, 45.68777, 1800],
@@ -1720,7 +2095,10 @@
       "website": "https://www.vallenevado.com/en/",
       "statusUrl": "https://www.vallenevado.com/en/mountain-report/",
       "snowReportUrl": "https://www.vallenevado.com/en/mountain-report/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["5599f5c55105bf3996fec9a4e6f309e1a79e421d"],
+        "osmIds": ["relation/3917252"]
+      },
       "camera": { "center": [-70.24359, -33.3383], "zoom": 13.5, "pitch": 60, "bearing": 30 },
       "weatherPoints": {
         "base": [-70.25538, -33.35578, 2860],
@@ -1738,7 +2116,10 @@
       "center": [115.41886, 40.94878],
       "elevation": { "base": 1654, "summit": 2103 },
       "website": "https://www.secretgardenresorts.com",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["25d31b46a111dd776d81cee73adfc2a5e35aaae5"],
+        "osmIds": ["way/533579023"]
+      },
       "camera": { "center": [115.41886, 40.94504], "zoom": 14, "pitch": 60, "bearing": 310 },
       "weatherPoints": {
         "base": [115.43114, 40.93766, 1654],
@@ -1756,7 +2137,11 @@
       "center": [140.40756, 38.16136],
       "elevation": { "base": 780, "summit": 1661 },
       "website": "https://zaomountainresort.com/ski/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["7cfdd8ccb96dd792c0ee2357d28a9fd44c7d19c9"],
+        "wikidataId": "Q8047625",
+        "osmIds": ["way/488305112"]
+      },
       "camera": { "center": [140.40756, 38.15616], "zoom": 13.5, "pitch": 60, "bearing": 95 },
       "weatherPoints": {
         "base": [140.38394, 38.15758, 780],
@@ -1776,7 +2161,10 @@
       "website": "https://www.matterhornparadise.ch/en",
       "snowReportUrl": "https://www.matterhornparadise.ch/en/information/snow-report",
       "webcamsUrl": "https://www.matterhornparadise.ch/en/information/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["fc76f378a2f19efc5228c60d97c895dde82ac2c5"],
+        "osmIds": ["way/540681046"]
+      },
       "camera": { "center": [7.73883, 45.96932], "zoom": 12, "pitch": 60, "bearing": 185 },
       "weatherPoints": {
         "base": [7.74266, 46.01464, 1620],
@@ -1793,7 +2181,11 @@
       "center": [-93.28537, 44.72365],
       "elevation": { "base": 290, "summit": 369 },
       "website": "https://www.buckhill.com",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["ae0e274a9fc96243d875dc6157c6608e5ed56a84"],
+        "wikidataId": "Q4982867",
+        "osmIds": ["way/1344641638"]
+      },
       "camera": { "center": [-93.2852, 44.72303], "zoom": 14, "pitch": 60, "bearing": 275 },
       "weatherPoints": {
         "base": [-93.28297, 44.72289, 290],
@@ -1811,7 +2203,10 @@
       "elevation": { "base": 357, "summit": 467 },
       "website": "https://www.caberfaepeaks.com",
       "snowReportUrl": "https://caberfaepeaks.com/snow-report/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["be947d2fd75d6b470d4425f7e30387c11447c0e4"],
+        "osmIds": ["way/1241940633"]
+      },
       "camera": { "center": [-85.71846, 44.24132], "zoom": 14, "pitch": 60, "bearing": 135 },
       "weatherPoints": {
         "base": [-85.7208, 44.24294, 357],
@@ -1831,7 +2226,11 @@
       "statusUrl": "https://cranmore.com/snow-report",
       "snowReportUrl": "https://cranmore.com/snow-report",
       "webcamsUrl": "https://cranmore.com/cams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["0ca8f9b88fbe461e372112f839f21ba8d01e27af"],
+        "wikidataId": "Q5182225",
+        "osmIds": ["way/334089267"]
+      },
       "camera": { "center": [-71.10132, 44.05668], "zoom": 14, "pitch": 60, "bearing": 80 },
       "weatherPoints": {
         "base": [-71.11007, 44.05554, 166],
@@ -1848,7 +2247,7 @@
       "center": [-88.01636, 42.92151],
       "elevation": { "base": 214, "summit": 282 },
       "website": "https://crystalridge.com",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": { "skiAreaIds": ["fd6a32313b8b32860378ba3b94dcc5037ec2e06c"] },
       "camera": { "center": [-88.01774, 42.9217], "zoom": 14, "pitch": 60, "bearing": 185 },
       "weatherPoints": {
         "base": [-88.01759, 42.92307, 214],
@@ -1866,7 +2265,10 @@
       "elevation": { "base": 283, "summit": 434 },
       "website": "https://www.devilsheadresort.com",
       "snowReportUrl": "https://www.devilsheadresort.com/ski-resort-mountain-sauk-merrimac-wi-wisconsin/snow-report/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["d00cf562520aafc18cc988e8d4b0f7c53e4f63b0"],
+        "osmIds": ["way/302670313"]
+      },
       "camera": { "center": [-89.62578, 43.42272], "zoom": 14, "pitch": 60, "bearing": 10 },
       "weatherPoints": {
         "base": [-89.62654, 43.41912, 283],
@@ -1883,7 +2285,10 @@
       "center": [-92.30691, 47.5751],
       "elevation": { "base": 431, "summit": 563 },
       "website": "https://www.giantsridge.com",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["d34550723433e7a5960a8c0c70717987b13f5368"],
+        "osmIds": ["way/1314867881"]
+      },
       "camera": { "center": [-92.30721, 47.57471], "zoom": 14, "pitch": 60, "bearing": 235 },
       "weatherPoints": {
         "base": [-92.30378, 47.5764, 431],
@@ -1902,7 +2307,11 @@
       "website": "https://www.grousemountain.com",
       "statusUrl": "https://www.grousemountain.com/current_conditions",
       "snowReportUrl": "https://www.grousemountain.com/current_conditions",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["167ec497e42bcb658ecaa281e3569050cc073b65"],
+        "wikidataId": "Q61236168",
+        "osmIds": ["relation/21277926"]
+      },
       "camera": { "center": [-123.08782, 49.37943], "zoom": 14, "pitch": 60, "bearing": 50 },
       "weatherPoints": {
         "base": [-123.09951, 49.37261, 291],
@@ -1919,7 +2328,10 @@
       "center": [-73.28539, 42.55035],
       "elevation": { "base": 351, "summit": 725 },
       "website": "https://www.jiminypeak.com",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["c72edda705173b26fcdc210933239a43de5fc7b9"],
+        "osmIds": ["way/1021872776"]
+      },
       "camera": { "center": [-73.28947, 42.54951], "zoom": 14, "pitch": 60, "bearing": 165 },
       "weatherPoints": {
         "base": [-73.29118, 42.55513, 351],
@@ -1939,7 +2351,7 @@
       "statusUrl": "https://www.littleswitz.com/mountain-info/snow-report",
       "snowReportUrl": "https://www.littleswitz.com/mountain-info/snow-report",
       "webcamsUrl": "https://www.littleswitz.com/mountain-info/snow-report#webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": { "skiAreaIds": ["29f8e0b5cfd5534d2250b9a8060db8a3fa86c632"] },
       "camera": { "center": [-88.2784, 43.33696], "zoom": 14, "pitch": 60, "bearing": 120 },
       "weatherPoints": {
         "base": [-88.2797, 43.33752, 328],
@@ -1958,7 +2370,10 @@
       "website": "https://www.nordicmountain.com",
       "snowReportUrl": "https://www.nordicmountain.com/mountain-info/snow-report-0",
       "webcamsUrl": "https://www.nordicmountain.com/mountain-info/snow-report-0#webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["9c2b06be97c298fc9532c5372a123f8892325473"],
+        "osmIds": ["way/734699864"]
+      },
       "camera": { "center": [-89.18127, 44.1193], "zoom": 14, "pitch": 60, "bearing": 250 },
       "weatherPoints": {
         "base": [-89.17854, 44.11993, 277],
@@ -1977,7 +2392,10 @@
       "website": "https://www.skibutternut.com",
       "statusUrl": "https://skibutternut.com/the-mountain/trails-conditions/condition-report/",
       "snowReportUrl": "https://skibutternut.com/the-mountain/trails-conditions/condition-report/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["693e9c8d76f05e298edc758bb6c41d7879498a1f"],
+        "osmIds": ["way/1244085914"]
+      },
       "camera": { "center": [-73.31746, 42.17833], "zoom": 14, "pitch": 60, "bearing": 160 },
       "weatherPoints": {
         "base": [-73.32025, 42.18402, 252],
@@ -1997,7 +2415,10 @@
       "statusUrl": "https://snowyrangeski.com/lifts-and-trails-report/",
       "snowReportUrl": "https://snowyrangeski.com/snow-report/",
       "webcamsUrl": "https://snowyrangeski.com/webcams/",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["a02a76c30b32706348f0d6c0853c124abd4c8baa"],
+        "osmIds": ["relation/5273049"]
+      },
       "camera": { "center": [-106.17795, 41.3367], "zoom": 14, "pitch": 60, "bearing": 270 },
       "weatherPoints": {
         "base": [-106.1659, 41.33671, 2674],
@@ -2016,7 +2437,10 @@
       "website": "https://www.tamarackidaho.com",
       "snowReportUrl": "https://tamarackidaho.com/the-mountain/snow-report",
       "webcamsUrl": "https://tamarackidaho.com/about/webcams",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["063937ba03fcc9ee00d5a60da62d664623841eec"],
+        "osmIds": ["way/1232164006"]
+      },
       "camera": { "center": [-116.14225, 44.67663], "zoom": 13.75, "pitch": 60, "bearing": 285 },
       "weatherPoints": {
         "base": [-116.12224, 44.67319, 1494],
@@ -2034,7 +2458,10 @@
       "elevation": { "base": 237, "summit": 319 },
       "website": "https://www.wildmountain.com",
       "snowReportUrl": "https://www.wildmountain.com/mountain-info/snow-report",
-      "openSkiData": { "skiAreaIds": [] },
+      "openSkiData": {
+        "skiAreaIds": ["1befbcd1d42a0dab3c38d749a0dbed538d3b6071"],
+        "osmIds": ["way/1240327159"]
+      },
       "camera": { "center": [-92.70817, 45.48901], "zoom": 14, "pitch": 60, "bearing": 235 },
       "weatherPoints": {
         "base": [-92.70627, 45.48996, 237],
