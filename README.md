@@ -20,7 +20,9 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3000. No environment variables are needed for the placeholder app. See [`.env.example`](.env.example) for the keys later milestones use.
+Then open http://localhost:3000. No environment variables are needed: the 3D map runs on Esri World Imagery and AWS Terrain Tiles without keys. See [`.env.example`](.env.example) for optional imagery and terrain providers and the keys later milestones use.
+
+In development, the sliders button under the compass on a resort page opens a map panel with a terrain exaggeration slider, an FPS readout, and the live camera pose.
 
 ## Scripts
 
