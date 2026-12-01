@@ -21,7 +21,8 @@ The data lives in [`data/resorts.json`](data/resorts.json) and is meant to be ed
 - **`elevation`** values are the resort's published base and summit, in meters. Some published summits are hike-to (A-Basin, Aspen Highlands). Where a resort publishes no stats, the values come from the lowest and highest OpenSkiData lift stations.
 - **`weatherPoints`** sit at real lift stations: the bottom and top stations nearest the published elevations. Their elevations are the published values.
 - **`camera`** is a starting pose: centered between the base and summit points and facing uphill from base to summit, at pitch 60. Hand-tune poses freely.
-- `openSkiData.skiAreaIds` and `snotelStationIds` are left empty. The OpenSkiData ingest (DEM-11) and M3 fill them in.
+- **`openSkiData`** is written by `pnpm --filter @firstchair/geo ingest-openskidata`, the only script allowed to edit it. To fix a bad or missing match, add the ski area's OpenStreetMap id (`relation/…` or `way/…`) or Wikidata id here and rerun; the ingest matches on those ids first. See [`packages/geo`](../geo/README.md).
+- `snotelStationIds` are left empty. M3 fills them in.
 
 ## Checking against Ikon
 

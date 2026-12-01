@@ -5,7 +5,9 @@
   "description": "Ikon resort registry (JSON + types + helpers)",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./data/resorts.json": "./data/resorts.json"
   },
   "scripts": {
     "build": "node scripts/validate.ts",
