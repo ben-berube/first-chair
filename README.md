@@ -44,7 +44,9 @@ All tasks run through Turborepo across every workspace.
 
 Neon Postgres through Drizzle. The schema and migrations live in `packages/db` (`src/schema.ts`, `drizzle/`). The scripts above read `DATABASE_URL` from the environment or `apps/web/.env.local`. Vercel builds run `db:migrate` before `next build` when `DATABASE_URL` is set, so each preview gets its own migrated Neon branch.
 
-Scheduled ingestion goes through `GET /api/cron/<job>`, which requires `Authorization: Bearer $CRON_SECRET`. Every function exported from `apps/web/src/lib/cron/jobs/index.ts` is a job. Each run writes an `adapter_run` row, and `/health` (JSON at `/api/health`) shows the latest run per job and database connectivity.
+Scheduled ingestion goes through `GET /api/cron/<job>`, which requires `Authorization: Bearer $CRON_SECRET`. Every function exported from `apps/web/src/lib/cron/jobs/index.ts` is a job. Each run is logged to stdout as one `{"event":"cron_run",...}` JSON line and, when `DATABASE_URL` is set, also written as an `adapter_run` row. `/health` (JSON at `/api/health`) shows the app version, whether the cron route is reachable, database connectivity, and the latest run per job.
+
+The app runs without a database: cron jobs still run and their results land in the Vercel function logs, and `/health` returns 200 with the database marked not configured. Setting `DATABASE_URL` turns persistence on with no code change. Jobs receive `db: null` in that mode.
 
 Schedules are in `apps/web/vercel.json` as Vercel Schedules, sized for the Hobby plan (15-minute minimum interval, 5,000 runs a month). Times are Copper Mountain local (`America/Denver`):
 

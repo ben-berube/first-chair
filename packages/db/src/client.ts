@@ -23,7 +23,9 @@ export function createDb(url: string, options: { max?: number } = {}): Database 
 
 let cached: Database | undefined;
 
-export function isDatabaseConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
+export function isDatabaseConfigured(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
   return Boolean(env.DATABASE_URL);
 }
 

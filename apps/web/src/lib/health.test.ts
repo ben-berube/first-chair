@@ -1,47 +1,92 @@
 import type { AdapterRun } from "@firstchair/db";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getHealth } from "./health";
+import packageJson from "../../package.json";
+import { GET } from "@/app/api/health/route";
+import { getHealth, type HealthReport } from "./health";
 
 const db = vi.hoisted(() => ({
-  configured: true,
   pingDatabase: vi.fn(async () => ({ latencyMs: 7 })),
   latestRunPerJob: vi.fn(async (): Promise<AdapterRun[]> => []),
 }));
 
 vi.mock("@firstchair/db", () => ({
-  isDatabaseConfigured: () => db.configured,
+  isDatabaseConfigured: (env: Record<string, string | undefined> = process.env) =>
+    Boolean(env.DATABASE_URL),
   getDb: () => ({}),
   pingDatabase: db.pingDatabase,
   latestRunPerJob: db.latestRunPerJob,
 }));
 
+const withDb = { DATABASE_URL: "postgres://example", CRON_SECRET: "s" };
+
 describe("getHealth", () => {
   beforeEach(() => {
-    db.configured = true;
+    db.pingDatabase.mockClear();
     db.pingDatabase.mockResolvedValue({ latencyMs: 7 });
     db.latestRunPerJob.mockResolvedValue([]);
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
-  it("reports an unconfigured database without touching it", async () => {
-    db.configured = false;
-    const report = await getHealth();
-    expect(report).toMatchObject({
-      ok: false,
-      database: { configured: false, ok: false, error: "DATABASE_URL is not set" },
-      jobs: [],
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it("reports the app version, commit, and environment", async () => {
+    const report = await getHealth({
+      VERCEL_GIT_COMMIT_SHA: "abcdef1234567890",
+      VERCEL_ENV: "preview",
     });
+    expect(report.version).toEqual({
+      app: packageJson.version,
+      commit: "abcdef1",
+      environment: "preview",
+    });
+  });
+
+  it("reports the cron route as reachable once CRON_SECRET is set", async () => {
+    expect((await getHealth({ CRON_SECRET: "s" })).cron).toEqual({
+      endpoint: "/api/cron/[job]",
+      jobs: ["cams", "noop", "status", "weather"],
+      reachable: true,
+      persistence: "logs",
+    });
+    expect((await getHealth({})).cron.reachable).toBe(false);
+  });
+
+  it("is healthy without a database and says it is not configured", async () => {
+    const report = await getHealth({ CRON_SECRET: "s" });
+    expect(report.ok).toBe(true);
+    expect(report.database).toEqual({
+      status: "not_configured",
+      configured: false,
+      ok: false,
+      latencyMs: null,
+      error: null,
+    });
+    expect(report.jobs).toEqual([]);
     expect(db.pingDatabase).not.toHaveBeenCalled();
   });
 
-  it("reports connectivity failures", async () => {
+  it("switches cron persistence to the database once DATABASE_URL is set", async () => {
+    const report = await getHealth(withDb);
+    expect(report.cron.persistence).toBe("database");
+    expect(report.database).toEqual({
+      status: "connected",
+      configured: true,
+      ok: true,
+      latencyMs: 7,
+      error: null,
+    });
+  });
+
+  it("is unhealthy when a configured database can't be reached", async () => {
     db.pingDatabase.mockRejectedValue(new Error("connect ECONNREFUSED"));
-    const report = await getHealth();
+    const report = await getHealth(withDb);
     expect(report.ok).toBe(false);
     expect(report.database).toMatchObject({
-      configured: true,
-      ok: false,
+      status: "unreachable",
       error: "connect ECONNREFUSED",
     });
   });
@@ -60,10 +105,7 @@ describe("getHealth", () => {
         counts: {},
       },
     ]);
-    const report = await getHealth();
-    expect(report.ok).toBe(true);
-    expect(report.database).toEqual({ configured: true, ok: true, latencyMs: 7, error: null });
-    expect(report.jobs).toEqual([
+    expect((await getHealth(withDb)).jobs).toEqual([
       {
         job: "noop",
         adapter: null,
@@ -75,5 +117,23 @@ describe("getHealth", () => {
         counts: {},
       },
     ]);
+  });
+
+  describe("GET /api/health", () => {
+    it("returns 200 without a database", async () => {
+      vi.stubEnv("DATABASE_URL", "");
+      vi.stubEnv("CRON_SECRET", "s");
+      const res = await GET();
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as HealthReport;
+      expect(body.database.status).toBe("not_configured");
+      expect(body.cron.reachable).toBe(true);
+    });
+
+    it("returns 503 when the configured database is unreachable", async () => {
+      vi.stubEnv("DATABASE_URL", "postgres://example");
+      db.pingDatabase.mockRejectedValue(new Error("timeout"));
+      expect((await GET()).status).toBe(503);
+    });
   });
 });
