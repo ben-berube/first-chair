@@ -12,13 +12,22 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-glass: var(--glass);
+  --color-warning: var(--warning);
+  --color-status-open: var(--status-open);
+  --color-status-closed: var(--status-closed);
+  --color-status-hold: var(--status-hold);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 :root {
@@ -31,28 +40,78 @@
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
+  --glass: oklch(1 0 0 / 80%);
+  --warning: #b45309;
+  --status-open: #15803d;
+  --status-closed: #b91c1c;
+  --status-hold: #b45309;
 }
 
-/* Dark HUD theme on #080A0F per the visual direction doc. */
+/* Dark HUD theme on #080A0F per the visual direction doc. Color carries meaning only. */
 .dark {
   --background: #080a0f;
   --foreground: oklch(0.96 0.01 240);
-  --primary: oklch(0.82 0.13 210);
+  --primary: #26b5ce;
   --primary-foreground: #080a0f;
   --muted: oklch(0.22 0.01 250);
-  --muted-foreground: oklch(0.7 0.02 250);
+  --muted-foreground: oklch(0.72 0.02 250);
   --accent: oklch(0.25 0.02 250);
   --accent-foreground: oklch(0.96 0.01 240);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.82 0.13 210 / 60%);
+  --popover: #0b0f17;
+  --popover-foreground: oklch(0.96 0.01 240);
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: #26b5ce;
+  --glass: rgb(11 15 23 / 75%);
+  --warning: #f59e0b;
+  --status-open: #22c55e;
+  --status-closed: #ef4444;
+  --status-hold: #f59e0b;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+}
+
+@utility hud-glass {
+  @apply border border-border bg-glass backdrop-blur-md;
+}
+
+@utility hud-numeric {
+  @apply font-mono tabular-nums;
+}
+
+/* MapLibre's attribution control, restyled as HUD glass and lifted clear of the HUD by the --map-inset-* vars. */
+.mountain-map .maplibregl-ctrl-bottom-right {
+  bottom: var(--map-inset-bottom, 0px);
+  right: var(--map-inset-right, 0px);
+}
+
+.mountain-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  @apply border border-border bg-glass text-[11px] text-muted-foreground backdrop-blur-md;
+  max-width: min(34rem, 50vw);
+}
+
+.mountain-map .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+
+.mountain-map .maplibregl-ctrl-attrib a:hover {
+  @apply text-foreground;
+}
+
+.mountain-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+
+.mountain-map .maplibregl-canvas:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
 }

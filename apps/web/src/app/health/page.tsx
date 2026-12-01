@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Health · FirstChair" };
+export const metadata: Metadata = { title: "Health" };
 
 function StatusDot({ ok }: { ok: boolean }) {
   return (
