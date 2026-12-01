@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "pnpm --filter @firstchair/db db:migrate:if-configured && pnpm run build",
+  "schedules": {
+    "status-lift-hours": {
+      "schedule": "*/15 8-16 * * *",
+      "timezone": "America/Denver",
+      "path": "/api/cron/status",
+      "requestMethod": "GET"
+    },
+    "status-overnight": {
+      "schedule": "0 0-7,17-23 * * *",
+      "timezone": "America/Denver",
+      "path": "/api/cron/status",
+      "requestMethod": "GET"
+    },
+    "weather": {
+      "schedule": "0 * * * *",
+      "path": "/api/cron/weather",
+      "requestMethod": "GET"
+    },
+    "cams": {
+      "schedule": "*/15 7-17 * * *",
+      "timezone": "America/Denver",
+      "path": "/api/cron/cams",
+      "requestMethod": "GET"
+    }
+  }
+}

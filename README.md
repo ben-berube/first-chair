@@ -26,14 +26,39 @@ Then open http://localhost:3000. No environment variables are needed for the pla
 
 All tasks run through Turborepo across every workspace.
 
-| Command          | What it does                      |
-| ---------------- | --------------------------------- |
-| `pnpm dev`       | Next.js dev server for `apps/web` |
-| `pnpm lint`      | ESLint                            |
-| `pnpm typecheck` | `tsc --noEmit`                    |
-| `pnpm test`      | Vitest                            |
-| `pnpm build`     | Production build                  |
-| `pnpm format`    | Prettier                          |
+| Command            | What it does                                                |
+| ------------------ | ----------------------------------------------------------- |
+| `pnpm dev`         | Next.js dev server for `apps/web`                           |
+| `pnpm lint`        | ESLint                                                      |
+| `pnpm typecheck`   | `tsc --noEmit`                                              |
+| `pnpm test`        | Vitest                                                      |
+| `pnpm build`       | Production build                                            |
+| `pnpm format`      | Prettier                                                    |
+| `pnpm db:generate` | Write a migration after editing `packages/db/src/schema.ts` |
+| `pnpm db:migrate`  | Apply checked-in migrations to `DATABASE_URL`               |
+| `pnpm db:studio`   | Drizzle Studio against `DATABASE_URL`                       |
+
+## Database and cron
+
+Neon Postgres through Drizzle. The schema and migrations live in `packages/db` (`src/schema.ts`, `drizzle/`). The scripts above read `DATABASE_URL` from the environment or `apps/web/.env.local`. Vercel builds run `db:migrate` before `next build` when `DATABASE_URL` is set, so each preview gets its own migrated Neon branch.
+
+Scheduled ingestion goes through `GET /api/cron/<job>`, which requires `Authorization: Bearer $CRON_SECRET`. Every function exported from `apps/web/src/lib/cron/jobs/index.ts` is a job. Each run writes an `adapter_run` row, and `/health` (JSON at `/api/health`) shows the latest run per job and database connectivity.
+
+Schedules are in `apps/web/vercel.json` as Vercel Schedules, sized for the Hobby plan (15-minute minimum interval, 5,000 runs a month). Times are Copper Mountain local (`America/Denver`):
+
+| Job       | Cadence                                        |
+| --------- | ---------------------------------------------- |
+| `status`  | Every 15 minutes 08:00–16:59, hourly otherwise |
+| `weather` | Hourly                                         |
+| `cams`    | Every 15 minutes 07:00–17:59                   |
+
+About 3,700 runs a month. On Pro, change `*/15` to `*/10` for the spec's 10-minute cadence. OpenSkiData ingest runs in GitHub Actions, not here.
+
+Run the integration tests locally against any Postgres whose role can create databases:
+
+```bash
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pnpm test
+```
 
 ## Layout
 

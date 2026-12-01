@@ -35,3 +35,64 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/firstchair
+      CRON_SECRET: ci-cron-secret
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Schema matches checked-in migrations
+        run: |
+          pnpm --filter @firstchair/db db:check
+          pnpm --filter @firstchair/db db:generate
+          if [ -n "$(git status --porcelain packages/db/drizzle)" ]; then
+            git status --porcelain packages/db/drizzle
+            echo "::error::packages/db/src/schema.ts changed without a migration. Run pnpm db:generate and commit the result."
+            exit 1
+          fi
+
+      - name: Apply migrations to a fresh database
+        run: |
+          psql "$TEST_DATABASE_URL" -c 'create database firstchair'
+          pnpm db:migrate
+          pnpm db:migrate
+
+      - name: Integration tests
+        run: pnpm test --filter @firstchair/db --filter @firstchair/web
+
+      - name: Build web
+        run: pnpm --filter @firstchair/web build
+
+      - name: Smoke test cron and health
+        run: |
+          pnpm --filter @firstchair/web start --port 3000 > next.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf -o /dev/null http://localhost:3000/ && break
+            sleep 1
+          done
+          BASE_URL=http://localhost:3000 node apps/web/scripts/smoke-cron.mjs || { cat next.log; exit 1; }
