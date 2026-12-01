@@ -101,7 +101,7 @@
         "wikidataId": "Q2362338",
         "osmIds": ["way/531005986"]
       },
-      "camera": { "center": [-106.15146, 39.48527], "zoom": 14, "pitch": 60, "bearing": 195 },
+      "camera": { "center": [-106.155, 39.47], "zoom": 12.9, "pitch": 72, "bearing": 150 },
       "weatherPoints": {
         "base": [-106.146, 39.49878, 2960],
         "summit": [-106.15693, 39.47177, 3753]
