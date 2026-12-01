@@ -1,0 +1,2045 @@
+{
+  "groups": {
+    "aspen-snowmass": { "name": "Aspen Snowmass", "ikonCode": "ASN" },
+    "killington-pico": { "name": "Killington-Pico", "ikonCode": "KIL" },
+    "nzski": { "name": "Coronet Peak, The Remarkables & Mt Hutt", "ikonCode": "SNZ" },
+    "skibig3": { "name": "SkiBig3", "ikonCode": "SB3" },
+    "valle-daosta": { "name": "Valle d'Aosta", "ikonCode": "VALD" }
+  },
+  "resorts": [
+    {
+      "slug": "arapahoe-basin",
+      "name": "Arapahoe Basin",
+      "tier": "unlimited",
+      "ikonCode": "ABA",
+      "country": "US",
+      "region": "Colorado",
+      "timezone": "America/Denver",
+      "center": [-105.87699, 39.62812],
+      "elevation": { "base": 3206, "summit": 3978 },
+      "website": "https://www.arapahoebasin.com",
+      "statusUrl": "https://www.arapahoebasin.com/snow-report/#terrainAndLiftStatus",
+      "snowReportUrl": "https://www.arapahoebasin.com/snow-report/",
+      "webcamsUrl": "https://www.arapahoebasin.com/mountain-cams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-105.8745, 39.63232], "zoom": 14, "pitch": 60, "bearing": 180 },
+      "weatherPoints": {
+        "base": [-105.87486, 39.64117, 3206],
+        "summit": [-105.87415, 39.62346, 3978]
+      }
+    },
+    {
+      "slug": "big-bear-mountain-resort",
+      "name": "Big Bear Mountain Resort",
+      "tier": "unlimited",
+      "ikonCode": "BBM",
+      "country": "US",
+      "region": "California",
+      "timezone": "America/Los_Angeles",
+      "center": [-116.87469, 34.22345],
+      "elevation": { "base": 2134, "summit": 2684 },
+      "website": "https://www.bigbearmountainresort.com",
+      "webcamsUrl": "https://www.bigbearmountainresort.com/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-116.86827, 34.2224], "zoom": 13.5, "pitch": 60, "bearing": 130 },
+      "weatherPoints": {
+        "base": [-116.88572, 34.23458, 2134],
+        "summit": [-116.85082, 34.21022, 2684]
+      }
+    },
+    {
+      "slug": "blue-mountain-ontario",
+      "name": "Blue Mountain",
+      "tier": "unlimited",
+      "ikonCode": "BLM",
+      "country": "CA",
+      "region": "Ontario",
+      "timezone": "America/Toronto",
+      "center": [-80.31627, 44.49965],
+      "elevation": { "base": 230, "summit": 451 },
+      "website": "https://www.bluemountain.ca",
+      "statusUrl": "https://www.bluemountain.ca/mountain/mountain-report",
+      "snowReportUrl": "https://www.bluemountain.ca/mountain/mountain-report",
+      "webcamsUrl": "https://www.bluemountain.ca/mountain/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-80.31523, 44.49713], "zoom": 14, "pitch": 60, "bearing": 195 },
+      "weatherPoints": {
+        "base": [-80.31319, 44.50219, 230],
+        "summit": [-80.31727, 44.49207, 451]
+      }
+    },
+    {
+      "slug": "copper-mountain",
+      "name": "Copper Mountain",
+      "tier": "unlimited",
+      "ikonCode": "COP",
+      "country": "US",
+      "region": "Colorado",
+      "timezone": "America/Denver",
+      "center": [-106.15843, 39.47799],
+      "elevation": { "base": 2960, "summit": 3753 },
+      "website": "https://www.coppercolorado.com",
+      "statusUrl": "https://www.coppercolorado.com/the-mountain/trail-lift-info/winter-trail-report/",
+      "snowReportUrl": "https://www.coppercolorado.com/the-mountain/conditions-weather/snow-report/",
+      "webcamsUrl": "https://www.coppercolorado.com/the-mountain/webcams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-106.15146, 39.48527], "zoom": 14, "pitch": 60, "bearing": 195 },
+      "weatherPoints": {
+        "base": [-106.146, 39.49878, 2960],
+        "summit": [-106.15693, 39.47177, 3753]
+      }
+    },
+    {
+      "slug": "crystal-mountain",
+      "name": "Crystal Mountain",
+      "tier": "unlimited",
+      "ikonCode": "CRM",
+      "country": "US",
+      "region": "Washington",
+      "timezone": "America/Los_Angeles",
+      "center": [-121.48621, 46.93931],
+      "elevation": { "base": 1341, "summit": 2137 },
+      "website": "https://www.crystalmountainresort.com",
+      "statusUrl": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams",
+      "snowReportUrl": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams",
+      "webcamsUrl": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-121.48947, 46.93155], "zoom": 14, "pitch": 60, "bearing": 255 },
+      "weatherPoints": {
+        "base": [-121.47423, 46.93482, 1341],
+        "summit": [-121.50472, 46.92828, 2137]
+      }
+    },
+    {
+      "slug": "eldora",
+      "name": "Eldora Mountain Resort",
+      "tier": "unlimited",
+      "ikonCode": "ELD",
+      "country": "US",
+      "region": "Colorado",
+      "timezone": "America/Denver",
+      "center": [-105.59402, 39.94132],
+      "elevation": { "base": 2804, "summit": 3231 },
+      "website": "https://www.eldora.com",
+      "statusUrl": "https://www.eldora.com/the-mountain/current-conditions/trail-lift-status/",
+      "snowReportUrl": "https://www.eldora.com/the-mountain/current-conditions/snow-report-weather/",
+      "webcamsUrl": "https://www.eldora.com/the-mountain/current-conditions/webcams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-105.60348, 39.94522], "zoom": 14, "pitch": 60, "bearing": 220 },
+      "weatherPoints": {
+        "base": [-105.59926, 39.9493, 2804],
+        "summit": [-105.6077, 39.94114, 3231]
+      }
+    },
+    {
+      "slug": "june-mountain",
+      "name": "June Mountain",
+      "tier": "unlimited",
+      "ikonCode": "JUN",
+      "country": "US",
+      "region": "California",
+      "timezone": "America/Los_Angeles",
+      "center": [-119.07426, 37.7541],
+      "elevation": { "base": 2300, "summit": 3075 },
+      "website": "https://www.junemountain.com",
+      "statusUrl": "https://www.junemountain.com/mountain-information/mountain-report",
+      "snowReportUrl": "https://www.junemountain.com/mountain-information/mountain-report",
+      "webcamsUrl": "https://www.junemountain.com/mountain-information/live-cams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-119.08141, 37.7541], "zoom": 13.75, "pitch": 60, "bearing": 155 },
+      "weatherPoints": {
+        "base": [-119.08976, 37.76792, 2300],
+        "summit": [-119.07307, 37.74029, 3075]
+      }
+    },
+    {
+      "slug": "mammoth-mountain",
+      "name": "Mammoth Mountain",
+      "tier": "unlimited",
+      "ikonCode": "MAM",
+      "country": "US",
+      "region": "California",
+      "timezone": "America/Los_Angeles",
+      "center": [-119.02048, 37.63972],
+      "elevation": { "base": 2424, "summit": 3369 },
+      "website": "https://www.mammothmountain.com",
+      "statusUrl": "https://www.mammothmountain.com/on-the-mountain/mountain-report",
+      "snowReportUrl": "https://www.mammothmountain.com/on-the-mountain/mountain-report",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-119.00925, 37.64034], "zoom": 13.25, "pitch": 60, "bearing": 245 },
+      "weatherPoints": {
+        "base": [-118.98528, 37.65003, 2424],
+        "summit": [-119.03323, 37.63065, 3369]
+      }
+    },
+    {
+      "slug": "palisades-tahoe",
+      "name": "Palisades Tahoe",
+      "tier": "unlimited",
+      "ikonCode": "SQA",
+      "country": "US",
+      "region": "California",
+      "timezone": "America/Los_Angeles",
+      "center": [-120.25087, 39.173],
+      "elevation": { "base": 1890, "summit": 2758 },
+      "website": "https://www.palisadestahoe.com",
+      "statusUrl": "https://www.palisadestahoe.com/mountain-information/mountain-report",
+      "snowReportUrl": "https://www.palisadestahoe.com/mountain-information/mountain-report",
+      "webcamsUrl": "https://www.palisadestahoe.com/mountain-information/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-120.25303, 39.19419], "zoom": 13.5, "pitch": 60, "bearing": 265 },
+      "weatherPoints": {
+        "base": [-120.22997, 39.19595, 1890],
+        "summit": [-120.2761, 39.19242, 2758]
+      }
+    },
+    {
+      "slug": "schweitzer",
+      "name": "Schweitzer",
+      "tier": "unlimited",
+      "ikonCode": "SZM",
+      "country": "US",
+      "region": "Idaho",
+      "timezone": "America/Los_Angeles",
+      "center": [-116.62613, 48.3808],
+      "elevation": { "base": 1219, "summit": 1951 },
+      "website": "https://www.schweitzer.com",
+      "statusUrl": "https://www.schweitzer.com/mountain-info/mountain-report",
+      "snowReportUrl": "https://www.schweitzer.com/mountain-info/mountain-report",
+      "webcamsUrl": "https://www.schweitzer.com/mountain-info/webcam",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-116.62613, 48.38243], "zoom": 13.25, "pitch": 60, "bearing": 220 },
+      "weatherPoints": {
+        "base": [-116.60745, 48.3976, 1219],
+        "summit": [-116.64481, 48.36727, 1951]
+      }
+    },
+    {
+      "slug": "snow-valley",
+      "name": "Snow Valley",
+      "tier": "unlimited",
+      "ikonCode": "SVMR",
+      "country": "US",
+      "region": "California",
+      "timezone": "America/Los_Angeles",
+      "center": [-117.03612, 34.21436],
+      "elevation": { "base": 2073, "summit": 2407 },
+      "website": "https://www.bigbearmountainresort.com",
+      "webcamsUrl": "https://www.bigbearmountainresort.com/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-117.03465, 34.2143], "zoom": 14, "pitch": 60, "bearing": 190 },
+      "weatherPoints": {
+        "base": [-117.03305, 34.22427, 2073],
+        "summit": [-117.03624, 34.20433, 2407]
+      }
+    },
+    {
+      "slug": "snowshoe",
+      "name": "Snowshoe Mountain",
+      "tier": "unlimited",
+      "ikonCode": "SNO",
+      "country": "US",
+      "region": "West Virginia",
+      "timezone": "America/New_York",
+      "center": [-79.99999, 38.42462],
+      "elevation": { "base": 1020, "summit": 1478 },
+      "website": "https://www.snowshoemtn.com",
+      "statusUrl": "https://www.snowshoemtn.com/mountain-info/mountain-report",
+      "snowReportUrl": "https://www.snowshoemtn.com/mountain-info/mountain-report",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-80.00746, 38.43219], "zoom": 14, "pitch": 60, "bearing": 35 },
+      "weatherPoints": {
+        "base": [-80.01598, 38.42347, 1020],
+        "summit": [-79.99894, 38.4409, 1478]
+      }
+    },
+    {
+      "slug": "solitude",
+      "name": "Solitude Mountain Resort",
+      "tier": "unlimited",
+      "ikonCode": "SOL",
+      "country": "US",
+      "region": "Utah",
+      "timezone": "America/Denver",
+      "center": [-111.60398, 40.6127],
+      "elevation": { "base": 2435, "summit": 3197 },
+      "website": "https://www.solitudemountain.com",
+      "statusUrl": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps",
+      "snowReportUrl": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps",
+      "webcamsUrl": "https://www.solitudemountain.com/mountain-and-village/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-111.60426, 40.6127], "zoom": 14, "pitch": 60, "bearing": 185 },
+      "weatherPoints": {
+        "base": [-111.60207, 40.62652, 2435],
+        "summit": [-111.60644, 40.59887, 3197]
+      }
+    },
+    {
+      "slug": "steamboat",
+      "name": "Steamboat",
+      "tier": "unlimited",
+      "ikonCode": "SB",
+      "country": "US",
+      "region": "Colorado",
+      "timezone": "America/Denver",
+      "center": [-106.77645, 40.45273],
+      "elevation": { "base": 2103, "summit": 3221 },
+      "website": "https://www.steamboat.com",
+      "statusUrl": "https://www.steamboat.com/the-mountain/mountain-report",
+      "snowReportUrl": "https://www.steamboat.com/the-mountain/mountain-report",
+      "webcamsUrl": "https://www.steamboat.com/the-mountain/live-cams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-106.77482, 40.45596], "zoom": 13.25, "pitch": 60, "bearing": 90 },
+      "weatherPoints": {
+        "base": [-106.80551, 40.45681, 2103],
+        "summit": [-106.74414, 40.45511, 3221]
+      }
+    },
+    {
+      "slug": "stratton",
+      "name": "Stratton",
+      "tier": "unlimited",
+      "ikonCode": "STR",
+      "country": "US",
+      "region": "Vermont",
+      "timezone": "America/New_York",
+      "center": [-72.90597, 43.10431],
+      "elevation": { "base": 571, "summit": 1181 },
+      "website": "https://www.stratton.com",
+      "statusUrl": "https://www.stratton.com/the-mountain/mountain-report",
+      "snowReportUrl": "https://www.stratton.com/the-mountain/mountain-report",
+      "webcamsUrl": "https://www.stratton.com/the-mountain/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-72.90551, 43.09638], "zoom": 14, "pitch": 60, "bearing": 265 },
+      "weatherPoints": {
+        "base": [-72.89119, 43.09713, 571],
+        "summit": [-72.91984, 43.09564, 1181]
+      }
+    },
+    {
+      "slug": "sugarbush",
+      "name": "Sugarbush Resort",
+      "tier": "unlimited",
+      "ikonCode": "SUG",
+      "country": "US",
+      "region": "Vermont",
+      "timezone": "America/New_York",
+      "center": [-72.91175, 44.15272],
+      "elevation": { "base": 452, "summit": 1244 },
+      "website": "https://www.sugarbush.com",
+      "statusUrl": "https://www.sugarbush.com/mountain/conditions",
+      "snowReportUrl": "https://www.sugarbush.com/mountain/conditions",
+      "webcamsUrl": "https://www.sugarbush.com/mountain/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-72.91434, 44.16879], "zoom": 13.75, "pitch": 60, "bearing": 230 },
+      "weatherPoints": {
+        "base": [-72.89954, 44.17704, 452],
+        "summit": [-72.92913, 44.16055, 1244]
+      }
+    },
+    {
+      "slug": "tremblant",
+      "name": "Tremblant",
+      "tier": "unlimited",
+      "ikonCode": "TRB",
+      "country": "CA",
+      "region": "Quebec",
+      "timezone": "America/Toronto",
+      "center": [-74.5539, 46.21793],
+      "elevation": { "base": 265, "summit": 875 },
+      "website": "https://www.tremblant.ca",
+      "statusUrl": "https://www.tremblant.ca/mountain-village/mountain-report",
+      "snowReportUrl": "https://www.tremblant.ca/mountain-village/mountain-report",
+      "webcamsUrl": "https://www.tremblant.ca/mountain-village/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-74.56754, 46.21659], "zoom": 13.75, "pitch": 60, "bearing": 70 },
+      "weatherPoints": {
+        "base": [-74.5831, 46.21317, 265],
+        "summit": [-74.55199, 46.22002, 875]
+      }
+    },
+    {
+      "slug": "winter-park",
+      "name": "Winter Park Resort",
+      "tier": "unlimited",
+      "ikonCode": "WP",
+      "country": "US",
+      "region": "Colorado",
+      "timezone": "America/Denver",
+      "center": [-105.77657, 39.86734],
+      "elevation": { "base": 2743, "summit": 3676 },
+      "website": "https://www.winterparkresort.com",
+      "statusUrl": "https://www.winterparkresort.com/the-mountain/mountain-report",
+      "snowReportUrl": "https://www.winterparkresort.com/the-mountain/mountain-report",
+      "webcamsUrl": "https://www.winterparkresort.com/the-mountain/mountain-cams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-105.77286, 39.86542], "zoom": 13.25, "pitch": 60, "bearing": 200 },
+      "weatherPoints": {
+        "base": [-105.76383, 39.88656, 2743],
+        "summit": [-105.78189, 39.84429, 3676]
+      }
+    },
+    {
+      "slug": "alta",
+      "name": "Alta Ski Area",
+      "tier": "seven-day",
+      "ikonCode": "ALT",
+      "country": "US",
+      "region": "Utah",
+      "timezone": "America/Denver",
+      "center": [-111.62252, 40.57923],
+      "elevation": { "base": 2600, "summit": 3216 },
+      "website": "https://www.alta.com",
+      "statusUrl": "https://www.alta.com/lift-terrain-status",
+      "snowReportUrl": "https://www.alta.com/weather",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-111.63312, 40.57792], "zoom": 14, "pitch": 60, "bearing": 160 },
+      "weatherPoints": {
+        "base": [-111.63787, 40.58862, 2600],
+        "summit": [-111.62837, 40.56721, 3216]
+      }
+    },
+    {
+      "slug": "alyeska",
+      "name": "Alyeska Resort",
+      "tier": "seven-day",
+      "ikonCode": "ALYK",
+      "country": "US",
+      "region": "Alaska",
+      "timezone": "America/Anchorage",
+      "center": [-149.09118, 60.96435],
+      "elevation": { "base": 76, "summit": 838 },
+      "website": "https://www.alyeskaresort.com",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-149.09118, 60.96136], "zoom": 13.75, "pitch": 60, "bearing": 85 },
+      "weatherPoints": {
+        "base": [-149.11152, 60.96013, 76],
+        "summit": [-149.07083, 60.96259, 838]
+      }
+    },
+    {
+      "slug": "appi",
+      "name": "APPI Resort",
+      "tier": "seven-day",
+      "ikonCode": "APIK",
+      "country": "JP",
+      "region": "Iwate",
+      "timezone": "Asia/Tokyo",
+      "center": [140.97195, 39.98839],
+      "elevation": { "base": 628, "summit": 1269 },
+      "website": "https://www.appi.co.jp/snow-mountain-resort/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [140.96504, 39.98994], "zoom": 14, "pitch": 60, "bearing": 195 },
+      "weatherPoints": {
+        "base": [140.96979, 40.00171, 628],
+        "summit": [140.96028, 39.97816, 1269]
+      }
+    },
+    {
+      "slug": "arai",
+      "name": "Arai Snow Resort",
+      "tier": "seven-day",
+      "ikonCode": "LOT",
+      "country": "JP",
+      "region": "Niigata",
+      "timezone": "Asia/Tokyo",
+      "center": [138.15946, 36.99072],
+      "elevation": { "base": 338, "summit": 1278 },
+      "website": "https://www.lottehotel.com/arai-resort/en.html",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [138.15939, 36.99201], "zoom": 13.75, "pitch": 60, "bearing": 275 },
+      "weatherPoints": {
+        "base": [138.1802, 36.99084, 338],
+        "summit": [138.13858, 36.99319, 1278]
+      }
+    },
+    {
+      "slug": "aspen-highlands",
+      "name": "Aspen Highlands",
+      "tier": "seven-day",
+      "group": "aspen-snowmass",
+      "ikonCode": "ASN-HIL",
+      "country": "US",
+      "region": "Colorado",
+      "timezone": "America/Denver",
+      "center": [-106.86014, 39.16486],
+      "elevation": { "base": 2451, "summit": 3777 },
+      "website": "https://www.aspensnowmass.com/four-mountains/aspen-highlands",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-106.86014, 39.16521], "zoom": 13, "pitch": 60, "bearing": 205 },
+      "weatherPoints": {
+        "base": [-106.8475, 39.18771, 2451],
+        "summit": [-106.87278, 39.1427, 3777]
+      }
+    },
+    {
+      "slug": "aspen-mountain",
+      "name": "Aspen Mountain",
+      "tier": "seven-day",
+      "group": "aspen-snowmass",
+      "ikonCode": "ASN-AJAX",
+      "country": "US",
+      "region": "Colorado",
+      "timezone": "America/Denver",
+      "center": [-106.81797, 39.16762],
+      "elevation": { "base": 2422, "summit": 3417 },
+      "website": "https://www.aspensnowmass.com/four-mountains/aspen-mountain",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-106.81882, 39.16887], "zoom": 13.5, "pitch": 60, "bearing": 180 },
+      "weatherPoints": {
+        "base": [-106.81821, 39.18641, 2422],
+        "summit": [-106.81943, 39.15133, 3417]
+      }
+    },
+    {
+      "slug": "buttermilk",
+      "name": "Buttermilk",
+      "tier": "seven-day",
+      "group": "aspen-snowmass",
+      "ikonCode": "ASN-BTM",
+      "country": "US",
+      "region": "Colorado",
+      "timezone": "America/Denver",
+      "center": [-106.8681, 39.19274],
+      "elevation": { "base": 2399, "summit": 3018 },
+      "website": "https://www.aspensnowmass.com/four-mountains/buttermilk",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-106.87042, 39.19274], "zoom": 13.75, "pitch": 60, "bearing": 210 },
+      "weatherPoints": {
+        "base": [-106.86041, 39.20597, 2399],
+        "summit": [-106.88044, 39.17952, 3018]
+      }
+    },
+    {
+      "slug": "snowmass",
+      "name": "Snowmass",
+      "tier": "seven-day",
+      "group": "aspen-snowmass",
+      "ikonCode": "ASN-SM",
+      "country": "US",
+      "region": "Colorado",
+      "timezone": "America/Denver",
+      "center": [-106.94834, 39.18636],
+      "elevation": { "base": 2470, "summit": 3813 },
+      "website": "https://www.aspensnowmass.com/four-mountains/snowmass",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-106.94264, 39.18636], "zoom": 12.75, "pitch": 60, "bearing": 215 },
+      "weatherPoints": {
+        "base": [-106.92061, 39.2127, 2470],
+        "summit": [-106.96467, 39.16003, 3813]
+      }
+    },
+    {
+      "slug": "beidahu",
+      "name": "Beidahu Ski Resort",
+      "tier": "seven-day",
+      "ikonCode": "BEID",
+      "country": "CN",
+      "region": "Jilin",
+      "timezone": "Asia/Shanghai",
+      "center": [126.61789, 43.41151],
+      "elevation": { "base": 506, "summit": 1395 },
+      "website": "https://www.beidahu.com",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [126.63072, 43.41625], "zoom": 13.5, "pitch": 60, "bearing": 105 },
+      "weatherPoints": {
+        "base": [126.6066, 43.42136, 506],
+        "summit": [126.65485, 43.41113, 1395]
+      }
+    },
+    {
+      "slug": "big-sky",
+      "name": "Big Sky Resort",
+      "tier": "seven-day",
+      "ikonCode": "BIG",
+      "country": "US",
+      "region": "Montana",
+      "timezone": "America/Denver",
+      "center": [-111.40899, 45.28407],
+      "elevation": { "base": 2286, "summit": 3403 },
+      "website": "https://bigskyresort.com",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-111.41371, 45.27126], "zoom": 12.75, "pitch": 60, "bearing": 285 },
+      "weatherPoints": {
+        "base": [-111.37686, 45.26425, 2286],
+        "summit": [-111.45056, 45.27828, 3403]
+      }
+    },
+    {
+      "slug": "blue-mountain-pennsylvania",
+      "name": "Blue Mountain Resort",
+      "tier": "seven-day",
+      "ikonCode": "BLMT",
+      "country": "US",
+      "region": "Pennsylvania",
+      "timezone": "America/New_York",
+      "center": [-75.51461, 40.81578],
+      "elevation": { "base": 139, "summit": 469 },
+      "website": "https://www.skibluemt.com",
+      "webcamsUrl": "https://www.skibluemt.com/mountain-cams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-75.51083, 40.81541], "zoom": 14, "pitch": 60, "bearing": 160 },
+      "weatherPoints": {
+        "base": [-75.51336, 40.82099, 139],
+        "summit": [-75.5083, 40.80984, 469]
+      }
+    },
+    {
+      "slug": "boyne-mountain",
+      "name": "Boyne Mountain",
+      "tier": "seven-day",
+      "ikonCode": "BMR",
+      "country": "US",
+      "region": "Michigan",
+      "timezone": "America/Detroit",
+      "center": [-84.9411, 45.16265],
+      "elevation": { "base": 218, "summit": 352 },
+      "website": "https://www.boynemountain.com",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-84.93585, 45.16294], "zoom": 14, "pitch": 60, "bearing": 240 },
+      "weatherPoints": {
+        "base": [-84.9324, 45.16433, 218],
+        "summit": [-84.93931, 45.16155, 352]
+      }
+    },
+    {
+      "slug": "brighton",
+      "name": "Brighton",
+      "tier": "seven-day",
+      "ikonCode": "BRI",
+      "country": "US",
+      "region": "Utah",
+      "timezone": "America/Denver",
+      "center": [-111.57933, 40.59135],
+      "elevation": { "base": 2669, "summit": 3200 },
+      "website": "https://www.brightonresort.com",
+      "statusUrl": "https://www.brightonresort.com/conditions",
+      "snowReportUrl": "https://www.brightonresort.com/conditions",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-111.57183, 40.596], "zoom": 14, "pitch": 60, "bearing": 115 },
+      "weatherPoints": {
+        "base": [-111.58203, 40.59939, 2669],
+        "summit": [-111.56162, 40.59261, 3200]
+      }
+    },
+    {
+      "slug": "camelback",
+      "name": "Camelback Resort",
+      "tier": "seven-day",
+      "ikonCode": "CMBK",
+      "country": "US",
+      "region": "Pennsylvania",
+      "timezone": "America/New_York",
+      "center": [-75.35069, 41.0485],
+      "elevation": { "base": 381, "summit": 650 },
+      "website": "https://www.camelbackresort.com",
+      "statusUrl": "https://www.camelbackresort.com/snow-report-conditions",
+      "snowReportUrl": "https://www.camelbackresort.com/snow-report-conditions",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-75.35367, 41.04721], "zoom": 14, "pitch": 60, "bearing": 220 },
+      "weatherPoints": {
+        "base": [-75.34966, 41.0507, 381],
+        "summit": [-75.35767, 41.04371, 650]
+      }
+    },
+    {
+      "slug": "chamonix",
+      "name": "Chamonix Mont-Blanc Valley",
+      "tier": "seven-day",
+      "ikonCode": "CHA",
+      "country": "FR",
+      "region": "Haute-Savoie",
+      "timezone": "Europe/Paris",
+      "center": [6.84074, 45.95803],
+      "elevation": { "base": 1035, "summit": 2765 },
+      "website": "https://www.montblancnaturalresort.com/en",
+      "webcamsUrl": "https://www.montblancnaturalresort.com/en/webcam",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [6.90634, 45.93729], "zoom": 11.75, "pitch": 60, "bearing": 70 },
+      "weatherPoints": {
+        "base": [6.86762, 45.92652, 1035],
+        "summit": [6.94505, 45.94805, 2765]
+      }
+    },
+    {
+      "slug": "cypress-mountain",
+      "name": "Cypress Mountain",
+      "tier": "seven-day",
+      "ikonCode": "CYP",
+      "country": "CA",
+      "region": "British Columbia",
+      "timezone": "America/Vancouver",
+      "center": [-123.2041, 49.39948],
+      "elevation": { "base": 824, "summit": 1426 },
+      "website": "https://www.cypressmountain.com",
+      "statusUrl": "https://www.cypressmountain.com/mountain-report",
+      "snowReportUrl": "https://www.cypressmountain.com/mountain-report",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-123.1972, 49.39948], "zoom": 14, "pitch": 60, "bearing": 5 },
+      "weatherPoints": {
+        "base": [-123.19794, 49.38877, 824],
+        "summit": [-123.19645, 49.41018, 1426]
+      }
+    },
+    {
+      "slug": "deer-valley",
+      "name": "Deer Valley Resort",
+      "tier": "seven-day",
+      "ikonCode": "DVR",
+      "country": "US",
+      "region": "Utah",
+      "timezone": "America/Denver",
+      "center": [-111.48414, 40.61873],
+      "elevation": { "base": 2003, "summit": 2917 },
+      "website": "https://www.deervalley.com",
+      "statusUrl": "https://www.deervalley.com/explore-the-mountain/mountain-report",
+      "snowReportUrl": "https://www.deervalley.com/explore-the-mountain/mountain-report",
+      "webcamsUrl": "https://www.deervalley.com/explore-the-mountain/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-111.48535, 40.61623], "zoom": 12.75, "pitch": 60, "bearing": 265 },
+      "weatherPoints": {
+        "base": [-111.44316, 40.62008, 2003],
+        "summit": [-111.52753, 40.61238, 2917]
+      }
+    },
+    {
+      "slug": "dolomiti-superski",
+      "name": "Dolomiti Superski",
+      "tier": "seven-day",
+      "ikonCode": "DOS",
+      "country": "IT",
+      "region": "Trentino-South Tyrol",
+      "timezone": "Europe/Rome",
+      "center": [11.8, 46.515],
+      "elevation": { "base": 1221, "summit": 3269 },
+      "website": "https://www.dolomitisuperski.com/en",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [11.8, 46.515], "zoom": 11, "pitch": 60, "bearing": 135 },
+      "weatherPoints": {
+        "base": [11.67544, 46.57128, 1221],
+        "summit": [11.86238, 46.43365, 3269]
+      }
+    },
+    {
+      "slug": "furano",
+      "name": "Furano Ski Resort",
+      "tier": "seven-day",
+      "ikonCode": "FURA",
+      "country": "JP",
+      "region": "Hokkaido",
+      "timezone": "Asia/Tokyo",
+      "center": [142.33968, 43.33334],
+      "elevation": { "base": 245, "summit": 1209 },
+      "website": "https://www.princehotels.co.jp/ski/furano/winter/",
+      "snowReportUrl": "https://www.princehotels.co.jp/ski/furano/informations/snowreport",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [142.33925, 43.33386], "zoom": 13.5, "pitch": 60, "bearing": 235 },
+      "weatherPoints": {
+        "base": [142.35926, 43.34341, 245],
+        "summit": [142.31925, 43.32432, 1209]
+      }
+    },
+    {
+      "slug": "grandvalira",
+      "name": "Grandvalira Resorts Andorra",
+      "tier": "seven-day",
+      "ikonCode": "GRV",
+      "country": "AD",
+      "region": "Canillo",
+      "timezone": "Europe/Andorra",
+      "center": [1.66077, 42.54874],
+      "elevation": { "base": 1710, "summit": 2640 },
+      "website": "https://www.grandvalira.com/en",
+      "webcamsUrl": "https://www.grandvalira.com/en/resort/live-webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [1.6864, 42.55147], "zoom": 12.5, "pitch": 60, "bearing": 135 },
+      "weatherPoints": {
+        "base": [1.64899, 42.57744, 1710],
+        "summit": [1.7238, 42.52549, 2640]
+      }
+    },
+    {
+      "slug": "granite-peak",
+      "name": "Granite Peak",
+      "tier": "seven-day",
+      "ikonCode": "GRPK",
+      "country": "US",
+      "region": "Wisconsin",
+      "timezone": "America/Chicago",
+      "center": [-89.6851, 44.92517],
+      "elevation": { "base": 371, "summit": 574 },
+      "website": "https://www.skigranitepeak.com",
+      "statusUrl": "https://www.skigranitepeak.com/mountain-info/mountain-report",
+      "snowReportUrl": "https://www.skigranitepeak.com/mountain-info/snow-weather",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-89.68727, 44.92554], "zoom": 14, "pitch": 60, "bearing": 230 },
+      "weatherPoints": {
+        "base": [-89.68065, 44.92953, 371],
+        "summit": [-89.69389, 44.92155, 574]
+      }
+    },
+    {
+      "slug": "ischgl",
+      "name": "Ischgl",
+      "tier": "seven-day",
+      "ikonCode": "ISCH",
+      "country": "AT",
+      "region": "Tyrol",
+      "timezone": "Europe/Vienna",
+      "center": [10.29541, 46.96811],
+      "elevation": { "base": 1377, "summit": 2872 },
+      "website": "https://www.ischgl.com/en/winter",
+      "snowReportUrl": "https://www.ischgl.com/en/winter/snow-report",
+      "webcamsUrl": "https://www.ischgl.com/en/plan-your-trip/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [10.31398, 46.99085], "zoom": 12.75, "pitch": 60, "bearing": 145 },
+      "weatherPoints": {
+        "base": [10.29373, 47.01156, 1377],
+        "summit": [10.33422, 46.97014, 2872]
+      }
+    },
+    {
+      "slug": "jackson-hole",
+      "name": "Jackson Hole Mountain Resort",
+      "tier": "seven-day",
+      "ikonCode": "JAX",
+      "country": "US",
+      "region": "Wyoming",
+      "timezone": "America/Denver",
+      "center": [-110.8482, 43.59553],
+      "elevation": { "base": 1924, "summit": 3185 },
+      "website": "https://www.jacksonhole.com",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-110.84913, 43.59236], "zoom": 13.5, "pitch": 60, "bearing": 285 },
+      "weatherPoints": {
+        "base": [-110.82789, 43.58754, 1924],
+        "summit": [-110.87037, 43.59718, 3185]
+      }
+    },
+    {
+      "slug": "killington",
+      "name": "Killington",
+      "tier": "seven-day",
+      "group": "killington-pico",
+      "ikonCode": "KIL-KIL",
+      "country": "US",
+      "region": "Vermont",
+      "timezone": "America/New_York",
+      "center": [-72.78854, 43.61159],
+      "elevation": { "base": 355, "summit": 1293 },
+      "website": "https://www.killington.com",
+      "statusUrl": "https://killington.com/lifts-and-trails-status",
+      "snowReportUrl": "https://killington.com/mountain-report",
+      "webcamsUrl": "https://killington.com/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-72.78774, 43.60965], "zoom": 13, "pitch": 60, "bearing": 260 },
+      "weatherPoints": {
+        "base": [-72.7568, 43.61456, 355],
+        "summit": [-72.81869, 43.60474, 1293]
+      }
+    },
+    {
+      "slug": "pico",
+      "name": "Pico Mountain",
+      "tier": "seven-day",
+      "group": "killington-pico",
+      "ikonCode": "KIL-PIC",
+      "country": "US",
+      "region": "Vermont",
+      "timezone": "America/New_York",
+      "center": [-72.84176, 43.65089],
+      "elevation": { "base": 610, "summit": 1209 },
+      "website": "https://www.picomountain.com",
+      "statusUrl": "https://picomountain.com/lifts-and-trails-status",
+      "snowReportUrl": "https://picomountain.com/mountain-report",
+      "webcamsUrl": "https://picomountain.com/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-72.83875, 43.65089], "zoom": 14, "pitch": 60, "bearing": 170 },
+      "weatherPoints": {
+        "base": [-72.84177, 43.66207, 610],
+        "summit": [-72.83573, 43.63971, 1209]
+      }
+    },
+    {
+      "slug": "kitzbuhel",
+      "name": "Kitzbühel",
+      "tier": "seven-day",
+      "ikonCode": "KZS",
+      "country": "AT",
+      "region": "Tyrol",
+      "timezone": "Europe/Vienna",
+      "center": [12.3755, 47.37911],
+      "elevation": { "base": 800, "summit": 2000 },
+      "website": "https://www.kitzski.at/en/",
+      "statusUrl": "https://www.kitzski.at/en/current-info/kitz-lift-status.html",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [12.37698, 47.3009], "zoom": 11.5, "pitch": 60, "bearing": 315 },
+      "weatherPoints": {
+        "base": [12.40546, 47.28093, 800],
+        "summit": [12.34849, 47.32086, 2000]
+      }
+    },
+    {
+      "slug": "lake-songhua",
+      "name": "Lake Songhua Resort",
+      "tier": "seven-day",
+      "ikonCode": "LASO",
+      "country": "CN",
+      "region": "Jilin",
+      "timezone": "Asia/Shanghai",
+      "center": [126.61677, 43.67283],
+      "elevation": { "base": 320, "summit": 910 },
+      "website": "https://www.ctgii.com/scenic/holiday/1233",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [126.61716, 43.67282], "zoom": 14, "pitch": 60, "bearing": 170 },
+      "weatherPoints": {
+        "base": [126.6142, 43.68516, 320],
+        "summit": [126.62012, 43.66049, 910]
+      }
+    },
+    {
+      "slug": "le-massif",
+      "name": "Le Massif de Charlevoix",
+      "tier": "seven-day",
+      "ikonCode": "LEMA",
+      "country": "CA",
+      "region": "Quebec",
+      "timezone": "America/Toronto",
+      "center": [-70.59434, 47.28126],
+      "elevation": { "base": 36, "summit": 806 },
+      "website": "https://www.lemassif.com/en",
+      "statusUrl": "https://www.lemassif.com/en/the-mountain/winter/lifts-trails-grooming",
+      "snowReportUrl": "https://www.lemassif.com/en/the-mountain/winter/snow-weather-webcams",
+      "webcamsUrl": "https://www.lemassif.com/en/the-mountain/winter/snow-weather-webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-70.59499, 47.27864], "zoom": 13.75, "pitch": 60, "bearing": 285 },
+      "weatherPoints": {
+        "base": [-70.57489, 47.27469, 36],
+        "summit": [-70.61508, 47.28259, 806]
+      }
+    },
+    {
+      "slug": "loon-mountain",
+      "name": "Loon Mountain",
+      "tier": "seven-day",
+      "ikonCode": "LOO",
+      "country": "US",
+      "region": "New Hampshire",
+      "timezone": "America/New_York",
+      "center": [-71.64068, 44.04579],
+      "elevation": { "base": 290, "summit": 930 },
+      "website": "https://www.loonmtn.com",
+      "statusUrl": "https://www.loonmtn.com/mountain-report",
+      "snowReportUrl": "https://www.loonmtn.com/mountain-report",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-71.62707, 44.04522], "zoom": 14, "pitch": 60, "bearing": 155 },
+      "weatherPoints": {
+        "base": [-71.63422, 44.0554, 290],
+        "summit": [-71.61992, 44.03505, 930]
+      }
+    },
+    {
+      "slug": "lutsen-mountains",
+      "name": "Lutsen Mountains",
+      "tier": "seven-day",
+      "ikonCode": "LUTS",
+      "country": "US",
+      "region": "Minnesota",
+      "timezone": "America/Chicago",
+      "center": [-90.7214, 47.6574],
+      "elevation": { "base": 276, "summit": 512 },
+      "website": "https://www.lutsen.com",
+      "statusUrl": "https://www.lutsen.com/mountain-info/mountain-report",
+      "snowReportUrl": "https://www.lutsen.com/mountain-info/snow-weather",
+      "webcamsUrl": "https://www.lutsen.com/mountain-info/our-webcam",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-90.72683, 47.65058], "zoom": 14, "pitch": 60, "bearing": 280 },
+      "weatherPoints": {
+        "base": [-90.7195, 47.64951, 276],
+        "summit": [-90.73416, 47.65166, 512]
+      }
+    },
+    {
+      "slug": "madarao",
+      "name": "Madarao Mountain Resort",
+      "tier": "seven-day",
+      "ikonCode": "MADA",
+      "country": "JP",
+      "region": "Nagano",
+      "timezone": "Asia/Tokyo",
+      "center": [138.28018, 36.84742],
+      "elevation": { "base": 918, "summit": 1339 },
+      "website": "https://www.madarao.jp/en/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [138.28008, 36.84638], "zoom": 14, "pitch": 60, "bearing": 215 },
+      "weatherPoints": {
+        "base": [138.28486, 36.85142, 918],
+        "summit": [138.27531, 36.84133, 1339]
+      }
+    },
+    {
+      "slug": "megeve",
+      "name": "Megève Ski Area",
+      "tier": "seven-day",
+      "ikonCode": "MEGE",
+      "country": "FR",
+      "region": "Haute-Savoie",
+      "timezone": "Europe/Paris",
+      "center": [6.66596, 45.85482],
+      "elevation": { "base": 1113, "summit": 2353 },
+      "website": "https://forfait.megeve.com/hiver/en/",
+      "webcamsUrl": "https://www.megeve-tourisme.fr/en/informations-pratiques/infos-live/webcams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [6.65532, 45.84262], "zoom": 12.5, "pitch": 60, "bearing": 115 },
+      "weatherPoints": {
+        "base": [6.61801, 45.85568, 1113],
+        "summit": [6.69262, 45.82957, 2353]
+      }
+    },
+    {
+      "slug": "mona-yongpyong",
+      "name": "Mona Yongpyong",
+      "tier": "seven-day",
+      "ikonCode": "MNYP",
+      "country": "KR",
+      "region": "Gangwon",
+      "timezone": "Asia/Seoul",
+      "center": [128.67515, 37.62807],
+      "elevation": { "base": 750, "summit": 1458 },
+      "website": "https://www.yongpyong.co.kr",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [128.67625, 37.62815], "zoom": 13.75, "pitch": 60, "bearing": 190 },
+      "weatherPoints": {
+        "base": [128.68063, 37.64439, 750],
+        "summit": [128.67188, 37.61191, 1458]
+      }
+    },
+    {
+      "slug": "mt-bachelor",
+      "name": "Mt. Bachelor",
+      "tier": "seven-day",
+      "ikonCode": "BAC",
+      "country": "US",
+      "region": "Oregon",
+      "timezone": "America/Los_Angeles",
+      "center": [-121.68347, 43.99024],
+      "elevation": { "base": 1737, "summit": 2763 },
+      "website": "https://www.mtbachelor.com",
+      "statusUrl": "https://www.mtbachelor.com/the-mountain/lift-trail-report/",
+      "snowReportUrl": "https://www.mtbachelor.com/the-mountain/mountain-report/",
+      "webcamsUrl": "https://www.mtbachelor.com/the-mountain/webcams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-121.70153, 43.9886], "zoom": 13.75, "pitch": 60, "bearing": 135 },
+      "weatherPoints": {
+        "base": [-121.71718, 43.99963, 1737],
+        "summit": [-121.68587, 43.97757, 2763]
+      }
+    },
+    {
+      "slug": "mt-buller",
+      "name": "Mt Buller",
+      "tier": "seven-day",
+      "ikonCode": "MTB",
+      "country": "AU",
+      "region": "Victoria",
+      "timezone": "Australia/Melbourne",
+      "center": [146.44008, -37.14808],
+      "elevation": { "base": 1390, "summit": 1805 },
+      "website": "https://www.mtbuller.com.au",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [146.43308, -37.14925], "zoom": 14, "pitch": 60, "bearing": 325 },
+      "weatherPoints": {
+        "base": [146.43792, -37.15436, 1390],
+        "summit": [146.42823, -37.14413, 1805]
+      }
+    },
+    {
+      "slug": "mt-t",
+      "name": "Mt.T",
+      "tier": "seven-day",
+      "ikonCode": "MNTT",
+      "country": "JP",
+      "region": "Gunma",
+      "timezone": "Asia/Tokyo",
+      "center": [138.95399, 36.82596],
+      "elevation": { "base": 743, "summit": 1489 },
+      "website": "https://tanigawadake-joch.com/en/mt-t/",
+      "statusUrl": "https://tanigawadake-joch.com/en/mt-t/conditions/#lift",
+      "snowReportUrl": "https://tanigawadake-joch.com/en/mt-t/conditions/",
+      "webcamsUrl": "https://tanigawadake-joch.com/en/mt-t/conditions/#camera",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [138.95399, 36.82601], "zoom": 14, "pitch": 60, "bearing": 210 },
+      "weatherPoints": {
+        "base": [138.9619, 36.83636, 743],
+        "summit": [138.94608, 36.81565, 1489]
+      }
+    },
+    {
+      "slug": "myoko-suginohara",
+      "name": "Myoko Suginohara Ski Resort",
+      "tier": "seven-day",
+      "ikonCode": "MYOK",
+      "country": "JP",
+      "region": "Niigata",
+      "timezone": "Asia/Tokyo",
+      "center": [138.13817, 36.86341],
+      "elevation": { "base": 731, "summit": 1855 },
+      "website": "https://www.princehotels.com/en/ski/myoko_kogen/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [138.13817, 36.86341], "zoom": 13.25, "pitch": 60, "bearing": 305 },
+      "weatherPoints": {
+        "base": [138.16063, 36.85025, 731],
+        "summit": [138.1157, 36.87658, 1855]
+      }
+    },
+    {
+      "slug": "nekoma",
+      "name": "Nekoma Mountain",
+      "tier": "seven-day",
+      "ikonCode": "NEKO",
+      "country": "JP",
+      "region": "Fukushima",
+      "timezone": "Asia/Tokyo",
+      "center": [140.03426, 37.60668],
+      "elevation": { "base": 732, "summit": 1335 },
+      "website": "https://www.nekoma.co.jp",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [140.03083, 37.60075], "zoom": 14, "pitch": 60, "bearing": 350 },
+      "weatherPoints": {
+        "base": [140.03397, 37.58699, 732],
+        "summit": [140.02769, 37.6145, 1335]
+      }
+    },
+    {
+      "slug": "niseko-united",
+      "name": "Niseko United",
+      "tier": "seven-day",
+      "ikonCode": "NIS",
+      "country": "JP",
+      "region": "Hokkaido",
+      "timezone": "Asia/Tokyo",
+      "center": [140.67348, 42.86803],
+      "elevation": { "base": 255, "summit": 1200 },
+      "website": "https://www.niseko.ne.jp/en/",
+      "statusUrl": "https://www.niseko.ne.jp/en/niseko-lift-status/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [140.68221, 42.86458], "zoom": 13.75, "pitch": 60, "bearing": 295 },
+      "weatherPoints": {
+        "base": [140.70201, 42.85835, 255],
+        "summit": [140.6624, 42.87082, 1200]
+      }
+    },
+    {
+      "slug": "coronet-peak",
+      "name": "Coronet Peak",
+      "tier": "seven-day",
+      "group": "nzski",
+      "ikonCode": "SNZ-COR",
+      "country": "NZ",
+      "region": "Otago",
+      "timezone": "Pacific/Auckland",
+      "center": [168.73886, -44.92233],
+      "elevation": { "base": 1168, "summit": 1649 },
+      "website": "https://www.coronetpeak.co.nz",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [168.73522, -44.92233], "zoom": 14, "pitch": 60, "bearing": 25 },
+      "weatherPoints": {
+        "base": [168.73135, -44.92809, 1168],
+        "summit": [168.7391, -44.91656, 1649]
+      }
+    },
+    {
+      "slug": "mt-hutt",
+      "name": "Mt Hutt",
+      "tier": "seven-day",
+      "group": "nzski",
+      "ikonCode": "SNZ-HUT",
+      "country": "NZ",
+      "region": "Canterbury",
+      "timezone": "Pacific/Auckland",
+      "center": [171.53614, -43.49192],
+      "elevation": { "base": 1403, "summit": 2086 },
+      "website": "https://www.mthutt.co.nz",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [171.53457, -43.49192], "zoom": 14, "pitch": 60, "bearing": 345 },
+      "weatherPoints": {
+        "base": [171.53699, -43.49927, 1403],
+        "summit": [171.53215, -43.48456, 2086]
+      }
+    },
+    {
+      "slug": "the-remarkables",
+      "name": "The Remarkables",
+      "tier": "seven-day",
+      "group": "nzski",
+      "ikonCode": "SNZ-RMK",
+      "country": "NZ",
+      "region": "Otago",
+      "timezone": "Pacific/Auckland",
+      "center": [168.81758, -45.05801],
+      "elevation": { "base": 1586, "summit": 1943 },
+      "website": "https://www.theremarkables.co.nz",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [168.81847, -45.05858], "zoom": 14, "pitch": 60, "bearing": 155 },
+      "weatherPoints": {
+        "base": [168.81534, -45.05334, 1586],
+        "summit": [168.82161, -45.06382, 1943]
+      }
+    },
+    {
+      "slug": "panorama",
+      "name": "Panorama Mountain Resort",
+      "tier": "seven-day",
+      "ikonCode": "PAN",
+      "country": "CA",
+      "region": "British Columbia",
+      "timezone": "America/Edmonton",
+      "center": [-116.22595, 50.44408],
+      "elevation": { "base": 1140, "summit": 2365 },
+      "website": "https://www.panoramaresort.com",
+      "snowReportUrl": "https://www.panoramaresort.com/panorama-today/daily-snow-report",
+      "webcamsUrl": "https://www.panoramaresort.com/panorama-today/mountain-webcams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-116.22266, 50.44554], "zoom": 13.25, "pitch": 60, "bearing": 140 },
+      "weatherPoints": {
+        "base": [-116.23985, 50.45868, 1140],
+        "summit": [-116.20547, 50.4324, 2365]
+      }
+    },
+    {
+      "slug": "red-mountain",
+      "name": "RED Mountain",
+      "tier": "seven-day",
+      "ikonCode": "RED",
+      "country": "CA",
+      "region": "British Columbia",
+      "timezone": "America/Vancouver",
+      "center": [-117.84123, 49.10568],
+      "elevation": { "base": 1185, "summit": 2075 },
+      "website": "https://www.redresort.com",
+      "statusUrl": "https://www.redresort.com/report/",
+      "snowReportUrl": "https://www.redresort.com/report/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-117.84214, 49.10959], "zoom": 13.5, "pitch": 60, "bearing": 300 },
+      "weatherPoints": {
+        "base": [-117.82072, 49.10159, 1185],
+        "summit": [-117.86357, 49.11759, 2075]
+      }
+    },
+    {
+      "slug": "revelstoke",
+      "name": "Revelstoke Mountain Resort",
+      "tier": "seven-day",
+      "ikonCode": "RVS",
+      "country": "CA",
+      "region": "British Columbia",
+      "timezone": "America/Vancouver",
+      "center": [-118.13273, 50.97162],
+      "elevation": { "base": 512, "summit": 2225 },
+      "website": "https://www.revelstokemountainresort.com",
+      "statusUrl": "https://www.revelstokemountainresort.com/mountain/conditions/lifts-grooming/",
+      "snowReportUrl": "https://www.revelstokemountainresort.com/mountain/conditions/snow-report/",
+      "webcamsUrl": "https://www.revelstokemountainresort.com/mountain/conditions/webcams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-118.13273, 50.96063], "zoom": 13.25, "pitch": 60, "bearing": 85 },
+      "weatherPoints": {
+        "base": [-118.16318, 50.95832, 512],
+        "summit": [-118.10227, 50.96295, 2225]
+      }
+    },
+    {
+      "slug": "shiga-kogen",
+      "name": "Shiga Kogen Mountain Resort",
+      "tier": "seven-day",
+      "ikonCode": "SHIG",
+      "country": "JP",
+      "region": "Nagano",
+      "timezone": "Asia/Tokyo",
+      "center": [138.50925, 36.72342],
+      "elevation": { "base": 1340, "summit": 2307 },
+      "website": "https://www.shigakogen-ski.or.jp",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [138.51002, 36.69547], "zoom": 12.75, "pitch": 60, "bearing": 155 },
+      "weatherPoints": {
+        "base": [138.49625, 36.72052, 1340],
+        "summit": [138.52378, 36.67041, 2307]
+      }
+    },
+    {
+      "slug": "sierra-at-tahoe",
+      "name": "Sierra-at-Tahoe",
+      "tier": "seven-day",
+      "ikonCode": "SATT",
+      "country": "US",
+      "region": "California",
+      "timezone": "America/Los_Angeles",
+      "center": [-120.08043, 38.7941],
+      "elevation": { "base": 2024, "summit": 2698 },
+      "website": "https://www.sierraattahoe.com",
+      "statusUrl": "https://sierraattahoe.com/lifts-trails-grooming/",
+      "snowReportUrl": "https://sierraattahoe.com/weather-snow-report/",
+      "webcamsUrl": "https://sierraattahoe.com/live-cams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-120.08042, 38.79855], "zoom": 14, "pitch": 60, "bearing": 100 },
+      "weatherPoints": {
+        "base": [-120.09792, 38.80136, 2024],
+        "summit": [-120.06291, 38.79573, 2698]
+      }
+    },
+    {
+      "slug": "silverstar",
+      "name": "SilverStar Mountain Resort",
+      "tier": "seven-day",
+      "ikonCode": "SVST",
+      "country": "CA",
+      "region": "British Columbia",
+      "timezone": "America/Vancouver",
+      "center": [-119.04678, 50.37367],
+      "elevation": { "base": 1155, "summit": 1915 },
+      "website": "https://www.skisilverstar.com",
+      "statusUrl": "https://www.skisilverstar.com/the-mountain/weather-conditions/lift-trail-status/",
+      "snowReportUrl": "https://www.skisilverstar.com/the-mountain/weather-conditions/snow-report-forecast/",
+      "webcamsUrl": "https://www.skisilverstar.com/the-mountain/webcams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-119.044, 50.38162], "zoom": 13.25, "pitch": 60, "bearing": 225 },
+      "weatherPoints": {
+        "base": [-119.02438, 50.39376, 1155],
+        "summit": [-119.06362, 50.36947, 1915]
+      }
+    },
+    {
+      "slug": "banff-sunshine",
+      "name": "Banff Sunshine",
+      "tier": "seven-day",
+      "group": "skibig3",
+      "ikonCode": "SB3-SUN",
+      "country": "CA",
+      "region": "Alberta",
+      "timezone": "America/Edmonton",
+      "center": [-115.77145, 51.09305],
+      "elevation": { "base": 1660, "summit": 2730 },
+      "website": "https://www.skibanff.com",
+      "statusUrl": "https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-report",
+      "snowReportUrl": "https://www.skibanff.com/the-mountain/mountain-report/current-conditions",
+      "webcamsUrl": "https://www.skibanff.com/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-115.75904, 51.09441], "zoom": 13, "pitch": 60, "bearing": 170 },
+      "weatherPoints": {
+        "base": [-115.76361, 51.11496, 1660],
+        "summit": [-115.75446, 51.07385, 2730]
+      }
+    },
+    {
+      "slug": "lake-louise",
+      "name": "Lake Louise Ski Resort",
+      "tier": "seven-day",
+      "group": "skibig3",
+      "ikonCode": "SB3-LL",
+      "country": "CA",
+      "region": "Alberta",
+      "timezone": "America/Edmonton",
+      "center": [-116.13388, 51.45209],
+      "elevation": { "base": 1646, "summit": 2637 },
+      "website": "https://www.skilouise.com",
+      "statusUrl": "https://www.skilouise.com/explore-winter/winter-ski-ride/lift-runs-parks-status/",
+      "snowReportUrl": "https://www.skilouise.com/snow-conditions/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-116.15071, 51.45419], "zoom": 13.5, "pitch": 60, "bearing": 25 },
+      "weatherPoints": {
+        "base": [-116.16071, 51.44157, 1646],
+        "summit": [-116.14072, 51.46682, 2637]
+      }
+    },
+    {
+      "slug": "mt-norquay",
+      "name": "Mt. Norquay",
+      "tier": "seven-day",
+      "group": "skibig3",
+      "ikonCode": "SB3-NRQ",
+      "country": "CA",
+      "region": "Alberta",
+      "timezone": "America/Edmonton",
+      "center": [-115.60685, 51.20546],
+      "elevation": { "base": 1636, "summit": 2133 },
+      "website": "https://banffnorquay.com",
+      "statusUrl": "https://banffnorquay.com/conditions/",
+      "snowReportUrl": "https://banffnorquay.com/conditions/",
+      "webcamsUrl": "https://banffnorquay.com/webcam/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-115.60768, 51.20546], "zoom": 14, "pitch": 60, "bearing": 205 },
+      "weatherPoints": {
+        "base": [-115.60349, 51.21145, 1636],
+        "summit": [-115.61187, 51.19947, 2133]
+      }
+    },
+    {
+      "slug": "snowbasin",
+      "name": "Snowbasin",
+      "tier": "seven-day",
+      "ikonCode": "SWB",
+      "country": "US",
+      "region": "Utah",
+      "timezone": "America/Denver",
+      "center": [-111.86271, 41.20137],
+      "elevation": { "base": 1948, "summit": 2850 },
+      "website": "https://www.snowbasin.com",
+      "statusUrl": "https://www.snowbasin.com/the-mountain/mountain-report",
+      "snowReportUrl": "https://www.snowbasin.com/the-mountain/mountain-report",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-111.87193, 41.21051], "zoom": 14, "pitch": 60, "bearing": 240 },
+      "weatherPoints": {
+        "base": [-111.85957, 41.21625, 1948],
+        "summit": [-111.88429, 41.20477, 2850]
+      }
+    },
+    {
+      "slug": "snowbird",
+      "name": "Snowbird",
+      "tier": "seven-day",
+      "ikonCode": "SNB",
+      "country": "US",
+      "region": "Utah",
+      "timezone": "America/Denver",
+      "center": [-111.65323, 40.57021],
+      "elevation": { "base": 2365, "summit": 3353 },
+      "website": "https://www.snowbird.com",
+      "statusUrl": "https://www.snowbird.com/the-mountain/mountain-report/lift-trail-report/",
+      "snowReportUrl": "https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/",
+      "webcamsUrl": "https://www.snowbird.com/the-mountain/webcams/view-all-webcams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-111.65958, 40.56907], "zoom": 14, "pitch": 60, "bearing": 125 },
+      "weatherPoints": {
+        "base": [-111.67394, 40.57708, 2365],
+        "summit": [-111.64522, 40.56105, 3353]
+      }
+    },
+    {
+      "slug": "snowriver",
+      "name": "Snowriver Mountain Resort",
+      "tier": "seven-day",
+      "ikonCode": "SNWR",
+      "country": "US",
+      "region": "Michigan",
+      "timezone": "America/Menominee",
+      "center": [-89.98677, 46.50427],
+      "elevation": { "base": 366, "summit": 532 },
+      "website": "https://www.snowriver.com",
+      "statusUrl": "https://www.snowriver.com/mountain-info/mountain-report",
+      "snowReportUrl": "https://www.snowriver.com/mountain-info/snow-weather",
+      "webcamsUrl": "https://www.snowriver.com/mountain-info/our-webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-89.98511, 46.50235], "zoom": 14, "pitch": 60, "bearing": 100 },
+      "weatherPoints": {
+        "base": [-90.00015, 46.5043, 366],
+        "summit": [-89.97007, 46.50039, 532]
+      }
+    },
+    {
+      "slug": "st-moritz",
+      "name": "St. Moritz",
+      "tier": "seven-day",
+      "ikonCode": "STMZ",
+      "country": "CH",
+      "region": "Graubünden",
+      "timezone": "Europe/Zurich",
+      "center": [9.82063, 46.51115],
+      "elevation": { "base": 1822, "summit": 3057 },
+      "website": "https://www.stmoritz.com/en/",
+      "webcamsUrl": "https://www.stmoritz.com/en/live/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [9.81924, 46.50999], "zoom": 13, "pitch": 60, "bearing": 260 },
+      "weatherPoints": {
+        "base": [9.85077, 46.51457, 1822],
+        "summit": [9.78771, 46.50541, 3057]
+      }
+    },
+    {
+      "slug": "sugarloaf",
+      "name": "Sugarloaf",
+      "tier": "seven-day",
+      "ikonCode": "SLF",
+      "country": "US",
+      "region": "Maine",
+      "timezone": "America/New_York",
+      "center": [-70.31823, 45.04932],
+      "elevation": { "base": 432, "summit": 1291 },
+      "website": "https://www.sugarloaf.com",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-70.31368, 45.04932], "zoom": 13.5, "pitch": 60, "bearing": 185 },
+      "weatherPoints": {
+        "base": [-70.31252, 45.06685, 432],
+        "summit": [-70.31485, 45.03179, 1291]
+      }
+    },
+    {
+      "slug": "summit-at-snoqualmie",
+      "name": "The Summit at Snoqualmie",
+      "tier": "seven-day",
+      "ikonCode": "SNQ",
+      "country": "US",
+      "region": "Washington",
+      "timezone": "America/Los_Angeles",
+      "center": [-121.42074, 47.41361],
+      "elevation": { "base": 914, "summit": 1652 },
+      "website": "https://www.summitatsnoqualmie.com",
+      "webcamsUrl": "https://www.summitatsnoqualmie.com/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-121.42991, 47.43193], "zoom": 13.25, "pitch": 60, "bearing": 310 },
+      "weatherPoints": {
+        "base": [-121.41706, 47.42503, 914],
+        "summit": [-121.44277, 47.43883, 1652]
+      }
+    },
+    {
+      "slug": "sun-peaks",
+      "name": "Sun Peaks Resort",
+      "tier": "seven-day",
+      "ikonCode": "SPK",
+      "country": "CA",
+      "region": "British Columbia",
+      "timezone": "America/Vancouver",
+      "center": [-119.89769, 50.88632],
+      "elevation": { "base": 1255, "summit": 2080 },
+      "website": "https://www.sunpeaksresort.com",
+      "statusUrl": "https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/lifts-trail-status",
+      "snowReportUrl": "https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report",
+      "webcamsUrl": "https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-119.90391, 50.89262], "zoom": 13.75, "pitch": 60, "bearing": 305 },
+      "weatherPoints": {
+        "base": [-119.88733, 50.88461, 1255],
+        "summit": [-119.92048, 50.90063, 2080]
+      }
+    },
+    {
+      "slug": "sun-valley",
+      "name": "Sun Valley",
+      "tier": "seven-day",
+      "ikonCode": "SVR",
+      "country": "US",
+      "region": "Idaho",
+      "timezone": "America/Boise",
+      "center": [-114.38869, 43.66379],
+      "elevation": { "base": 1753, "summit": 2789 },
+      "website": "https://www.sunvalley.com",
+      "statusUrl": "https://www.sunvalley.com/the-mountain/mountain-report",
+      "snowReportUrl": "https://www.sunvalley.com/the-mountain/mountain-report",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-114.38893, 43.66288], "zoom": 13.5, "pitch": 60, "bearing": 240 },
+      "weatherPoints": {
+        "base": [-114.36848, 43.67089, 1753],
+        "summit": [-114.40937, 43.65486, 2789]
+      }
+    },
+    {
+      "slug": "sunday-river",
+      "name": "Sunday River",
+      "tier": "seven-day",
+      "ikonCode": "SRV",
+      "country": "US",
+      "region": "Maine",
+      "timezone": "America/New_York",
+      "center": [-70.8771, 44.47493],
+      "elevation": { "base": 244, "summit": 960 },
+      "website": "https://www.sundayriver.com",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-70.87622, 44.46479], "zoom": 13.25, "pitch": 60, "bearing": 260 },
+      "weatherPoints": {
+        "base": [-70.84695, 44.46919, 244],
+        "summit": [-70.9055, 44.4604, 960]
+      }
+    },
+    {
+      "slug": "taos",
+      "name": "Taos Ski Valley",
+      "tier": "seven-day",
+      "ikonCode": "TAO",
+      "country": "US",
+      "region": "New Mexico",
+      "timezone": "America/Denver",
+      "center": [-105.45, 36.5789],
+      "elevation": { "base": 2806, "summit": 3804 },
+      "website": "https://www.skitaos.com",
+      "snowReportUrl": "https://www.skitaos.com/weather",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-105.44997, 36.5789], "zoom": 13.75, "pitch": 60, "bearing": 170 },
+      "weatherPoints": {
+        "base": [-105.45337, 36.59594, 2806],
+        "summit": [-105.44657, 36.56187, 3804]
+      }
+    },
+    {
+      "slug": "the-highlands",
+      "name": "The Highlands",
+      "tier": "seven-day",
+      "ikonCode": "BHR",
+      "country": "US",
+      "region": "Michigan",
+      "timezone": "America/Detroit",
+      "center": [-84.94403, 45.47655],
+      "elevation": { "base": 240, "summit": 400 },
+      "website": "https://www.highlandsharborsprings.com",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-84.94388, 45.47512], "zoom": 14, "pitch": 60, "bearing": 315 },
+      "weatherPoints": {
+        "base": [-84.93623, 45.46959, 240],
+        "summit": [-84.95154, 45.48065, 400]
+      }
+    },
+    {
+      "slug": "thredbo",
+      "name": "Thredbo",
+      "tier": "seven-day",
+      "ikonCode": "TBO",
+      "country": "AU",
+      "region": "New South Wales",
+      "timezone": "Australia/Sydney",
+      "center": [148.29596, -36.4933],
+      "elevation": { "base": 1365, "summit": 2037 },
+      "website": "https://www.thredbo.com.au",
+      "statusUrl": "https://www.thredbo.com.au/weather/lifts-trails/",
+      "snowReportUrl": "https://www.thredbo.com.au/weather/weather-report/",
+      "webcamsUrl": "https://www.thredbo.com.au/weather/snow-cams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [148.29569, -36.49589], "zoom": 14, "pitch": 60, "bearing": 280 },
+      "weatherPoints": {
+        "base": [148.31209, -36.49863, 1365],
+        "summit": [148.27929, -36.49314, 2037]
+      }
+    },
+    {
+      "slug": "cervinia",
+      "name": "Cervino Ski Paradise",
+      "tier": "seven-day",
+      "group": "valle-daosta",
+      "ikonCode": "VALD-CER",
+      "country": "IT",
+      "region": "Aosta Valley",
+      "timezone": "Europe/Rome",
+      "center": [7.6795, 45.9225],
+      "elevation": { "base": 1524, "summit": 3480 },
+      "website": "https://www.cervinia.it/en",
+      "webcamsUrl": "https://www.cervinia.it/en/webcam",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [7.66579, 45.91152], "zoom": 12.25, "pitch": 60, "bearing": 50 },
+      "weatherPoints": {
+        "base": [7.624, 45.88823, 1524],
+        "summit": [7.70758, 45.93481, 3480]
+      }
+    },
+    {
+      "slug": "courmayeur",
+      "name": "Courmayeur Mont Blanc",
+      "tier": "seven-day",
+      "group": "valle-daosta",
+      "ikonCode": "VALD-COU",
+      "country": "IT",
+      "region": "Aosta Valley",
+      "timezone": "Europe/Rome",
+      "center": [6.94081, 45.80823],
+      "elevation": { "base": 1224, "summit": 2755 },
+      "website": "https://www.courmayeur-montblanc.com/en",
+      "webcamsUrl": "https://www.courmayeur-montblanc.com/en/weather-cam/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [6.93902, 45.77983], "zoom": 13, "pitch": 60, "bearing": 240 },
+      "weatherPoints": {
+        "base": [6.96239, 45.78899, 1224],
+        "summit": [6.91564, 45.77067, 2755]
+      }
+    },
+    {
+      "slug": "la-thuile",
+      "name": "La Thuile",
+      "tier": "seven-day",
+      "group": "valle-daosta",
+      "ikonCode": "VALD-ESP",
+      "country": "IT",
+      "region": "Aosta Valley",
+      "timezone": "Europe/Rome",
+      "center": [6.91852, 45.69521],
+      "elevation": { "base": 1441, "summit": 2641 },
+      "website": "https://www.lathuile.it/en",
+      "webcamsUrl": "https://www.lathuile.it/en/webcam",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [6.92623, 45.6965], "zoom": 13, "pitch": 60, "bearing": 225 },
+      "weatherPoints": {
+        "base": [6.94916, 45.71143, 1441],
+        "summit": [6.9033, 45.68156, 2641]
+      }
+    },
+    {
+      "slug": "monterosa-ski",
+      "name": "Monterosa Ski",
+      "tier": "seven-day",
+      "group": "valle-daosta",
+      "ikonCode": "VALD-MOS",
+      "country": "IT",
+      "region": "Aosta Valley",
+      "timezone": "Europe/Rome",
+      "center": [7.83646, 45.86102],
+      "elevation": { "base": 1212, "summit": 3275 },
+      "website": "https://monterosaski.eu/en",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [7.89615, 45.8719], "zoom": 12, "pitch": 60, "bearing": 305 },
+      "weatherPoints": {
+        "base": [7.93513, 45.85329, 1212],
+        "summit": [7.85717, 45.89051, 3275]
+      }
+    },
+    {
+      "slug": "pila",
+      "name": "Pila",
+      "tier": "seven-day",
+      "group": "valle-daosta",
+      "ikonCode": "VALD-PIL",
+      "country": "IT",
+      "region": "Aosta Valley",
+      "timezone": "Europe/Rome",
+      "center": [7.30662, 45.69285],
+      "elevation": { "base": 1800, "summit": 2750 },
+      "website": "https://pila.it/en/",
+      "snowReportUrl": "https://pila.it/en/real-time/snow-report/",
+      "webcamsUrl": "https://pila.it/en/real-time/webcams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [7.31137, 45.67077], "zoom": 13, "pitch": 60, "bearing": 180 },
+      "weatherPoints": {
+        "base": [7.31097, 45.68777, 1800],
+        "summit": [7.31177, 45.65378, 2750]
+      }
+    },
+    {
+      "slug": "valle-nevado",
+      "name": "Valle Nevado",
+      "tier": "seven-day",
+      "ikonCode": "VNV",
+      "country": "CL",
+      "region": "Santiago Metropolitan",
+      "timezone": "America/Santiago",
+      "center": [-70.24541, -33.33749],
+      "elevation": { "base": 2860, "summit": 3670 },
+      "website": "https://www.vallenevado.com/en/",
+      "statusUrl": "https://www.vallenevado.com/en/mountain-report/",
+      "snowReportUrl": "https://www.vallenevado.com/en/mountain-report/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-70.24359, -33.3383], "zoom": 13.5, "pitch": 60, "bearing": 30 },
+      "weatherPoints": {
+        "base": [-70.25538, -33.35578, 2860],
+        "summit": [-70.2318, -33.32082, 3670]
+      }
+    },
+    {
+      "slug": "yunding",
+      "name": "Yunding Snow Park",
+      "tier": "seven-day",
+      "ikonCode": "YUND",
+      "country": "CN",
+      "region": "Hebei",
+      "timezone": "Asia/Shanghai",
+      "center": [115.41886, 40.94878],
+      "elevation": { "base": 1654, "summit": 2103 },
+      "website": "https://www.secretgardenresorts.com",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [115.41886, 40.94504], "zoom": 14, "pitch": 60, "bearing": 310 },
+      "weatherPoints": {
+        "base": [115.43114, 40.93766, 1654],
+        "summit": [115.40658, 40.95243, 2103]
+      }
+    },
+    {
+      "slug": "zao-onsen",
+      "name": "Zao Onsen Ski Resort",
+      "tier": "seven-day",
+      "ikonCode": "ZAOO",
+      "country": "JP",
+      "region": "Yamagata",
+      "timezone": "Asia/Tokyo",
+      "center": [140.40756, 38.16136],
+      "elevation": { "base": 780, "summit": 1661 },
+      "website": "https://zaomountainresort.com/ski/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [140.40756, 38.15616], "zoom": 13.5, "pitch": 60, "bearing": 95 },
+      "weatherPoints": {
+        "base": [140.38394, 38.15758, 780],
+        "summit": [140.43118, 38.15473, 1661]
+      }
+    },
+    {
+      "slug": "zermatt",
+      "name": "Zermatt Matterhorn",
+      "tier": "seven-day",
+      "ikonCode": "ZER",
+      "country": "CH",
+      "region": "Valais",
+      "timezone": "Europe/Zurich",
+      "center": [7.75433, 45.97993],
+      "elevation": { "base": 1620, "summit": 3883 },
+      "website": "https://www.matterhornparadise.ch/en",
+      "snowReportUrl": "https://www.matterhornparadise.ch/en/information/snow-report",
+      "webcamsUrl": "https://www.matterhornparadise.ch/en/information/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [7.73883, 45.96932], "zoom": 12, "pitch": 60, "bearing": 185 },
+      "weatherPoints": {
+        "base": [7.74266, 46.01464, 1620],
+        "summit": [7.735, 45.924, 3883]
+      }
+    },
+    {
+      "slug": "buck-hill",
+      "name": "Buck Hill",
+      "tier": "bonus",
+      "country": "US",
+      "region": "Minnesota",
+      "timezone": "America/Chicago",
+      "center": [-93.28537, 44.72365],
+      "elevation": { "base": 290, "summit": 369 },
+      "website": "https://www.buckhill.com",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-93.2852, 44.72303], "zoom": 14, "pitch": 60, "bearing": 275 },
+      "weatherPoints": {
+        "base": [-93.28297, 44.72289, 290],
+        "summit": [-93.28743, 44.72318, 369]
+      }
+    },
+    {
+      "slug": "caberfae-peaks",
+      "name": "Caberfae Peaks",
+      "tier": "bonus",
+      "country": "US",
+      "region": "Michigan",
+      "timezone": "America/Detroit",
+      "center": [-85.71815, 44.24173],
+      "elevation": { "base": 357, "summit": 467 },
+      "website": "https://www.caberfaepeaks.com",
+      "snowReportUrl": "https://caberfaepeaks.com/snow-report/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-85.71846, 44.24132], "zoom": 14, "pitch": 60, "bearing": 135 },
+      "weatherPoints": {
+        "base": [-85.7208, 44.24294, 357],
+        "summit": [-85.71612, 44.2397, 467]
+      }
+    },
+    {
+      "slug": "cranmore",
+      "name": "Cranmore Mountain Resort",
+      "tier": "bonus",
+      "country": "US",
+      "region": "New Hampshire",
+      "timezone": "America/New_York",
+      "center": [-71.10132, 44.0556],
+      "elevation": { "base": 166, "summit": 510 },
+      "website": "https://cranmore.com",
+      "statusUrl": "https://cranmore.com/snow-report",
+      "snowReportUrl": "https://cranmore.com/snow-report",
+      "webcamsUrl": "https://cranmore.com/cams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-71.10132, 44.05668], "zoom": 14, "pitch": 60, "bearing": 80 },
+      "weatherPoints": {
+        "base": [-71.11007, 44.05554, 166],
+        "summit": [-71.09257, 44.05782, 510]
+      }
+    },
+    {
+      "slug": "crystal-ridge",
+      "name": "Crystal Ridge",
+      "tier": "bonus",
+      "country": "US",
+      "region": "Wisconsin",
+      "timezone": "America/Chicago",
+      "center": [-88.01636, 42.92151],
+      "elevation": { "base": 214, "summit": 282 },
+      "website": "https://crystalridge.com",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-88.01774, 42.9217], "zoom": 14, "pitch": 60, "bearing": 185 },
+      "weatherPoints": {
+        "base": [-88.01759, 42.92307, 214],
+        "summit": [-88.01789, 42.92032, 282]
+      }
+    },
+    {
+      "slug": "devils-head",
+      "name": "Devil's Head Resort",
+      "tier": "bonus",
+      "country": "US",
+      "region": "Wisconsin",
+      "timezone": "America/Chicago",
+      "center": [-89.62862, 43.4226],
+      "elevation": { "base": 283, "summit": 434 },
+      "website": "https://www.devilsheadresort.com",
+      "snowReportUrl": "https://www.devilsheadresort.com/ski-resort-mountain-sauk-merrimac-wi-wisconsin/snow-report/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-89.62578, 43.42272], "zoom": 14, "pitch": 60, "bearing": 10 },
+      "weatherPoints": {
+        "base": [-89.62654, 43.41912, 283],
+        "summit": [-89.62501, 43.42632, 434]
+      }
+    },
+    {
+      "slug": "giants-ridge",
+      "name": "Giants Ridge",
+      "tier": "bonus",
+      "country": "US",
+      "region": "Minnesota",
+      "timezone": "America/Chicago",
+      "center": [-92.30691, 47.5751],
+      "elevation": { "base": 431, "summit": 563 },
+      "website": "https://www.giantsridge.com",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-92.30721, 47.57471], "zoom": 14, "pitch": 60, "bearing": 235 },
+      "weatherPoints": {
+        "base": [-92.30378, 47.5764, 431],
+        "summit": [-92.31065, 47.57302, 563]
+      }
+    },
+    {
+      "slug": "grouse-mountain",
+      "name": "Grouse Mountain",
+      "tier": "bonus",
+      "country": "CA",
+      "region": "British Columbia",
+      "timezone": "America/Vancouver",
+      "center": [-123.08411, 49.37875],
+      "elevation": { "base": 291, "summit": 1228 },
+      "website": "https://www.grousemountain.com",
+      "statusUrl": "https://www.grousemountain.com/current_conditions",
+      "snowReportUrl": "https://www.grousemountain.com/current_conditions",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-123.08782, 49.37943], "zoom": 14, "pitch": 60, "bearing": 50 },
+      "weatherPoints": {
+        "base": [-123.09951, 49.37261, 291],
+        "summit": [-123.07613, 49.38625, 1228]
+      }
+    },
+    {
+      "slug": "jiminy-peak",
+      "name": "Jiminy Peak",
+      "tier": "bonus",
+      "country": "US",
+      "region": "Massachusetts",
+      "timezone": "America/New_York",
+      "center": [-73.28539, 42.55035],
+      "elevation": { "base": 351, "summit": 725 },
+      "website": "https://www.jiminypeak.com",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-73.28947, 42.54951], "zoom": 14, "pitch": 60, "bearing": 165 },
+      "weatherPoints": {
+        "base": [-73.29118, 42.55513, 351],
+        "summit": [-73.28776, 42.5439, 725]
+      }
+    },
+    {
+      "slug": "little-switzerland",
+      "name": "Little Switzerland",
+      "tier": "bonus",
+      "country": "US",
+      "region": "Wisconsin",
+      "timezone": "America/Chicago",
+      "center": [-88.27697, 43.33707],
+      "elevation": { "base": 328, "summit": 376 },
+      "website": "https://www.littleswitz.com",
+      "statusUrl": "https://www.littleswitz.com/mountain-info/snow-report",
+      "snowReportUrl": "https://www.littleswitz.com/mountain-info/snow-report",
+      "webcamsUrl": "https://www.littleswitz.com/mountain-info/snow-report#webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-88.2784, 43.33696], "zoom": 14, "pitch": 60, "bearing": 120 },
+      "weatherPoints": {
+        "base": [-88.2797, 43.33752, 328],
+        "summit": [-88.27709, 43.33639, 376]
+      }
+    },
+    {
+      "slug": "nordic-mountain",
+      "name": "Nordic Mountain",
+      "tier": "bonus",
+      "country": "US",
+      "region": "Wisconsin",
+      "timezone": "America/Chicago",
+      "center": [-89.18127, 44.12017],
+      "elevation": { "base": 277, "summit": 345 },
+      "website": "https://www.nordicmountain.com",
+      "snowReportUrl": "https://www.nordicmountain.com/mountain-info/snow-report-0",
+      "webcamsUrl": "https://www.nordicmountain.com/mountain-info/snow-report-0#webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-89.18127, 44.1193], "zoom": 14, "pitch": 60, "bearing": 250 },
+      "weatherPoints": {
+        "base": [-89.17854, 44.11993, 277],
+        "summit": [-89.18399, 44.11866, 345]
+      }
+    },
+    {
+      "slug": "ski-butternut",
+      "name": "Ski Butternut",
+      "tier": "bonus",
+      "country": "US",
+      "region": "Massachusetts",
+      "timezone": "America/New_York",
+      "center": [-73.31841, 42.17881],
+      "elevation": { "base": 252, "summit": 539 },
+      "website": "https://www.skibutternut.com",
+      "statusUrl": "https://skibutternut.com/the-mountain/trails-conditions/condition-report/",
+      "snowReportUrl": "https://skibutternut.com/the-mountain/trails-conditions/condition-report/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-73.31746, 42.17833], "zoom": 14, "pitch": 60, "bearing": 160 },
+      "weatherPoints": {
+        "base": [-73.32025, 42.18402, 252],
+        "summit": [-73.31467, 42.17265, 539]
+      }
+    },
+    {
+      "slug": "snowy-range",
+      "name": "Snowy Range Ski Area",
+      "tier": "bonus",
+      "country": "US",
+      "region": "Wyoming",
+      "timezone": "America/Denver",
+      "center": [-106.17795, 41.33815],
+      "elevation": { "base": 2674, "summit": 2939 },
+      "website": "https://www.snowyrangeski.com",
+      "statusUrl": "https://snowyrangeski.com/lifts-and-trails-report/",
+      "snowReportUrl": "https://snowyrangeski.com/snow-report/",
+      "webcamsUrl": "https://snowyrangeski.com/webcams/",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-106.17795, 41.3367], "zoom": 14, "pitch": 60, "bearing": 270 },
+      "weatherPoints": {
+        "base": [-106.1659, 41.33671, 2674],
+        "summit": [-106.19, 41.33669, 2939]
+      }
+    },
+    {
+      "slug": "tamarack",
+      "name": "Tamarack Resort",
+      "tier": "bonus",
+      "country": "US",
+      "region": "Idaho",
+      "timezone": "America/Boise",
+      "center": [-116.14156, 44.68243],
+      "elevation": { "base": 1494, "summit": 2347 },
+      "website": "https://www.tamarackidaho.com",
+      "snowReportUrl": "https://tamarackidaho.com/the-mountain/snow-report",
+      "webcamsUrl": "https://tamarackidaho.com/about/webcams",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-116.14225, 44.67663], "zoom": 13.75, "pitch": 60, "bearing": 285 },
+      "weatherPoints": {
+        "base": [-116.12224, 44.67319, 1494],
+        "summit": [-116.16225, 44.68007, 2347]
+      }
+    },
+    {
+      "slug": "wild-mountain",
+      "name": "Wild Mountain",
+      "tier": "bonus",
+      "country": "US",
+      "region": "Minnesota",
+      "timezone": "America/Chicago",
+      "center": [-92.70816, 45.48757],
+      "elevation": { "base": 237, "summit": 319 },
+      "website": "https://www.wildmountain.com",
+      "snowReportUrl": "https://www.wildmountain.com/mountain-info/snow-report",
+      "openSkiData": { "skiAreaIds": [] },
+      "camera": { "center": [-92.70817, 45.48901], "zoom": 14, "pitch": 60, "bearing": 235 },
+      "weatherPoints": {
+        "base": [-92.70627, 45.48996, 237],
+        "summit": [-92.71008, 45.48805, 319]
+      }
+    }
+  ]
+}
