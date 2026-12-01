@@ -4,7 +4,7 @@ import { OPENSKIDATA_ATTRIBUTION } from "@firstchair/geo";
 import { ExternalLinkIcon, TagIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { useResortScene } from "@/components/map/resort-map-stage";
+import { useResortScene } from "@/components/map/map-stage";
 import { ShellPlaceholder } from "@/components/shell-placeholder";
 import { detailStats, featureKindLabel, osmUrl } from "@/lib/map/feature-format";
 import type { LayerKey } from "@/lib/map/layer-state";

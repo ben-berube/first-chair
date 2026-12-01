@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { CommandPaletteProvider } from "@/components/command-palette";
+import { TravelProvider } from "@/components/map/travel-provider";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 import "./globals.css";
@@ -15,7 +16,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en" className="dark">
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
-        <CommandPaletteProvider>{children}</CommandPaletteProvider>
+        <TravelProvider>
+          <CommandPaletteProvider>{children}</CommandPaletteProvider>
+        </TravelProvider>
       </body>
     </html>
   );

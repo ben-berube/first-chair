@@ -1,7 +1,6 @@
 "use client";
 
 import { MountainIcon, SearchIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -22,7 +21,8 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
-import { filterResorts, groupByTier, regionLabel, resortHref, tierLabel } from "@/lib/resorts";
+import { useTravel } from "@/components/map/travel-provider";
+import { filterResorts, groupByTier, regionLabel, tierLabel } from "@/lib/resorts";
 import { cn } from "@/lib/utils";
 
 type CommandPaletteContextValue = { open: () => void };
@@ -36,7 +36,7 @@ function useCommandPalette(): CommandPaletteContextValue {
 }
 
 export function CommandPaletteProvider({ children }: { children: ReactNode }) {
-  const router = useRouter();
+  const travel = useTravel();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const groups = useMemo(() => groupByTier(filterResorts(query)), [query]);
@@ -60,9 +60,9 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
   const go = useCallback(
     (slug: string) => {
       onOpenChange(false);
-      router.push(resortHref(slug));
+      travel.goToResort(slug);
     },
-    [onOpenChange, router],
+    [onOpenChange, travel],
   );
 
   const value = useMemo(() => ({ open: () => setIsOpen(true) }), []);
@@ -74,7 +74,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
         open={isOpen}
         onOpenChange={onOpenChange}
         title="Search resorts"
-        description="Type a resort name, region, or Ikon code, then press Enter to open it."
+        description="Type a resort name, region, or Ikon code, then press Enter to fly there."
         commandProps={{ shouldFilter: false, label: "Search resorts" }}
       >
         <CommandInput
