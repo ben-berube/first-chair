@@ -31,10 +31,12 @@ describe("/api/cron/[job]", () => {
     vi.stubEnv("CRON_SECRET", "test-secret");
     db.configured = true;
     db.recordAdapterRun.mockClear();
+    vi.spyOn(console, "log").mockImplementation(() => {});
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.restoreAllMocks();
   });
 
   it("returns 401 without the secret and runs nothing", async () => {
@@ -59,7 +61,13 @@ describe("/api/cron/[job]", () => {
   it("runs the no-op job with the secret and writes an adapter_run row", async () => {
     const res = await call("noop", "Bearer test-secret");
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ job: "noop", ok: true, runId: 42, counts: {} });
+    expect(await res.json()).toMatchObject({
+      job: "noop",
+      ok: true,
+      runId: 42,
+      persisted: true,
+      counts: {},
+    });
     expect(db.recordAdapterRun).toHaveBeenCalledTimes(1);
     expect(db.recordAdapterRun.mock.calls[0]?.[1]).toMatchObject({ job: "noop", ok: true });
   });
@@ -74,10 +82,34 @@ describe("/api/cron/[job]", () => {
     expect(db.recordAdapterRun).not.toHaveBeenCalled();
   });
 
-  it("returns 503 when no database is configured", async () => {
-    db.configured = false;
-    const res = await call("noop", "Bearer test-secret");
-    expect(res.status).toBe(503);
-    expect(await res.json()).toEqual({ error: "DATABASE_URL is not set" });
+  describe("without a database", () => {
+    beforeEach(() => {
+      db.configured = false;
+    });
+
+    it("still returns 401 without the secret", async () => {
+      expect((await call("noop")).status).toBe(401);
+    });
+
+    it("runs the job, skips adapter_run, and logs the result to stdout", async () => {
+      const log = vi.mocked(console.log);
+      const res = await call("noop", "Bearer test-secret");
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({
+        job: "noop",
+        ok: true,
+        runId: null,
+        persisted: false,
+        counts: {},
+      });
+      expect(db.recordAdapterRun).not.toHaveBeenCalled();
+      expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({
+        event: "cron_run",
+        job: "noop",
+        ok: true,
+        persisted: false,
+      });
+    });
   });
 });

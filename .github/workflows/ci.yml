@@ -36,6 +36,18 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Smoke test cron and health without a database
+        env:
+          CRON_SECRET: ci-cron-secret
+        run: |
+          pnpm --filter @firstchair/web start --port 3000 > next.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf -o /dev/null http://localhost:3000/ && break
+            sleep 1
+          done
+          BASE_URL=http://localhost:3000 node apps/web/scripts/smoke-cron.mjs || { cat next.log; exit 1; }
+          grep -q '"event":"cron_run","job":"noop"' next.log || { echo "::error::cron run was not logged to stdout"; cat next.log; exit 1; }
+
   database:
     runs-on: ubuntu-latest
     services:

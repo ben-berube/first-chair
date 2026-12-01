@@ -1,7 +1,8 @@
 import type { Database } from "@firstchair/db";
 
 export type CronJobContext = {
-  db: Database;
+  /** Null until DATABASE_URL is set. Jobs that persist data must handle running without it. */
+  db: Database | null;
   /** The job's own name, as it appears in `/api/cron/<name>` and `adapter_run.job`. */
   job: string;
   startedAt: Date;

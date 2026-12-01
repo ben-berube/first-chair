@@ -18,16 +18,13 @@ export async function GET(request: Request, ctx: RouteContext<"/api/cron/[job]">
     return Response.json({ error: `unknown job: ${name}` }, { status: 404 });
   }
 
-  if (!isDatabaseConfigured()) {
-    return Response.json({ error: "DATABASE_URL is not set" }, { status: 503 });
-  }
-
-  const run = await runCronJob(name, job, getDb());
+  const run = await runCronJob(name, job, isDatabaseConfigured() ? getDb() : null);
   return Response.json(
     {
       job: run.job,
       ok: run.ok,
-      runId: run.id,
+      runId: run.runId,
+      persisted: run.persisted,
       durationMs: run.durationMs,
       counts: run.counts,
       error: run.error,
