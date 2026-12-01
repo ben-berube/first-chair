@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CommandPaletteTrigger } from "@/components/command-palette";
+import { ResortRail } from "@/components/map/resort-rail";
 import { ShellPlaceholder } from "@/components/shell-placeholder";
 import { TierBadge } from "@/components/tier-badge";
 import { regionLabel } from "@/lib/resorts";
@@ -60,7 +61,7 @@ export default async function ResortPage({ params }: PageProps<"/r/[slug]">) {
         aria-label="Panels"
         className="hud-glass pointer-events-auto absolute top-20 bottom-24 left-3 w-64 rounded-lg p-2 lg:w-80"
       >
-        <ShellPlaceholder label="Panels" note="Lifts, trails, weather, and cams." />
+        <ResortRail />
       </aside>
 
       <section
