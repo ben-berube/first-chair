@@ -27,6 +27,8 @@ export type FeatureLayerOptions = {
   selectedId: string | null;
   /** Labels to draw, already decluttered for the current camera. */
   labels: readonly DrapedLabel[];
+  /** Fades every layer together, for the fly-in. */
+  opacity?: number;
 };
 
 /** Decorations under or over a feature's own line: drawn without writing depth so they never z-fight with it. */
@@ -78,7 +80,7 @@ const pathOf = (d: DrapedPath) => d.path;
 /** deck.gl layers for one resort's runs and lifts, bottom to top. */
 export function buildFeatureLayers(
   scene: DrapedScene,
-  { hidden, selectedId, labels }: FeatureLayerOptions,
+  { hidden, selectedId, labels, opacity = 1 }: FeatureLayerOptions,
 ): Layer[] {
   const visible = (f: ResortFeature) => isFeatureVisible(f, hidden);
   const runs = scene.runs.filter((d) => visible(d.feature));
@@ -91,6 +93,7 @@ export function buildFeatureLayers(
   return [
     new PathLayer<RunPath>({
       id: FEATURE_LAYER_IDS.runHalo,
+      opacity,
       data: runs,
       getPath: pathOf,
       getColor: (d) => runHalo(d.feature.difficulty),
@@ -104,6 +107,7 @@ export function buildFeatureLayers(
     }),
     new PathLayer<RunPath>({
       id: FEATURE_LAYER_IDS.runs,
+      opacity,
       data: runs,
       getPath: pathOf,
       getColor: (d) => RUN_COLOR[d.feature.difficulty],
@@ -119,6 +123,7 @@ export function buildFeatureLayers(
     }),
     new PathLayer<RunPath>({
       id: FEATURE_LAYER_IDS.runStripe,
+      opacity,
       data: runs.filter((d) => d.feature.difficulty === "double-black"),
       getPath: pathOf,
       getColor: [255, 255, 255, 200],
@@ -128,6 +133,7 @@ export function buildFeatureLayers(
     }),
     new PathLayer<LiftPath>({
       id: FEATURE_LAYER_IDS.liftCasing,
+      opacity,
       data: lifts,
       getPath: pathOf,
       getColor: LIFT_CASING,
@@ -138,6 +144,7 @@ export function buildFeatureLayers(
     }),
     new PathLayer<LiftPath, PathStyleExtensionProps<LiftPath>>({
       id: FEATURE_LAYER_IDS.lifts,
+      opacity,
       data: lifts,
       getPath: pathOf,
       getColor: LIFT_COLOR,
@@ -153,6 +160,7 @@ export function buildFeatureLayers(
     }),
     new ScatterplotLayer<DrapedPoint>({
       id: FEATURE_LAYER_IDS.stations,
+      opacity,
       data: stations,
       getPosition: (d) => d.position,
       getFillColor: STATION_FILL,
@@ -169,6 +177,7 @@ export function buildFeatureLayers(
     }),
     new PathLayer<DrapedPath>({
       id: FEATURE_LAYER_IDS.selectionGlow,
+      opacity,
       data: selected,
       getPath: pathOf,
       getColor: [SELECTION_COLOR[0], SELECTION_COLOR[1], SELECTION_COLOR[2], 90],
@@ -180,6 +189,7 @@ export function buildFeatureLayers(
     }),
     new PathLayer<DrapedPath>({
       id: FEATURE_LAYER_IDS.selection,
+      opacity,
       data: selected,
       getPath: pathOf,
       getColor: SELECTION_COLOR,
@@ -191,6 +201,7 @@ export function buildFeatureLayers(
     }),
     new TextLayer<DrapedLabel>({
       id: FEATURE_LAYER_IDS.labels,
+      opacity,
       data: labels,
       getText: (d) => d.text,
       getPosition: (d) => d.position,

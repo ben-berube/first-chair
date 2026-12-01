@@ -1,0 +1,382 @@
+"use client";
+
+import { getResort, RESORTS, type Resort } from "@firstchair/resorts";
+import type { PaddingOptions } from "maplibre-gl";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+  type RefObject,
+} from "react";
+
+import { createHoverStore, FeatureTooltip } from "@/components/map/feature-tooltip";
+import { GlobeTooltip } from "@/components/map/globe-tooltip";
+import {
+  MountainMap,
+  type GlobeMarkersConfig,
+  type MountainMapHandle,
+} from "@/components/map/mountain-map";
+import { useProvideTravel, type Travel } from "@/components/map/travel-provider";
+import type { FeatureHover } from "@/lib/map/feature-overlay";
+import {
+  GLOBE_CENTER,
+  GLOBE_MAX_ZOOM,
+  GLOBE_REVEAL,
+  globePose,
+  interruptedOutcome,
+  planFlyIn,
+  planFlyOut,
+  RESORT_REVEAL,
+  type TravelPlan,
+  type Viewport,
+} from "@/lib/map/fly-in";
+import type { MarkerHover } from "@/lib/map/globe-markers";
+import { toggleLayer, type LayerKey } from "@/lib/map/layer-state";
+import type { CameraPose } from "@/lib/map/pose";
+import type { ResortFeature } from "@/lib/map/resort-features";
+import { sunPosition, type SunPosition } from "@/lib/map/sun";
+import { useResortFeatures, type ResortFeaturesState } from "@/lib/map/use-resort-features";
+import { useSceneQuery } from "@/lib/map/use-scene-query";
+import { resortHref } from "@/lib/resorts";
+import { cn } from "@/lib/utils";
+
+const MountainMapContext = createContext<RefObject<MountainMapHandle | null> | null>(null);
+
+/** The live map's handle, for anything on a resort page that needs to drive the camera (Jarvis, cams, panels). */
+export function useMountainMap(): RefObject<MountainMapHandle | null> {
+  const ctx = useContext(MountainMapContext);
+  if (!ctx) throw new Error("useMountainMap must be used inside MapStage");
+  return ctx;
+}
+
+export type ResortScene = {
+  features: ResortFeaturesState;
+  hidden: ReadonlySet<LayerKey>;
+  toggleLayer: (key: LayerKey) => void;
+  /** The run or lift pinned in the left rail. */
+  selected: ResortFeature | null;
+  select: (id: string | null) => void;
+};
+
+const ResortSceneContext = createContext<ResortScene | null>(null);
+
+/** Runs, lifts, layer toggles, and the pinned feature for the resort on screen. */
+export function useResortScene(): ResortScene {
+  const ctx = useContext(ResortSceneContext);
+  if (!ctx) throw new Error("useResortScene must be used inside MapStage on a resort page");
+  return ctx;
+}
+
+type View = { kind: "globe" } | { kind: "resort"; resort: Resort };
+
+const GLOBE_VIEW: View = { kind: "globe" };
+
+/** The view a path shows: the globe at `/`, a resort at `/r/[slug]`, nothing for an unknown slug. */
+function viewForPath(pathname: string): View | null {
+  if (pathname === "/") return GLOBE_VIEW;
+  const slug = /^\/r\/([^/]+)\/?$/.exec(pathname)?.[1];
+  const resort = slug ? getResort(decodeURIComponent(slug)) : undefined;
+  return resort ? { kind: "resort", resort } : null;
+}
+
+const viewKey = (view: View | null) =>
+  view === null ? "none" : view.kind === "globe" ? "globe" : `resort:${view.resort.slug}`;
+
+const viewHref = (view: View) => (view.kind === "globe" ? "/" : resortHref(view.resort.slug));
+
+const revealFor = (view: View | null) => (view?.kind === "resort" ? RESORT_REVEAL : GLOBE_REVEAL);
+
+/**
+ * A camera move between views. `followsUrl` moves were started by the URL changing (back, forward, a link) and land
+ * without navigating; the others open their page once they land.
+ */
+type Move = { id: number; to: View; followsUrl: boolean; phase: "moving" | "landed" };
+
+const DEFAULT_VIEWPORT: Viewport = { width: 1280, height: 800 };
+
+function readViewport(): Viewport {
+  return typeof window === "undefined"
+    ? DEFAULT_VIEWPORT
+    : { width: window.innerWidth, height: window.innerHeight };
+}
+
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const SUN_REFRESH_MS = 5 * 60_000;
+
+/** The panels rail: `left-3` plus `w-64`, or `lg:w-80`, plus a gutter. Keep in sync with the page's aside. */
+const LG_QUERY = "(min-width: 1024px)";
+const RAIL_PX = { base: 12 + 256 + 12, lg: 12 + 320 + 12 };
+
+function subscribeLg(onChange: () => void) {
+  const mq = window.matchMedia(LG_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function useRailWidth(): number {
+  const lg = useSyncExternalStore(
+    subscribeLg,
+    () => window.matchMedia(LG_QUERY).matches,
+    () => true,
+  );
+  return lg ? RAIL_PX.lg : RAIL_PX.base;
+}
+
+function paddingFor(view: View, railWidth: number): PaddingOptions {
+  return { top: 0, right: 0, bottom: 0, left: view.kind === "resort" ? railWidth : 0 };
+}
+
+function useNow(intervalMs: number): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
+/** The sun as it stands over `center` right now. */
+function useSun(center: readonly [number, number]): SunPosition {
+  const now = useNow(SUN_REFRESH_MS);
+  const [lng, lat] = center;
+  return useMemo(() => sunPosition(now, lat, lng), [now, lat, lng]);
+}
+
+/**
+ * One map for the globe at `/` and every resort at `/r/[slug]`. Choosing a resort on the globe swings round to it and
+ * dives onto its pose, and the URL changes when the camera lands; the resort page's globe button reverses that. Moving
+ * between resorts flies the camera instead of rebuilding the WebGL context. Pages render their HUD on top.
+ */
+export function MapStage({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const route = useMemo(() => viewForPath(pathname), [pathname]);
+  const routeKey = viewKey(route);
+
+  const [committed, setCommitted] = useState<View | null>(route);
+  const [move, setMove] = useState<Move | null>(null);
+  const landed = move?.phase === "landed" && viewKey(move.to) === routeKey;
+  const view = landed ? move.to : committed;
+  const moving = move !== null && !landed;
+  const heading = moving && move.to.kind === "resort" ? move.to.resort : undefined;
+  const sceneResort =
+    heading ??
+    (route?.kind === "resort" ? route.resort : undefined) ??
+    (view?.kind === "resort" ? view.resort : undefined);
+
+  const handleRef = useRef<MountainMapHandle>(null);
+  const railWidth = useRailWidth();
+  const latest = useRef({ view, move, railWidth });
+  useEffect(() => {
+    latest.current = { view, move, railWidth };
+  });
+  const seq = useRef(0);
+  /** Where the globe was when the camera left it, so going back reverses the trip. */
+  const globeReturn = useRef<CameraPose | null>(null);
+  const cancelPrefetch = useRef<(() => void) | null>(null);
+
+  const start = useCallback(
+    async (to: View, followsUrl: boolean) => {
+      const handle = handleRef.current;
+      const from = handle?.getPose() ?? null;
+      const fromView = latest.current.view;
+      const id = ++seq.current;
+      setCommitted(fromView);
+      if (!handle || !from) {
+        if (!followsUrl) router.push(viewHref(to));
+        else {
+          setCommitted(to);
+          setMove(null);
+        }
+        return;
+      }
+      setMove({ id, to, followsUrl, phase: "moving" });
+      cancelPrefetch.current?.();
+      cancelPrefetch.current = null;
+
+      if (!followsUrl) router.prefetch(viewHref(to));
+      const viewport = readViewport();
+      let plan: TravelPlan;
+      if (to.kind === "resort") {
+        if (from.zoom <= GLOBE_MAX_ZOOM) globeReturn.current = from;
+        cancelPrefetch.current = handle.prefetchTiles(to.resort.camera, from.zoom);
+        plan = planFlyIn(from, to.resort.camera, viewport);
+      } else {
+        const center = fromView?.kind === "resort" ? fromView.resort.center : from.center;
+        const globe = globeReturn.current ?? globePose(viewport, center);
+        // The rise passes the same zooms over the same spot as a dive, and may follow a direct load that never saw them.
+        cancelPrefetch.current = handle.prefetchTiles(from, globe.zoom);
+        plan = planFlyOut(from, globe);
+        globeReturn.current = null;
+      }
+
+      const outcome = await handle.travel(plan, {
+        reducedMotion: prefersReducedMotion(),
+        padding: paddingFor(to, latest.current.railWidth),
+      });
+      if (seq.current !== id || outcome === "superseded") return;
+      if (outcome === "interrupted") {
+        const settled = interruptedOutcome({
+          toGlobe: to.kind === "globe",
+          followsUrl,
+          zoom: handle.getPose()?.zoom ?? 0,
+          targetZoom: to.kind === "resort" ? to.resort.camera.zoom : 0,
+        });
+        if (settled === "cancel") {
+          handle.fadeReveal(revealFor(fromView), 300);
+          setMove(null);
+          handle.syncPadding();
+          return;
+        }
+        handle.fadeReveal(revealFor(to), 300);
+      }
+      setMove({ id, to, followsUrl, phase: "landed" });
+      if (!followsUrl) router.push(viewHref(to));
+    },
+    [router],
+  );
+
+  const travel = useMemo<Travel>(
+    () => ({
+      goToResort(slug) {
+        const resort = getResort(slug);
+        if (!resort) return;
+        const { view: current, move: inFlight } = latest.current;
+        const settled = !inFlight || inFlight.phase === "landed";
+        if (settled && current?.kind === "resort" && current.resort.slug === slug) {
+          handleRef.current?.flyTo(resort.camera, { duration: 1200 });
+          return;
+        }
+        if (window.scrollY > 0) {
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "instant" : "smooth" });
+        }
+        void start({ kind: "resort", resort }, false);
+      },
+      goToGlobe() {
+        const { view: current, move: inFlight } = latest.current;
+        if (current?.kind === "globe" && !inFlight) return;
+        void start(GLOBE_VIEW, false);
+      },
+    }),
+    [start],
+  );
+  useProvideTravel(travel);
+
+  // Back, forward, and plain links change the URL first; the camera follows.
+  const followRoute = useEffectEvent(() => {
+    if (!route) return;
+    if (moving) {
+      if (viewKey(move.to) !== routeKey) void start(route, true);
+      return;
+    }
+    if (viewKey(view) !== routeKey) void start(route, true);
+  });
+  useEffect(() => followRoute(), [routeKey]);
+
+  useEffect(() => () => cancelPrefetch.current?.(), []);
+
+  const sun = useSun(sceneResort?.center ?? GLOBE_CENTER);
+  const featuresState = useResortFeatures(sceneResort?.slug);
+  const { features } = featuresState;
+  const [featureHover] = useState(() => createHoverStore<FeatureHover>());
+  const [markerHover] = useState(() => createHoverStore<MarkerHover>());
+  const [query, setQuery] = useSceneQuery();
+
+  const selected = (query.selected && features?.byId.get(query.selected)) || null;
+  const select = useCallback(
+    (id: string | null) => setQuery({ ...query, selected: id }),
+    [query, setQuery],
+  );
+  const scene = useMemo<ResortScene>(
+    () => ({
+      features: featuresState,
+      hidden: query.hidden,
+      toggleLayer: (key) => setQuery({ ...query, hidden: toggleLayer(query.hidden, key) }),
+      selected,
+      select,
+    }),
+    [featuresState, query, setQuery, selected, select],
+  );
+
+  const markers = useMemo<GlobeMarkersConfig>(
+    () => ({ resorts: RESORTS, onHover: markerHover.set, onSelect: travel.goToResort }),
+    [markerHover, travel],
+  );
+
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (document.activeElement?.closest("[role=dialog]")) return;
+      select(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected, select]);
+
+  if (!view && !move) return children;
+
+  const atResort = view?.kind === "resort";
+  const onResortRoute = route?.kind === "resort";
+
+  return (
+    <MountainMapContext value={handleRef}>
+      <ResortSceneContext value={sceneResort ? scene : null}>
+        <div
+          className={cn(
+            "relative",
+            onResortRoute ? "h-dvh min-h-[600px] overflow-hidden" : "min-h-dvh",
+          )}
+        >
+          <div
+            className={cn(
+              "absolute inset-x-0 top-0 h-dvh min-h-[600px] overflow-hidden",
+              atResort
+                ? "[--map-inset-bottom:5.25rem] [--map-inset-right:0.5rem]"
+                : "[--map-inset-bottom:0.5rem] [--map-inset-right:0.5rem]",
+            )}
+          >
+            <MountainMap
+              ref={handleRef}
+              label={atResort ? `${view.resort.name} in 3D` : "Globe of every Ikon Pass resort"}
+              pose={atResort ? view.resort.camera : globePose(readViewport())}
+              initialReveal={revealFor(view)}
+              sun={sun}
+              outline={features?.area ?? null}
+              features={features}
+              hiddenLayers={query.hidden}
+              selectedId={selected?.id ?? null}
+              onFeatureHover={featureHover.set}
+              onFeatureClick={(f) => select(f?.id ?? null)}
+              markers={markers}
+              showControls={atResort && !moving}
+              padding={view ? paddingFor(view, railWidth) : undefined}
+              controlsClassName="bottom-36"
+            />
+            <FeatureTooltip store={featureHover} />
+            <GlobeTooltip store={markerHover} />
+          </div>
+          <div
+            aria-busy={moving}
+            className={cn(
+              "pointer-events-none transition-opacity duration-300",
+              onResortRoute ? "absolute inset-0" : "relative",
+              moving && "opacity-0 [&_*]:pointer-events-none!",
+            )}
+          >
+            {children}
+          </div>
+        </div>
+      </ResortSceneContext>
+    </MountainMapContext>
+  );
+}

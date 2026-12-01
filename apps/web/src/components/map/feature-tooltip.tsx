@@ -8,15 +8,15 @@ import { featureLabel } from "@/lib/map/resort-features";
 
 import { FeatureSwatch } from "./feature-swatch";
 
-export type HoverStore = {
-  get(): FeatureHover | null;
-  set(hover: FeatureHover | null): void;
+export type HoverStore<T = FeatureHover> = {
+  get(): T | null;
+  set(hover: T | null): void;
   subscribe(onChange: () => void): () => void;
 };
 
 /** Pointer moves land here instead of in React state, so only the tooltip re-renders while hovering. */
-export function createHoverStore(): HoverStore {
-  let current: FeatureHover | null = null;
+export function createHoverStore<T = FeatureHover>(): HoverStore<T> {
+  let current: T | null = null;
   const listeners = new Set<() => void>();
   return {
     get: () => current,

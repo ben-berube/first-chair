@@ -1,11 +1,14 @@
+import { RESORTS } from "@firstchair/resorts";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import { describe, expect, it } from "vitest";
 
 import { resolveMapProviders } from "./providers";
 import {
   buildTerrainStyle,
+  GLOBE_PROJECTION,
   imageryPaint,
   lightForSun,
+  MERCATOR_FROM_ZOOM,
   skyForSun,
   SOURCE,
   TERRAIN_EXAGGERATION,
@@ -26,6 +29,21 @@ describe("buildTerrainStyle", () => {
       const s = buildTerrainStyle({ providers: resolveMapProviders(env), sun });
       expect(validateStyleMin(s).map((e) => e.message)).toEqual([]);
     }
+  });
+
+  it("is a globe from afar that is fully flat Mercator at every resort camera", () => {
+    expect(style.projection).toEqual(GLOBE_PROJECTION);
+    expect(GLOBE_PROJECTION.type).toEqual([
+      "interpolate",
+      ["linear"],
+      ["zoom"],
+      MERCATOR_FROM_ZOOM - 2,
+      "vertical-perspective",
+      MERCATOR_FROM_ZOOM,
+      "mercator",
+    ]);
+    const closest = Math.min(...RESORTS.map((r) => r.camera.zoom));
+    expect(closest).toBeGreaterThanOrEqual(MERCATOR_FROM_ZOOM);
   });
 
   it("drapes satellite imagery on Terrarium raster-dem terrain at 1.3x", () => {

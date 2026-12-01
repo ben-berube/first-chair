@@ -1,6 +1,7 @@
 import type {
   HillshadeLayerSpecification,
   LightSpecification,
+  ProjectionSpecification,
   RasterLayerSpecification,
   SkySpecification,
   StyleSpecification,
@@ -26,6 +27,22 @@ export const LAYER = {
 } as const;
 
 const BACKGROUND = "#080a0f";
+
+/** Zoom at which the globe has fully flattened. Every registry camera sits at zoom 11 or closer. */
+export const MERCATOR_FROM_ZOOM = 10;
+
+/** A globe while the planet is in view, flattening so resort views render exactly as in plain Mercator. */
+export const GLOBE_PROJECTION: ProjectionSpecification = {
+  type: [
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    MERCATOR_FROM_ZOOM - 2,
+    "vertical-perspective",
+    MERCATOR_FROM_ZOOM,
+    "mercator",
+  ],
+};
 
 type Rgb = [number, number, number];
 
@@ -123,7 +140,10 @@ export function terrainSpec(exaggeration = TERRAIN_EXAGGERATION): TerrainSpecifi
   return { source: SOURCE.terrain, exaggeration };
 }
 
-/** Satellite draped on raster-dem terrain, with sky and sun lighting. Runs and lifts are added on top later. */
+/**
+ * Satellite draped on raster-dem terrain, with sky and sun lighting, on a globe that flattens as the camera comes
+ * down. Runs and lifts are added on top later.
+ */
 export function buildTerrainStyle({
   providers,
   sun,
@@ -167,6 +187,7 @@ export function buildTerrainStyle({
       },
     ],
     terrain: terrainSpec(exaggeration),
+    projection: GLOBE_PROJECTION,
     sky: skyForSun(sun),
     light: lightForSun(sun),
   };

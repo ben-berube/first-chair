@@ -2,11 +2,12 @@ import type { PickingInfo } from "@deck.gl/core";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import type { Map as MapLibreMap, MapSourceDataEvent } from "maplibre-gl";
 
-import { drapeScene, type DrapedScene } from "./drape";
+import { drapeScene, type DrapedLabel, type DrapedScene } from "./drape";
 import { buildFeatureLayers, candidateLabels, pickedFeature } from "./feature-layers";
 import { declutterLabels } from "./labels";
 import type { LayerKey } from "./layer-state";
 import type { ResortFeature, ResortFeatures } from "./resort-features";
+import { MERCATOR_FROM_ZOOM } from "./style";
 
 export type FeatureHover = { feature: ResortFeature; x: number; y: number };
 
@@ -39,6 +40,24 @@ function provideLegacyTransform(map: MapLibreMap) {
 }
 
 /**
+ * deck.gl 9.4 reads `map.getProjection().type` on every frame and throws on anything but a plain "mercator" or "globe",
+ * while the style's projection is a zoom expression. The overlay only draws once that expression has resolved to pure
+ * Mercator, so deck.gl is told the map is Mercator.
+ */
+function reportMercatorToDeck(map: MapLibreMap) {
+  const styleProjection = map.getProjection.bind(map);
+  Object.defineProperty(map, "getProjection", {
+    configurable: true,
+    value: () => {
+      const projection = styleProjection();
+      return projection && typeof projection.type !== "string"
+        ? { ...projection, type: "mercator" }
+        : projection;
+    },
+  });
+}
+
+/**
  * Runs and lifts drawn by deck.gl inside MapLibre's render loop. deck.gl's TerrainExtension only drapes over its own
  * TerrainLayer, so instead every vertex is placed on MapLibre's raster-dem surface as drawn, and placed again as
  * finer terrain tiles load or the exaggeration changes.
@@ -50,6 +69,9 @@ export class FeatureOverlay {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private hoveredId: string | null = null;
   private syncedCenterElevation = Number.NaN;
+  private opacity = 1;
+  private flat: boolean;
+  private labels: DrapedLabel[] = [];
   private removed = false;
 
   constructor(
@@ -58,6 +80,8 @@ export class FeatureOverlay {
     private readonly handlers: FeatureOverlayHandlers,
   ) {
     provideLegacyTransform(map);
+    reportMercatorToDeck(map);
+    this.flat = map.getZoom() >= MERCATOR_FROM_ZOOM;
     this.overlay = new MapboxOverlay({
       interleaved: true,
       layers: [],
@@ -71,6 +95,7 @@ export class FeatureOverlay {
     map.on("moveend", this.scheduleRedrape);
     map.on("move", this.recordCenterElevation);
     map.on("render", this.syncPickingCamera);
+    map.on("zoom", this.trackFlatness);
   }
 
   setScene(next: FeatureScene) {
@@ -85,6 +110,20 @@ export class FeatureOverlay {
     }
   }
 
+  /** Fades runs, lifts, and labels together. Nothing is drawn at 0, so a hidden overlay costs no frame time. */
+  setOpacity(value: number) {
+    const next = Math.round(Math.min(1, Math.max(0, value)) * 50) / 50;
+    if (next === this.opacity) return;
+    const wasHidden = !this.visible();
+    this.opacity = next;
+    this.render({ relabel: wasHidden });
+  }
+
+  /** Places every vertex on the terrain as it is now, e.g. once the fly-in has finished raising it. */
+  redrapeNow() {
+    if (this.scene.features) this.redrape();
+  }
+
   destroy() {
     if (this.removed) return;
     this.removed = true;
@@ -94,8 +133,21 @@ export class FeatureOverlay {
     this.map.off("moveend", this.scheduleRedrape);
     this.map.off("move", this.recordCenterElevation);
     this.map.off("render", this.syncPickingCamera);
+    this.map.off("zoom", this.trackFlatness);
     this.map.removeControl(this.overlay);
   }
+
+  /** Drawn only where the map is flat Mercator, the one projection deck.gl is placing vertices in. */
+  private visible() {
+    return this.opacity > 0 && this.flat;
+  }
+
+  private trackFlatness = () => {
+    const flat = this.map.getZoom() >= MERCATOR_FROM_ZOOM;
+    if (flat === this.flat) return;
+    this.flat = flat;
+    this.render();
+  };
 
   private recordCenterElevation = () => {
     this.syncedCenterElevation = this.map.getCenterElevation();
@@ -141,18 +193,30 @@ export class FeatureOverlay {
     this.render();
   }
 
-  private render() {
+  /** `relabel: false` reuses the last decluttered labels, for per-frame opacity changes. */
+  private render({ relabel = true }: { relabel?: boolean } = {}) {
     if (this.removed || !this.draped) return;
+    if (!this.visible()) {
+      this.overlay.setProps({ layers: [] });
+      return;
+    }
     const { hidden, selectedId } = this.scene;
     const map = this.map;
-    const canvas = map.getCanvas();
-    const labels = declutterLabels(
-      candidateLabels(this.draped, hidden),
-      ({ position: [lng, lat] }) => map.project([lng, lat]),
-      { width: canvas.clientWidth, height: canvas.clientHeight },
-    );
+    if (relabel) {
+      const canvas = map.getCanvas();
+      this.labels = declutterLabels(
+        candidateLabels(this.draped, hidden),
+        ({ position: [lng, lat] }) => map.project([lng, lat]),
+        { width: canvas.clientWidth, height: canvas.clientHeight },
+      );
+    }
     this.overlay.setProps({
-      layers: buildFeatureLayers(this.draped, { hidden, selectedId, labels }),
+      layers: buildFeatureLayers(this.draped, {
+        hidden,
+        selectedId,
+        labels: this.labels,
+        opacity: this.opacity,
+      }),
     });
   }
 
