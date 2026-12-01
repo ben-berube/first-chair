@@ -1,0 +1,386 @@
+"use client";
+
+import "maplibre-gl/dist/maplibre-gl.css";
+
+import { OPENSKIDATA_ATTRIBUTION, type FeatureCollection } from "@firstchair/geo";
+import {
+  AttributionControl,
+  getVersion,
+  Map as MapLibreMap,
+  setWorkerUrl,
+  type GeoJSONSource,
+  type PaddingOptions,
+} from "maplibre-gl";
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+
+import { MapControls, type DevInfo } from "@/components/map/map-controls";
+import { MapStatusOverlay, type MapStatus, type TileErrors } from "@/components/map/map-status";
+import {
+  FLY_MAX_DURATION_MS,
+  headingLabel,
+  poseKey,
+  toPose,
+  type CameraPose,
+} from "@/lib/map/pose";
+import { mapProviderEnv, resolveMapProviders } from "@/lib/map/providers";
+import {
+  buildTerrainStyle,
+  hillshadePaint,
+  imageryPaint,
+  LAYER,
+  lightForSun,
+  skyForSun,
+  SOURCE,
+  TERRAIN_EXAGGERATION,
+  terrainSpec,
+} from "@/lib/map/style";
+import type { SunPosition } from "@/lib/map/sun";
+import { cn } from "@/lib/utils";
+
+export type FlyToOptions = {
+  /** Milliseconds. Defaults to a speed-based duration capped at FLY_MAX_DURATION_MS. */
+  duration?: number;
+  /** false jumps straight to the pose. */
+  animate?: boolean;
+};
+
+export type MountainMapHandle = {
+  flyTo(pose: CameraPose, opts?: FlyToOptions): void;
+  getPose(): CameraPose | null;
+  resetNorth(): void;
+};
+
+const OUTLINE_SOURCE = "resort-area";
+const OUTLINE_LAYERS = ["resort-area-glow", "resort-area-line"] as const;
+const DEV = process.env.NODE_ENV === "development";
+
+const providers = resolveMapProviders(mapProviderEnv());
+
+type PaintEntry = [
+  Parameters<MapLibreMap["setPaintProperty"]>[1],
+  Parameters<MapLibreMap["setPaintProperty"]>[2],
+];
+
+const paintEntries = (paint: object) => Object.entries(paint) as PaintEntry[];
+
+const cameraPose = (map: MapLibreMap): CameraPose =>
+  toPose({
+    center: map.getCenter(),
+    zoom: map.getZoom(),
+    pitch: map.getPitch(),
+    bearing: map.getBearing(),
+  });
+
+const fullPadding = (p: Partial<PaddingOptions>): PaddingOptions => ({
+  top: p.top ?? 0,
+  right: p.right ?? 0,
+  bottom: p.bottom ?? 0,
+  left: p.left ?? 0,
+});
+
+function tileErrorKind(sourceId: string | undefined): keyof Omit<TileErrors, "key"> | undefined {
+  if (sourceId === SOURCE.imagery) return "imagery";
+  if (sourceId === SOURCE.terrain || sourceId === SOURCE.hillshade) return "terrain";
+  return undefined;
+}
+
+function setOutline(map: MapLibreMap, outline: FeatureCollection<unknown> | null | undefined) {
+  const source = map.getSource<GeoJSONSource>(OUTLINE_SOURCE);
+  if (!outline || outline.features.length === 0) {
+    for (const id of OUTLINE_LAYERS) if (map.getLayer(id)) map.removeLayer(id);
+    if (source) map.removeSource(OUTLINE_SOURCE);
+    return;
+  }
+  // @firstchair/geo's FeatureCollection is structurally GeoJSON; MapLibre types it with @types/geojson.
+  const data = outline as unknown as Parameters<GeoJSONSource["setData"]>[0];
+  if (source) {
+    source.setData(data);
+    return;
+  }
+  map.addSource(OUTLINE_SOURCE, {
+    type: "geojson",
+    data,
+    attribution: OPENSKIDATA_ATTRIBUTION.html,
+  });
+  map.addLayer({
+    id: OUTLINE_LAYERS[0],
+    type: "line",
+    source: OUTLINE_SOURCE,
+    paint: { "line-color": "#26b5ce", "line-width": 6, "line-opacity": 0.18, "line-blur": 4 },
+  });
+  map.addLayer({
+    id: OUTLINE_LAYERS[1],
+    type: "line",
+    source: OUTLINE_SOURCE,
+    paint: { "line-color": "#26b5ce", "line-width": 1.25, "line-opacity": 0.8 },
+  });
+}
+
+/**
+ * The resort in 3D: satellite imagery on raster-dem terrain with a sun-lit sky. Lands on `pose` and flies to every
+ * new `pose` it is given. Drag to pan, right-drag (or Ctrl+drag, two fingers) to rotate and pitch, scroll to zoom.
+ */
+export function MountainMap({
+  pose,
+  sun,
+  outline,
+  onPoseChange,
+  padding,
+  ref,
+  label,
+  className,
+  controlsClassName,
+}: {
+  pose: CameraPose;
+  sun: SunPosition;
+  /** Ski area outline from @firstchair/geo, drawn on the terrain when available. */
+  outline?: FeatureCollection<unknown> | null;
+  /** Fires when the camera comes to rest. */
+  onPoseChange?: (pose: CameraPose) => void;
+  /** Pixels of HUD covering each edge; poses center in the rest of the view. */
+  padding?: Partial<PaddingOptions>;
+  ref?: Ref<MountainMapHandle>;
+  label: string;
+  className?: string;
+  /** Placement of the compass cluster, so it clears the surrounding HUD. */
+  controlsClassName?: string;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const styleReady = useRef(false);
+  const appliedOutline = useRef<FeatureCollection<unknown> | null | undefined>(undefined);
+  const needleRef = useRef<HTMLSpanElement>(null);
+  const headingRef = useRef<HTMLSpanElement>(null);
+  const framesRef = useRef(0);
+
+  const key = poseKey(pose);
+  const latest = useRef({
+    pose,
+    key,
+    sun,
+    outline,
+    onPoseChange,
+    padding,
+    exaggeration: TERRAIN_EXAGGERATION,
+  });
+  const [status, setStatus] = useState<MapStatus>("loading");
+  const [tileErrors, setTileErrors] = useState<TileErrors>({ key, imagery: 0, terrain: 0 });
+  const [exaggeration, setExaggeration] = useState(TERRAIN_EXAGGERATION);
+  const [livePose, setLivePose] = useState<CameraPose>(pose);
+  /** Bumped to rebuild the map after a WebGL context restore; MapLibre's in-place restore corrupts terrain. */
+  const [generation, setGeneration] = useState(0);
+  const resumeFrom = useRef<CameraPose | null>(null);
+
+  useEffect(() => {
+    latest.current = {
+      ...latest.current,
+      pose,
+      key,
+      sun,
+      outline,
+      onPoseChange,
+      padding,
+      exaggeration,
+    };
+  });
+
+  const applyDynamic = useCallback((map: MapLibreMap) => {
+    if (!styleReady.current) return;
+    const { sun: s, outline: o, exaggeration: x } = latest.current;
+    map.setSky(skyForSun(s));
+    map.setLight(lightForSun(s));
+    for (const [prop, value] of paintEntries(imageryPaint(s)))
+      map.setPaintProperty(LAYER.imagery, prop, value);
+    for (const [prop, value] of paintEntries(hillshadePaint(s)))
+      map.setPaintProperty(LAYER.hillshade, prop, value);
+    if (map.getTerrain()?.exaggeration !== x) map.setTerrain(terrainSpec(x));
+    if (appliedOutline.current !== o) {
+      setOutline(map, o);
+      appliedOutline.current = o;
+    }
+  }, []);
+
+  const syncCompass = useCallback((map: MapLibreMap) => {
+    const bearing = map.getBearing();
+    if (needleRef.current) needleRef.current.style.transform = `rotate(${-bearing}deg)`;
+    if (headingRef.current) headingRef.current.textContent = headingLabel(bearing);
+  }, []);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const initial = latest.current;
+    const start = resumeFrom.current ?? initial.pose;
+    resumeFrom.current = null;
+
+    setWorkerUrl(`/maplibre-gl-worker.mjs?v=${getVersion()}`);
+    let map: MapLibreMap;
+    try {
+      map = new MapLibreMap({
+        container,
+        style: buildTerrainStyle({
+          providers,
+          sun: initial.sun,
+          exaggeration: initial.exaggeration,
+        }),
+        center: start.center,
+        zoom: start.zoom,
+        pitch: start.pitch,
+        bearing: start.bearing,
+        maxPitch: 85,
+        attributionControl: false,
+      });
+    } catch {
+      // MapLibre throws from its constructor when WebGL can't start; this is the only place to learn that.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStatus("unsupported");
+      return;
+    }
+    mapRef.current = map;
+    if (initial.padding) map.setPadding(fullPadding(initial.padding));
+    map.addControl(new AttributionControl({ compact: true }), "bottom-right");
+
+    map.on("style.load", () => {
+      styleReady.current = true;
+      appliedOutline.current = undefined;
+      applyDynamic(map);
+    });
+    map.on("load", () => setStatus("ready"));
+    map.on("rotate", () => syncCompass(map));
+    map.on("render", () => {
+      framesRef.current += 1;
+    });
+    map.on("moveend", () => {
+      const p = cameraPose(map);
+      setLivePose(p);
+      latest.current.onPoseChange?.(p);
+    });
+    // A listener here also keeps MapLibre from logging tile failures to the console.
+    map.on("error", (e) => {
+      const kind = tileErrorKind((e as { sourceId?: string }).sourceId);
+      if (kind) {
+        const k = latest.current.key;
+        setTileErrors((prev) =>
+          prev.key === k
+            ? { ...prev, [kind]: prev[kind] + 1 }
+            : { key: k, imagery: 0, terrain: 0, [kind]: 1 },
+        );
+      } else if (DEV) {
+        console.warn("[MountainMap]", e.error?.message);
+      }
+    });
+    map.on("webglcontextlost", () => {
+      styleReady.current = false;
+      resumeFrom.current = cameraPose(map);
+      setStatus("context-lost");
+    });
+    let removed = false;
+    const teardown = () => {
+      if (removed) return;
+      removed = true;
+      styleReady.current = false;
+      mapRef.current = null;
+      map.remove();
+    };
+    map.on("webglcontextrestored", () => {
+      // Tear down before MapLibre renders a frame with objects from the dead context.
+      teardown();
+      setStatus("loading");
+      setGeneration((g) => g + 1);
+    });
+    syncCompass(map);
+
+    return teardown;
+  }, [applyDynamic, syncCompass, generation]);
+
+  const flyTo = useCallback((target: CameraPose, opts: FlyToOptions = {}) => {
+    const map = mapRef.current;
+    if (!map) return;
+    const camera = {
+      center: target.center,
+      zoom: target.zoom,
+      pitch: target.pitch,
+      bearing: target.bearing,
+    };
+    if (opts.animate === false) {
+      map.jumpTo(camera);
+      return;
+    }
+    map.flyTo({
+      ...camera,
+      curve: 1.6,
+      speed: 1.1,
+      maxDuration: FLY_MAX_DURATION_MS,
+      ...(opts.duration !== undefined ? { duration: opts.duration } : {}),
+    });
+  }, []);
+
+  const firstKey = useRef(key);
+  useEffect(() => {
+    if (key === firstKey.current) return;
+    firstKey.current = key;
+    flyTo(latest.current.pose);
+  }, [key, flyTo]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map) applyDynamic(map);
+  }, [sun, outline, exaggeration, applyDynamic]);
+
+  const paddingKey = padding ? JSON.stringify(fullPadding(padding)) : "";
+  useEffect(() => {
+    const map = mapRef.current;
+    const p = latest.current.padding;
+    if (map && p) map.easeTo({ padding: fullPadding(p), duration: 300 });
+  }, [paddingKey]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      flyTo,
+      getPose: () => (mapRef.current ? cameraPose(mapRef.current) : null),
+      resetNorth: () => mapRef.current?.easeTo({ bearing: 0, duration: 600 }),
+    }),
+    [flyTo],
+  );
+
+  const devInfo: DevInfo | undefined = DEV
+    ? {
+        pose: livePose,
+        exaggeration,
+        setExaggeration,
+        framesRef,
+        providers: `${providers.imagery.label} · ${providers.terrain.label}`,
+        warnings: providers.warnings,
+      }
+    : undefined;
+
+  return (
+    <div
+      className={cn("mountain-map relative h-full w-full overflow-hidden bg-background", className)}
+    >
+      <div
+        ref={containerRef}
+        role="region"
+        aria-label={label}
+        aria-roledescription="3D map"
+        // maplibre-gl.css (unlayered) forces position: relative on this element, so size it without inset.
+        className="h-full w-full"
+      />
+      <MapStatusOverlay
+        status={status}
+        tileErrors={tileErrors.key === key ? tileErrors : undefined}
+      />
+      {status === "unsupported" ? null : (
+        <MapControls
+          className={controlsClassName}
+          needleRef={needleRef}
+          headingRef={headingRef}
+          onResetNorth={() => mapRef.current?.easeTo({ bearing: 0, duration: 600 })}
+          onResetView={() => flyTo(latest.current.pose, { duration: 1200 })}
+          dev={devInfo}
+        />
+      )}
+    </div>
+  );
+}

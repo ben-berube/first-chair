@@ -87,3 +87,31 @@
 @utility hud-numeric {
   @apply font-mono tabular-nums;
 }
+
+/* MapLibre's attribution control, restyled as HUD glass and lifted clear of the HUD by the --map-inset-* vars. */
+.mountain-map .maplibregl-ctrl-bottom-right {
+  bottom: var(--map-inset-bottom, 0px);
+  right: var(--map-inset-right, 0px);
+}
+
+.mountain-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  @apply border border-border bg-glass text-[11px] text-muted-foreground backdrop-blur-md;
+  max-width: min(34rem, 50vw);
+}
+
+.mountain-map .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+
+.mountain-map .maplibregl-ctrl-attrib a:hover {
+  @apply text-foreground;
+}
+
+.mountain-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+
+.mountain-map .maplibregl-canvas:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
