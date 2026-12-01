@@ -1,0 +1,210 @@
+import type { Layer, PickingInfo } from "@deck.gl/core";
+import { PathStyleExtension, type PathStyleExtensionProps } from "@deck.gl/extensions";
+import { PathLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
+
+import type { DrapedLabel, DrapedPath, DrapedPoint, DrapedScene } from "./drape";
+import {
+  HOVER_COLOR,
+  LIFT_CASING,
+  LIFT_COLOR,
+  LIFT_WIDTH,
+  liftDash,
+  RUN_COLOR,
+  runHalo,
+  SELECTION_COLOR,
+  STATION_FILL,
+} from "./feature-style";
+import { labelSize } from "./labels";
+import type { LayerKey } from "./layer-state";
+import type { ResortFeature, ResortLift, ResortRun } from "./resort-features";
+
+/** Meters on the ground, clamped in pixels, so runs thin out as the camera pulls back. */
+const RUN_WIDTH_M = 12;
+const RUN_HALO_M = 24;
+
+export type FeatureLayerOptions = {
+  hidden: ReadonlySet<LayerKey>;
+  selectedId: string | null;
+  /** Labels to draw, already decluttered for the current camera. */
+  labels: readonly DrapedLabel[];
+};
+
+/** Decorations under or over a feature's own line: drawn without writing depth so they never z-fight with it. */
+const NO_DEPTH_WRITE = { depthWriteEnabled: false } as const;
+
+export const FEATURE_LAYER_IDS = {
+  runHalo: "runs-halo",
+  runs: "runs",
+  runStripe: "runs-double-black-stripe",
+  liftCasing: "lifts-casing",
+  lifts: "lifts",
+  stations: "lift-stations",
+  selectionGlow: "selection-glow",
+  selection: "selection",
+  labels: "labels",
+} as const;
+
+const PICKABLE_IDS: ReadonlySet<string> = new Set([
+  FEATURE_LAYER_IDS.runs,
+  FEATURE_LAYER_IDS.lifts,
+  FEATURE_LAYER_IDS.stations,
+  FEATURE_LAYER_IDS.labels,
+]);
+
+type Picked = DrapedPath | DrapedPoint | DrapedLabel;
+
+/** The run or lift under a deck.gl pick, or null for empty map and decorative layers. */
+export function pickedFeature(info: PickingInfo): ResortFeature | null {
+  if (!info.layer || !PICKABLE_IDS.has(info.layer.id)) return null;
+  return (info.object as Picked | undefined)?.feature ?? null;
+}
+
+export function isFeatureVisible(f: ResortFeature, hidden: ReadonlySet<LayerKey>): boolean {
+  return f.kind === "run" ? !hidden.has(f.difficulty) : !hidden.has("lifts");
+}
+
+/** Labels that may be drawn before decluttering: none with labels off, and none for hidden features. */
+export function candidateLabels(scene: DrapedScene, hidden: ReadonlySet<LayerKey>): DrapedLabel[] {
+  return hidden.has("labels")
+    ? []
+    : scene.labels.filter((d) => isFeatureVisible(d.feature, hidden));
+}
+
+type RunPath = DrapedPath<ResortRun>;
+type LiftPath = DrapedPath<ResortLift>;
+
+const pathOf = (d: DrapedPath) => d.path;
+
+/** deck.gl layers for one resort's runs and lifts, bottom to top. */
+export function buildFeatureLayers(
+  scene: DrapedScene,
+  { hidden, selectedId, labels }: FeatureLayerOptions,
+): Layer[] {
+  const visible = (f: ResortFeature) => isFeatureVisible(f, hidden);
+  const runs = scene.runs.filter((d) => visible(d.feature));
+  const lifts = hidden.has("lifts") ? [] : scene.lifts;
+  const stations = hidden.has("lifts") ? [] : scene.stations;
+  const selected = selectedId
+    ? [...scene.runs, ...scene.lifts].filter((d) => d.feature.id === selectedId)
+    : [];
+
+  return [
+    new PathLayer<RunPath>({
+      id: FEATURE_LAYER_IDS.runHalo,
+      data: runs,
+      getPath: pathOf,
+      getColor: (d) => runHalo(d.feature.difficulty),
+      getWidth: RUN_HALO_M,
+      widthUnits: "meters",
+      widthMinPixels: 4,
+      widthMaxPixels: 12,
+      capRounded: true,
+      jointRounded: true,
+      parameters: NO_DEPTH_WRITE,
+    }),
+    new PathLayer<RunPath>({
+      id: FEATURE_LAYER_IDS.runs,
+      data: runs,
+      getPath: pathOf,
+      getColor: (d) => RUN_COLOR[d.feature.difficulty],
+      getWidth: RUN_WIDTH_M,
+      widthUnits: "meters",
+      widthMinPixels: 2,
+      widthMaxPixels: 7,
+      capRounded: true,
+      jointRounded: true,
+      pickable: true,
+      autoHighlight: true,
+      highlightColor: HOVER_COLOR,
+    }),
+    new PathLayer<RunPath>({
+      id: FEATURE_LAYER_IDS.runStripe,
+      data: runs.filter((d) => d.feature.difficulty === "double-black"),
+      getPath: pathOf,
+      getColor: [255, 255, 255, 200],
+      getWidth: 1,
+      widthUnits: "pixels",
+      parameters: NO_DEPTH_WRITE,
+    }),
+    new PathLayer<LiftPath>({
+      id: FEATURE_LAYER_IDS.liftCasing,
+      data: lifts,
+      getPath: pathOf,
+      getColor: LIFT_CASING,
+      getWidth: (d) => LIFT_WIDTH[d.feature.liftKind] + 2.5,
+      widthUnits: "pixels",
+      capRounded: true,
+      parameters: NO_DEPTH_WRITE,
+    }),
+    new PathLayer<LiftPath, PathStyleExtensionProps<LiftPath>>({
+      id: FEATURE_LAYER_IDS.lifts,
+      data: lifts,
+      getPath: pathOf,
+      getColor: LIFT_COLOR,
+      getWidth: (d) => LIFT_WIDTH[d.feature.liftKind],
+      widthUnits: "pixels",
+      capRounded: true,
+      getDashArray: (d) => liftDash(d.feature.liftKind),
+      dashJustified: true,
+      extensions: [new PathStyleExtension({ dash: true })],
+      pickable: true,
+      autoHighlight: true,
+      highlightColor: HOVER_COLOR,
+    }),
+    new ScatterplotLayer<DrapedPoint>({
+      id: FEATURE_LAYER_IDS.stations,
+      data: stations,
+      getPosition: (d) => d.position,
+      getFillColor: STATION_FILL,
+      getLineColor: LIFT_CASING,
+      getRadius: 4,
+      radiusUnits: "pixels",
+      stroked: true,
+      lineWidthUnits: "pixels",
+      getLineWidth: 1.5,
+      billboard: true,
+      pickable: true,
+      autoHighlight: true,
+      highlightColor: SELECTION_COLOR,
+    }),
+    new PathLayer<DrapedPath>({
+      id: FEATURE_LAYER_IDS.selectionGlow,
+      data: selected,
+      getPath: pathOf,
+      getColor: [SELECTION_COLOR[0], SELECTION_COLOR[1], SELECTION_COLOR[2], 90],
+      getWidth: 14,
+      widthUnits: "pixels",
+      capRounded: true,
+      jointRounded: true,
+      parameters: NO_DEPTH_WRITE,
+    }),
+    new PathLayer<DrapedPath>({
+      id: FEATURE_LAYER_IDS.selection,
+      data: selected,
+      getPath: pathOf,
+      getColor: SELECTION_COLOR,
+      getWidth: 4,
+      widthUnits: "pixels",
+      capRounded: true,
+      jointRounded: true,
+      parameters: NO_DEPTH_WRITE,
+    }),
+    new TextLayer<DrapedLabel>({
+      id: FEATURE_LAYER_IDS.labels,
+      data: labels,
+      getText: (d) => d.text,
+      getPosition: (d) => d.position,
+      getSize: labelSize,
+      getColor: (d) => (d.feature.kind === "lift" ? LIFT_COLOR : [255, 255, 255, 235]),
+      fontFamily: "ui-sans-serif, system-ui, sans-serif",
+      fontWeight: 600,
+      characterSet: "auto",
+      fontSettings: { sdf: true, fontSize: 48, buffer: 6 },
+      outlineWidth: 3,
+      outlineColor: [8, 10, 15, 230],
+      getTextAnchor: "middle",
+      getAlignmentBaseline: "center",
+      pickable: true,
+    }),
+  ];
+}
