@@ -8,11 +8,17 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "build": "node scripts/validate.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "verify:ikon": "node scripts/verify-ikon.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^22.19.0",
     "eslint": "^9.39.5",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
