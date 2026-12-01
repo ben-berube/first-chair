@@ -4,6 +4,7 @@ import { getResort, type Resort } from "@firstchair/resorts";
 import { useParams } from "next/navigation";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -14,9 +15,13 @@ import {
   type RefObject,
 } from "react";
 
+import { createHoverStore, FeatureTooltip } from "@/components/map/feature-tooltip";
 import { MountainMap, type MountainMapHandle } from "@/components/map/mountain-map";
-import { geoLoader, type GeoLayerData } from "@/lib/map/resort-geo";
+import { toggleLayer, type LayerKey } from "@/lib/map/layer-state";
+import type { ResortFeature } from "@/lib/map/resort-features";
 import { sunPosition, type SunPosition } from "@/lib/map/sun";
+import { useResortFeatures, type ResortFeaturesState } from "@/lib/map/use-resort-features";
+import { useSceneQuery } from "@/lib/map/use-scene-query";
 
 const MountainMapContext = createContext<RefObject<MountainMapHandle | null> | null>(null);
 
@@ -24,6 +29,24 @@ const MountainMapContext = createContext<RefObject<MountainMapHandle | null> | n
 export function useMountainMap(): RefObject<MountainMapHandle | null> {
   const ctx = useContext(MountainMapContext);
   if (!ctx) throw new Error("useMountainMap must be used inside ResortMapStage");
+  return ctx;
+}
+
+export type ResortScene = {
+  features: ResortFeaturesState;
+  hidden: ReadonlySet<LayerKey>;
+  toggleLayer: (key: LayerKey) => void;
+  /** The run or lift pinned in the left rail. */
+  selected: ResortFeature | null;
+  select: (id: string | null) => void;
+};
+
+const ResortSceneContext = createContext<ResortScene | null>(null);
+
+/** Runs, lifts, layer toggles, and the pinned feature for the resort on screen. */
+export function useResortScene(): ResortScene {
+  const ctx = useContext(ResortSceneContext);
+  if (!ctx) throw new Error("useResortScene must be used inside ResortMapStage");
   return ctx;
 }
 
@@ -64,25 +87,6 @@ function useResortSun(resort: Resort | undefined): SunPosition {
   return useMemo(() => sunPosition(now, lat, lng), [now, lat, lng]);
 }
 
-type Area = GeoLayerData<"area">;
-
-function useResortOutline(slug: string | undefined): Area | null {
-  const [loaded, setLoaded] = useState<{ slug: string; area: Area | null } | null>(null);
-  useEffect(() => {
-    if (!slug) return;
-    let cancelled = false;
-    void geoLoader()
-      .file(slug, "area")
-      .then((area) => {
-        if (!cancelled) setLoaded({ slug, area });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [slug]);
-  return slug && loaded?.slug === slug ? loaded.area : null;
-}
-
 /**
  * Keeps one map alive across /r/[slug] navigations, so switching resorts flies the camera instead of rebuilding the
  * WebGL context. The page renders its HUD on top.
@@ -91,31 +95,69 @@ export function ResortMapStage({ children }: { children: ReactNode }) {
   const params = useParams<{ slug?: string }>();
   const resort = params.slug ? getResort(params.slug) : undefined;
   const sun = useResortSun(resort);
-  const outline = useResortOutline(resort?.slug);
+  const featuresState = useResortFeatures(resort?.slug);
+  const { features } = featuresState;
   const handleRef = useRef<MountainMapHandle>(null);
   const railWidth = useRailWidth();
+  const [hoverStore] = useState(createHoverStore);
+  const [query, setQuery] = useSceneQuery();
+
+  const selected = (query.selected && features?.byId.get(query.selected)) || null;
+  const select = useCallback(
+    (id: string | null) => setQuery({ ...query, selected: id }),
+    [query, setQuery],
+  );
+  const scene = useMemo<ResortScene>(
+    () => ({
+      features: featuresState,
+      hidden: query.hidden,
+      toggleLayer: (key) => setQuery({ ...query, hidden: toggleLayer(query.hidden, key) }),
+      selected,
+      select,
+    }),
+    [featuresState, query, setQuery, selected, select],
+  );
+
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (document.activeElement?.closest("[role=dialog]")) return;
+      select(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected, select]);
 
   if (!resort) return children;
 
   return (
     <MountainMapContext value={handleRef}>
-      <div className="relative h-dvh min-h-[600px] overflow-hidden">
-        <main
-          aria-label={`${resort.name} map`}
-          className="absolute inset-0 [--map-inset-bottom:5.25rem] [--map-inset-right:0.5rem]"
-        >
-          <MountainMap
-            ref={handleRef}
-            label={`${resort.name} in 3D`}
-            pose={resort.camera}
-            sun={sun}
-            outline={outline}
-            padding={{ left: railWidth }}
-            controlsClassName="bottom-36"
-          />
-        </main>
-        {children}
-      </div>
+      <ResortSceneContext value={scene}>
+        <div className="relative h-dvh min-h-[600px] overflow-hidden">
+          <main
+            aria-label={`${resort.name} map`}
+            className="absolute inset-0 [--map-inset-bottom:5.25rem] [--map-inset-right:0.5rem]"
+          >
+            <MountainMap
+              ref={handleRef}
+              label={`${resort.name} in 3D`}
+              pose={resort.camera}
+              sun={sun}
+              outline={features?.area ?? null}
+              features={features}
+              hiddenLayers={query.hidden}
+              selectedId={selected?.id ?? null}
+              onFeatureHover={hoverStore.set}
+              onFeatureClick={(f) => select(f?.id ?? null)}
+              padding={{ left: railWidth }}
+              controlsClassName="bottom-36"
+            />
+            <FeatureTooltip store={hoverStore} />
+          </main>
+          {children}
+        </div>
+      </ResortSceneContext>
     </MountainMapContext>
   );
 }

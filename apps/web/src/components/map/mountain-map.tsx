@@ -15,6 +15,8 @@ import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref
 
 import { MapControls, type DevInfo } from "@/components/map/map-controls";
 import { MapStatusOverlay, type MapStatus, type TileErrors } from "@/components/map/map-status";
+import { FeatureOverlay, type FeatureHover, type FeatureScene } from "@/lib/map/feature-overlay";
+import type { LayerKey } from "@/lib/map/layer-state";
 import {
   FLY_MAX_DURATION_MS,
   headingLabel,
@@ -23,6 +25,7 @@ import {
   type CameraPose,
 } from "@/lib/map/pose";
 import { mapProviderEnv, resolveMapProviders } from "@/lib/map/providers";
+import type { ResortFeature, ResortFeatures } from "@/lib/map/resort-features";
 import {
   buildTerrainStyle,
   hillshadePaint,
@@ -51,6 +54,7 @@ export type MountainMapHandle = {
 };
 
 const OUTLINE_SOURCE = "resort-area";
+const NO_HIDDEN_LAYERS: ReadonlySet<LayerKey> = new Set();
 const OUTLINE_LAYERS = ["resort-area-glow", "resort-area-line"] as const;
 const DEV = process.env.NODE_ENV === "development";
 
@@ -106,24 +110,30 @@ function setOutline(map: MapLibreMap, outline: FeatureCollection<unknown> | null
     id: OUTLINE_LAYERS[0],
     type: "line",
     source: OUTLINE_SOURCE,
-    paint: { "line-color": "#26b5ce", "line-width": 6, "line-opacity": 0.18, "line-blur": 4 },
+    paint: { "line-color": "#26b5ce", "line-width": 6, "line-opacity": 0.12, "line-blur": 4 },
   });
   map.addLayer({
     id: OUTLINE_LAYERS[1],
     type: "line",
     source: OUTLINE_SOURCE,
-    paint: { "line-color": "#26b5ce", "line-width": 1.25, "line-opacity": 0.8 },
+    paint: { "line-color": "#26b5ce", "line-width": 1, "line-opacity": 0.45 },
   });
 }
 
 /**
  * The resort in 3D: satellite imagery on raster-dem terrain with a sun-lit sky. Lands on `pose` and flies to every
  * new `pose` it is given. Drag to pan, right-drag (or Ctrl+drag, two fingers) to rotate and pitch, scroll to zoom.
+ * Runs and lifts draw on the terrain when `features` is given; hover and click report back by feature.
  */
 export function MountainMap({
   pose,
   sun,
   outline,
+  features = null,
+  hiddenLayers = NO_HIDDEN_LAYERS,
+  selectedId = null,
+  onFeatureHover,
+  onFeatureClick,
   onPoseChange,
   padding,
   ref,
@@ -135,6 +145,15 @@ export function MountainMap({
   sun: SunPosition;
   /** Ski area outline from @firstchair/geo, drawn on the terrain when available. */
   outline?: FeatureCollection<unknown> | null;
+  /** The resort's runs and lifts from useResortFeatures. */
+  features?: ResortFeatures | null;
+  hiddenLayers?: ReadonlySet<LayerKey>;
+  /** Stable id of the feature to outline as selected. */
+  selectedId?: string | null;
+  /** Fires on every pointer move over a run or lift, and with null when the pointer leaves one. */
+  onFeatureHover?: (hover: FeatureHover | null) => void;
+  /** Fires on click with the run or lift under the pointer, or null for empty map. */
+  onFeatureClick?: (feature: ResortFeature | null) => void;
   /** Fires when the camera comes to rest. */
   onPoseChange?: (pose: CameraPose) => void;
   /** Pixels of HUD covering each edge; poses center in the rest of the view. */
@@ -149,6 +168,7 @@ export function MountainMap({
   const mapRef = useRef<MapLibreMap | null>(null);
   const styleReady = useRef(false);
   const appliedOutline = useRef<FeatureCollection<unknown> | null | undefined>(undefined);
+  const overlayRef = useRef<FeatureOverlay | null>(null);
   const needleRef = useRef<HTMLSpanElement>(null);
   const headingRef = useRef<HTMLSpanElement>(null);
   const framesRef = useRef(0);
@@ -159,6 +179,9 @@ export function MountainMap({
     key,
     sun,
     outline,
+    scene: { features, hidden: hiddenLayers, selectedId } satisfies FeatureScene,
+    onFeatureHover,
+    onFeatureClick,
     onPoseChange,
     padding,
     exaggeration: TERRAIN_EXAGGERATION,
@@ -178,6 +201,9 @@ export function MountainMap({
       key,
       sun,
       outline,
+      scene: { features, hidden: hiddenLayers, selectedId },
+      onFeatureHover,
+      onFeatureClick,
       onPoseChange,
       padding,
       exaggeration,
@@ -246,6 +272,12 @@ export function MountainMap({
       applyDynamic(map);
     });
     map.on("load", () => setStatus("ready"));
+    const overlay = new FeatureOverlay(map, SOURCE.terrain, {
+      onHover: (hover) => latest.current.onFeatureHover?.(hover),
+      onClick: (feature) => latest.current.onFeatureClick?.(feature),
+    });
+    overlay.setScene(latest.current.scene);
+    overlayRef.current = overlay;
     map.on("rotate", () => syncCompass(map));
     map.on("render", () => {
       framesRef.current += 1;
@@ -280,6 +312,8 @@ export function MountainMap({
       removed = true;
       styleReady.current = false;
       mapRef.current = null;
+      overlay.destroy();
+      overlayRef.current = null;
       map.remove();
     };
     map.on("webglcontextrestored", () => {
@@ -326,6 +360,10 @@ export function MountainMap({
     const map = mapRef.current;
     if (map) applyDynamic(map);
   }, [sun, outline, exaggeration, applyDynamic]);
+
+  useEffect(() => {
+    overlayRef.current?.setScene(latest.current.scene);
+  }, [features, hiddenLayers, selectedId]);
 
   const paddingKey = padding ? JSON.stringify(fullPadding(padding)) : "";
   useEffect(() => {

@@ -88,17 +88,23 @@ function skiAreaIds(refs: SkiAreaRef[]): string[] {
   return refs.map((r) => r.properties.id);
 }
 
-export type SlimRunProperties = Omit<RunProperties, "skiAreas" | "places" | "viewportHint"> & {
+/** `Omit` that keeps the named keys of a type with an index signature; plain `Omit` collapses them into it. */
+type OmitKnown<T, K extends PropertyKey> = { [P in keyof T as P extends K ? never : P]: T[P] };
+
+export type SlimRunProperties = OmitKnown<RunProperties, "skiAreas" | "places" | "viewportHint"> & {
   skiAreaIds: string[];
 };
-export type SlimLiftProperties = Omit<LiftProperties, "skiAreas" | "places" | "viewportHint"> & {
+export type SlimLiftProperties = OmitKnown<
+  LiftProperties,
+  "skiAreas" | "places" | "viewportHint"
+> & {
   skiAreaIds: string[];
 };
 export type SlimSkiAreaProperties = Omit<SkiAreaProperties, "places" | "viewportHint">;
 
 function withoutBulk<P extends { places?: unknown; viewportHint?: unknown }>(
   p: P,
-): Omit<P, "places" | "viewportHint"> {
+): OmitKnown<P, "places" | "viewportHint"> {
   const out = { ...p };
   delete out.places;
   delete out.viewportHint;
