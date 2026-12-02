@@ -1,7 +1,19 @@
-import { getDb, isDatabaseConfigured, latestRunPerJob, pingDatabase } from "@firstchair/db";
+import { ADAPTERS } from "@firstchair/adapters";
+import {
+  getDb,
+  isDatabaseConfigured,
+  latestRunPerAdapter,
+  latestRunPerJob,
+  pingDatabase,
+  type AdapterRun,
+} from "@firstchair/db";
+import { getResort } from "@firstchair/resorts";
 
 import packageJson from "../../package.json";
 import { cronJobs } from "./cron/registry";
+
+/** The cron job whose `adapter_run` rows carry one resort adapter each. */
+const STATUS_JOB = "status";
 
 export type JobHealth = {
   job: string;
@@ -12,6 +24,19 @@ export type JobHealth = {
   durationMs: number;
   error: string | null;
   counts: Record<string, number>;
+};
+
+export type AdapterHealth = {
+  slug: string;
+  resort: string | null;
+  /** Registered now. False for an adapter that has runs on record but was since removed. */
+  registered: boolean;
+  lastRunAt: string | null;
+  ok: boolean | null;
+  error: string | null;
+  durationMs: number | null;
+  counts: Record<string, number>;
+  lastSuccessAt: string | null;
 };
 
 export type DatabaseStatus = "connected" | "not_configured" | "unreachable";
@@ -38,10 +63,40 @@ export type HealthReport = {
   };
   /** Latest `adapter_run` per job. Always empty without a database. */
   jobs: JobHealth[];
+  /** Every registered status adapter with its latest run and latest success. Runs are null without a database. */
+  adapters: AdapterHealth[];
 };
+
+function adapterHealth(
+  slugs: readonly string[],
+  latest: readonly AdapterRun[] = [],
+  successes: readonly AdapterRun[] = [],
+): AdapterHealth[] {
+  const registered = new Set(slugs);
+  const lastRun = new Map(latest.map((run) => [run.adapter, run]));
+  const lastSuccess = new Map(successes.map((run) => [run.adapter, run]));
+  const all = [
+    ...new Set([...slugs, ...latest.flatMap((run) => (run.adapter ? [run.adapter] : []))]),
+  ];
+  return all.sort().map((slug) => {
+    const run = lastRun.get(slug);
+    return {
+      slug,
+      resort: getResort(slug)?.name ?? null,
+      registered: registered.has(slug),
+      lastRunAt: run?.startedAt.toISOString() ?? null,
+      ok: run?.ok ?? null,
+      error: run?.error ?? null,
+      durationMs: run?.durationMs ?? null,
+      counts: run?.counts ?? {},
+      lastSuccessAt: lastSuccess.get(slug)?.startedAt.toISOString() ?? null,
+    };
+  });
+}
 
 export async function getHealth(
   env: Readonly<Record<string, string | undefined>> = process.env,
+  adapterSlugs: readonly string[] = ADAPTERS.map((adapter) => adapter.slug),
 ): Promise<HealthReport> {
   const configured = isDatabaseConfigured(env);
   const base = {
@@ -71,13 +126,18 @@ export async function getHealth(
         error: null,
       },
       jobs: [],
+      adapters: adapterHealth(adapterSlugs),
     };
   }
 
   try {
     const db = getDb();
     const { latencyMs } = await pingDatabase(db);
-    const runs = await latestRunPerJob(db);
+    const [runs, adapterRuns, adapterSuccesses] = await Promise.all([
+      latestRunPerJob(db),
+      latestRunPerAdapter(db, STATUS_JOB),
+      latestRunPerAdapter(db, STATUS_JOB, { okOnly: true }),
+    ]);
     return {
       ...base,
       ok: true,
@@ -92,6 +152,7 @@ export async function getHealth(
         error: run.error,
         counts: run.counts,
       })),
+      adapters: adapterHealth(adapterSlugs, adapterRuns, adapterSuccesses),
     };
   } catch (err) {
     console.error("[health] database check failed", err);
@@ -106,6 +167,7 @@ export async function getHealth(
         error: err instanceof Error ? err.message : String(err),
       },
       jobs: [],
+      adapters: adapterHealth(adapterSlugs),
     };
   }
 }

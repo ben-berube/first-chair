@@ -30,17 +30,18 @@ In development, the sliders button under the compass on a resort page opens a ma
 
 All tasks run through Turborepo across every workspace.
 
-| Command            | What it does                                                |
-| ------------------ | ----------------------------------------------------------- |
-| `pnpm dev`         | Next.js dev server for `apps/web`                           |
-| `pnpm lint`        | ESLint                                                      |
-| `pnpm typecheck`   | `tsc --noEmit`                                              |
-| `pnpm test`        | Vitest                                                      |
-| `pnpm build`       | Production build                                            |
-| `pnpm format`      | Prettier                                                    |
-| `pnpm db:generate` | Write a migration after editing `packages/db/src/schema.ts` |
-| `pnpm db:migrate`  | Apply checked-in migrations to `DATABASE_URL`               |
-| `pnpm db:studio`   | Drizzle Studio against `DATABASE_URL`                       |
+| Command                       | What it does                                                |
+| ----------------------------- | ----------------------------------------------------------- |
+| `pnpm dev`                    | Next.js dev server for `apps/web`                           |
+| `pnpm lint`                   | ESLint                                                      |
+| `pnpm typecheck`              | `tsc --noEmit`                                              |
+| `pnpm test`                   | Vitest                                                      |
+| `pnpm build`                  | Production build                                            |
+| `pnpm format`                 | Prettier                                                    |
+| `pnpm db:generate`            | Write a migration after editing `packages/db/src/schema.ts` |
+| `pnpm db:migrate`             | Apply checked-in migrations to `DATABASE_URL`               |
+| `pnpm db:studio`              | Drizzle Studio against `DATABASE_URL`                       |
+| `pnpm adapters:record <slug>` | Save a resort feed's raw response as a test fixture         |
 
 ## Database and cron
 
@@ -54,11 +55,17 @@ Schedules are in `apps/web/vercel.json` as Vercel Schedules, sized for the Hobby
 
 | Job       | Cadence                                        |
 | --------- | ---------------------------------------------- |
-| `status`  | Every 15 minutes 08:00–16:59, hourly otherwise |
+| `status`  | Every 15 minutes 06:00–17:59, hourly otherwise |
 | `weather` | Hourly                                         |
 | `cams`    | Every 15 minutes 07:00–17:59                   |
 
-About 3,700 runs a month. On Pro, change `*/15` to `*/10` for the spec's 10-minute cadence. OpenSkiData ingest runs in GitHub Actions, not here.
+About 4,000 runs a month. OpenSkiData ingest runs in GitHub Actions, not here.
+
+The schedule only sets how often `status` wakes up. Each tick, the job runs the resort adapters that are due: every 10 minutes between 06:00 and 18:00 resort local time and hourly otherwise, counted from each adapter's last row in `adapter_run`. On Hobby the 15-minute ticks cap Colorado at every 15 minutes, and resorts in other time zones get hourly polls during Denver's night. On Pro, replace both `status` schedules with one `*/10 * * * *` and every resort gets its own 10-minute daytime cadence.
+
+## Live status
+
+`GET /api/resorts/<slug>/status` returns the latest lift, trail, and snow report snapshot for any resort in the registry, with `observedAt`, `fetchedAt`, and `stale` (older than 30 minutes during the resort's operating hours). Resorts without an adapter answer with the same shape and `coverage: "none"`. Responses are cached at the edge for 60 seconds. `/health` lists each adapter with its last run, last success, and error. Writing an adapter is covered in [`packages/adapters/README.md`](packages/adapters/README.md).
 
 Run the integration tests locally against any Postgres whose role can create databases:
 

@@ -50,7 +50,10 @@ export const liftStatusSnapshot = pgTable(
     hours: text("hours"),
     ...observation(),
   },
-  (t) => [index("lift_status_snapshot_resort_observed_idx").on(t.resortSlug, t.observedAt)],
+  (t) => [
+    index("lift_status_snapshot_resort_observed_idx").on(t.resortSlug, t.observedAt),
+    index("lift_status_snapshot_resort_fetched_idx").on(t.resortSlug, t.fetchedAt),
+  ],
 );
 
 export const trailStatusSnapshot = pgTable(
@@ -65,7 +68,10 @@ export const trailStatusSnapshot = pgTable(
     groomed: boolean("groomed"),
     ...observation(),
   },
-  (t) => [index("trail_status_snapshot_resort_observed_idx").on(t.resortSlug, t.observedAt)],
+  (t) => [
+    index("trail_status_snapshot_resort_observed_idx").on(t.resortSlug, t.observedAt),
+    index("trail_status_snapshot_resort_fetched_idx").on(t.resortSlug, t.fetchedAt),
+  ],
 );
 
 /** Depths and snowfall in centimeters. */
@@ -87,7 +93,10 @@ export const snowReportSnapshot = pgTable(
     openAcres: real("open_acres"),
     ...observation(),
   },
-  (t) => [index("snow_report_snapshot_resort_observed_idx").on(t.resortSlug, t.observedAt)],
+  (t) => [
+    index("snow_report_snapshot_resort_observed_idx").on(t.resortSlug, t.observedAt),
+    index("snow_report_snapshot_resort_fetched_idx").on(t.resortSlug, t.fetchedAt),
+  ],
 );
 
 /** One row per resort elevation point per hour, history and forecast alike. Upserted on refresh. */
@@ -151,7 +160,10 @@ export const camSnapshot = pgTable(
   ],
 );
 
-/** One row per job or adapter execution. `adapter` is null for the job-level row the cron runner writes. */
+/**
+ * One row per job or adapter execution. `adapter` is null for the job-level row the cron runner
+ * writes; the `status` job adds one row per resort adapter it ran, with `adapter` set to the slug.
+ */
 export const adapterRun = pgTable(
   "adapter_run",
   {
@@ -165,7 +177,10 @@ export const adapterRun = pgTable(
     error: text("error"),
     counts: jsonb("counts").$type<Record<string, number>>().notNull().default({}),
   },
-  (t) => [index("adapter_run_job_started_idx").on(t.job, t.startedAt.desc())],
+  (t) => [
+    index("adapter_run_job_started_idx").on(t.job, t.startedAt.desc()),
+    index("adapter_run_job_adapter_started_idx").on(t.job, t.adapter, t.startedAt.desc()),
+  ],
 );
 
 export type LiftStatusSnapshot = typeof liftStatusSnapshot.$inferSelect;

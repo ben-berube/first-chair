@@ -3,13 +3,13 @@
   "buildCommand": "pnpm --filter @firstchair/db db:migrate:if-configured && pnpm run build",
   "schedules": {
     "status-lift-hours": {
-      "schedule": "*/15 8-16 * * *",
+      "schedule": "*/15 6-17 * * *",
       "timezone": "America/Denver",
       "path": "/api/cron/status",
       "requestMethod": "GET"
     },
     "status-overnight": {
-      "schedule": "0 0-7,17-23 * * *",
+      "schedule": "0 0-5,18-23 * * *",
       "timezone": "America/Denver",
       "path": "/api/cron/status",
       "requestMethod": "GET"

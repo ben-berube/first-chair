@@ -3,8 +3,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createDb, type Database } from "./client";
 import { runMigrations } from "./migrator";
-import { latestRunPerJob, pingDatabase, recordAdapterRun } from "./runs";
+import { latestRunPerAdapter, latestRunPerJob, pingDatabase, recordAdapterRun } from "./runs";
 import { liftStatusSnapshot, snotelDaily, weatherHourly } from "./schema";
+import { insertStatusSnapshots, latestStatusSnapshots } from "./status";
 import { createMigratedTestDatabase, type TestDatabase } from "./testing";
 
 const adminUrl = process.env.TEST_DATABASE_URL;
@@ -108,11 +109,114 @@ describe.skipIf(!adminUrl)("database (TEST_DATABASE_URL)", () => {
       ...at("2026-12-01T09:00:00Z"),
     });
 
+    await recordAdapterRun(db, {
+      job: "status",
+      adapter: "copper-mountain",
+      ok: true,
+      ...at("2026-12-01T09:00:01Z"),
+    });
+
     const latest = await latestRunPerJob(db);
-    expect(latest.map((r) => [r.job, r.ok, r.error, r.counts])).toEqual([
-      ["noop", false, "boom", {}],
-      ["status", true, null, { lifts: 24 }],
+    expect(latest.map((r) => [r.job, r.adapter, r.ok, r.error, r.counts])).toEqual([
+      ["noop", null, false, "boom", {}],
+      ["status", null, true, null, { lifts: 24 }],
     ]);
     expect((await pingDatabase(db)).latencyMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it("returns the latest run, and the latest success, per adapter of a job", async () => {
+    const run = (adapter: string, iso: string, ok: boolean, error: string | null = null) =>
+      recordAdapterRun(db, {
+        job: "status",
+        adapter,
+        ok,
+        error,
+        startedAt: new Date(iso),
+        finishedAt: new Date(iso),
+        durationMs: 0,
+      });
+    await run("winter-park", "2026-12-01T16:00:00Z", true);
+    await run("winter-park", "2026-12-01T16:10:00Z", false, "HTTP 503");
+    await run("eldora", "2026-12-01T16:10:00Z", true);
+    await recordAdapterRun(db, {
+      job: "cams",
+      adapter: "eldora",
+      ok: false,
+      startedAt: new Date("2026-12-01T17:00:00Z"),
+      finishedAt: new Date("2026-12-01T17:00:00Z"),
+      durationMs: 0,
+    });
+
+    const latest = await latestRunPerAdapter(db, "status");
+    expect(latest.map((r) => [r.adapter, r.ok, r.error, r.startedAt.toISOString()])).toEqual([
+      ["copper-mountain", true, null, "2026-12-01T09:00:01.000Z"],
+      ["eldora", true, null, "2026-12-01T16:10:00.000Z"],
+      ["winter-park", false, "HTTP 503", "2026-12-01T16:10:00.000Z"],
+    ]);
+    const successes = await latestRunPerAdapter(db, "status", { okOnly: true });
+    expect(successes.find((r) => r.adapter === "winter-park")?.startedAt.toISOString()).toBe(
+      "2026-12-01T16:00:00.000Z",
+    );
+  });
+
+  it("reads back the newest status batch per resort", async () => {
+    const batch = (
+      fetchedAt: Date,
+      lifts: [string, "open" | "closed"][],
+      snowCm: number | null,
+    ) => ({
+      lifts: lifts.map(([sourceId, status]) => ({
+        resortSlug: "eldora",
+        sourceId,
+        name: sourceId,
+        status,
+        observedAt: fetchedAt,
+        fetchedAt,
+      })),
+      trails: [
+        {
+          resortSlug: "eldora",
+          sourceId: "ambush",
+          name: "Ambush",
+          status: "open" as const,
+          observedAt: fetchedAt,
+          fetchedAt,
+        },
+      ],
+      snow:
+        snowCm === null
+          ? null
+          : { resortSlug: "eldora", new24hCm: snowCm, observedAt: fetchedAt, fetchedAt },
+    });
+    const first = new Date("2026-12-01T15:00:00Z");
+    const second = new Date("2026-12-01T15:10:00Z");
+
+    expect(await latestStatusSnapshots(db, "eldora")).toEqual({
+      lifts: [],
+      trails: [],
+      snow: null,
+    });
+    expect(
+      await insertStatusSnapshots(
+        db,
+        batch(
+          first,
+          [
+            ["corona", "closed"],
+            ["caribou", "open"],
+          ],
+          5,
+        ),
+      ),
+    ).toEqual({ lifts: 2, trails: 1, snow: 1 });
+    await insertStatusSnapshots(db, batch(second, [["caribou", "closed"]], null));
+
+    const latest = await latestStatusSnapshots(db, "eldora");
+    expect(latest.lifts.map((l) => [l.sourceId, l.status, l.fetchedAt.toISOString()])).toEqual([
+      ["caribou", "closed", second.toISOString()],
+    ]);
+    expect(latest.trails).toHaveLength(1);
+    expect(latest.snow).toMatchObject({ new24hCm: 5, fetchedAt: first });
+    expect((await latestStatusSnapshots(db, "copper-mountain")).snow).toBeNull();
   });
 });

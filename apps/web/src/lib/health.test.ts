@@ -1,3 +1,4 @@
+import { ADAPTERS } from "@firstchair/adapters";
 import type { AdapterRun } from "@firstchair/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,6 +9,9 @@ import { getHealth, type HealthReport } from "./health";
 const db = vi.hoisted(() => ({
   pingDatabase: vi.fn(async () => ({ latencyMs: 7 })),
   latestRunPerJob: vi.fn(async (): Promise<AdapterRun[]> => []),
+  latestRunPerAdapter: vi.fn<
+    (db: unknown, job: string, opts?: { okOnly?: boolean }) => Promise<AdapterRun[]>
+  >(async () => []),
 }));
 
 vi.mock("@firstchair/db", () => ({
@@ -16,6 +20,7 @@ vi.mock("@firstchair/db", () => ({
   getDb: () => ({}),
   pingDatabase: db.pingDatabase,
   latestRunPerJob: db.latestRunPerJob,
+  latestRunPerAdapter: db.latestRunPerAdapter,
 }));
 
 const withDb = { DATABASE_URL: "postgres://example", CRON_SECRET: "s" };
@@ -25,6 +30,7 @@ describe("getHealth", () => {
     db.pingDatabase.mockClear();
     db.pingDatabase.mockResolvedValue({ latencyMs: 7 });
     db.latestRunPerJob.mockResolvedValue([]);
+    db.latestRunPerAdapter.mockReset().mockResolvedValue([]);
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
@@ -117,6 +123,101 @@ describe("getHealth", () => {
         counts: {},
       },
     ]);
+  });
+
+  describe("adapters", () => {
+    const run = (
+      adapter: string,
+      iso: string,
+      ok: boolean,
+      error: string | null = null,
+    ): AdapterRun => ({
+      id: 1,
+      job: "status",
+      adapter,
+      startedAt: new Date(iso),
+      finishedAt: new Date(iso),
+      durationMs: 120,
+      ok,
+      error,
+      counts: ok ? { lifts: 20, trails: 140, snow: 1 } : { lifts: 0, trails: 0, snow: 0 },
+    });
+
+    it("lists registered adapters with no runs when there is no database", async () => {
+      const report = await getHealth({}, ["winter-park", "copper-mountain"]);
+      expect(report.adapters).toEqual([
+        {
+          slug: "copper-mountain",
+          resort: "Copper Mountain",
+          registered: true,
+          lastRunAt: null,
+          ok: null,
+          error: null,
+          durationMs: null,
+          counts: {},
+          lastSuccessAt: null,
+        },
+        expect.objectContaining({
+          slug: "winter-park",
+          resort: "Winter Park Resort",
+          lastRunAt: null,
+        }),
+      ]);
+    });
+
+    it("reports each adapter's last run, error, and last success time", async () => {
+      db.latestRunPerAdapter.mockImplementation(async (_db, _job, opts) =>
+        opts?.okOnly
+          ? [
+              run("copper-mountain", "2026-12-01T16:50:00Z", true),
+              run("winter-park", "2026-12-01T16:00:00Z", true),
+            ]
+          : [
+              run("copper-mountain", "2026-12-01T16:50:00Z", true),
+              run("retired-adapter", "2026-11-01T16:00:00Z", true),
+              run("winter-park", "2026-12-01T16:50:00Z", false, "GET https://example.com -> 503"),
+            ],
+      );
+      const report = await getHealth(withDb, ["copper-mountain", "winter-park", "eldora"]);
+      expect(db.latestRunPerAdapter).toHaveBeenCalledWith({}, "status");
+      expect(db.latestRunPerAdapter).toHaveBeenCalledWith({}, "status", { okOnly: true });
+      expect(
+        report.adapters.map((a) => [
+          a.slug,
+          a.registered,
+          a.ok,
+          a.error,
+          a.lastRunAt,
+          a.lastSuccessAt,
+        ]),
+      ).toEqual([
+        [
+          "copper-mountain",
+          true,
+          true,
+          null,
+          "2026-12-01T16:50:00.000Z",
+          "2026-12-01T16:50:00.000Z",
+        ],
+        ["eldora", true, null, null, null, null],
+        ["retired-adapter", false, true, null, "2026-11-01T16:00:00.000Z", null],
+        [
+          "winter-park",
+          true,
+          false,
+          "GET https://example.com -> 503",
+          "2026-12-01T16:50:00.000Z",
+          "2026-12-01T16:00:00.000Z",
+        ],
+      ]);
+      expect(report.adapters[0]?.counts).toEqual({ lifts: 20, trails: 140, snow: 1 });
+    });
+
+    it("defaults to the registered adapters", async () => {
+      expect((await getHealth({})).adapters.map((a) => a.slug)).toEqual(
+        ADAPTERS.map((a) => a.slug).sort(),
+      );
+    });
   });
 
   describe("GET /api/health", () => {

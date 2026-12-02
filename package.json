@@ -15,7 +15,8 @@
     "format:check": "prettier --check .",
     "db:generate": "pnpm --filter @firstchair/db db:generate",
     "db:migrate": "pnpm --filter @firstchair/db db:migrate",
-    "db:studio": "pnpm --filter @firstchair/db db:studio"
+    "db:studio": "pnpm --filter @firstchair/db db:studio",
+    "adapters:record": "pnpm --filter @firstchair/adapters record"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

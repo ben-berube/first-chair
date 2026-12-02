@@ -32,6 +32,16 @@ describe("schema", () => {
     expect(indexes(table).some((i) => i.unique)).toBe(false);
   });
 
+  it.each([liftStatusSnapshot, trailStatusSnapshot, snowReportSnapshot])(
+    "%#: snapshots are indexed on (resort_slug, fetched_at) to read the newest batch",
+    (table) => {
+      expect(indexes(table)).toContainEqual({
+        unique: false,
+        columns: ["resort_slug", "fetched_at"],
+      });
+    },
+  );
+
   it("weather_hourly is unique on (resort_slug, point, ts) for upserts", () => {
     expect(indexes(weatherHourly)).toContainEqual({
       unique: true,
@@ -58,5 +68,9 @@ describe("schema", () => {
       expect.arrayContaining(["job", "adapter", "duration_ms", "ok", "error", "counts"]),
     );
     expect(indexes(adapterRun)).toContainEqual({ unique: false, columns: ["job", "started_at"] });
+    expect(indexes(adapterRun)).toContainEqual({
+      unique: false,
+      columns: ["job", "adapter", "started_at"],
+    });
   });
 });

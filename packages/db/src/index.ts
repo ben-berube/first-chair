@@ -6,4 +6,10 @@ export {
   DatabaseNotConfiguredError,
   type Database,
 } from "./client";
-export { latestRunPerJob, pingDatabase, recordAdapterRun } from "./runs";
+export { latestRunPerAdapter, latestRunPerJob, pingDatabase, recordAdapterRun } from "./runs";
+export {
+  insertStatusSnapshots,
+  latestStatusSnapshots,
+  type NewStatusSnapshots,
+  type StatusSnapshots,
+} from "./status";

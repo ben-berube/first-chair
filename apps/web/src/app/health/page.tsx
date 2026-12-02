@@ -16,6 +16,8 @@ function StatusDot({ ok }: { ok: boolean }) {
   );
 }
 
+const utc = (iso: string | null) => (iso ? iso.replace("T", " ").slice(0, 19) : "never");
+
 function databaseSummary(database: HealthReport["database"]): string {
   switch (database.status) {
     case "connected":
@@ -33,7 +35,7 @@ function databaseSummary(database: HealthReport["database"]): string {
 
 export default async function HealthPage() {
   const report = await getHealth();
-  const { version, cron, database, jobs } = report;
+  const { version, cron, database, jobs, adapters } = report;
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-8 px-6 py-12 font-mono text-sm">
@@ -134,6 +136,86 @@ export default async function HealthPage() {
                     <td className="py-2 pr-4">{run.durationMs} ms</td>
                     <td className="py-2 text-muted-foreground">
                       {Object.keys(run.counts).length ? JSON.stringify(run.counts) : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section aria-labelledby="adapters-heading" className="rounded-lg border border-border p-4">
+        <h2
+          id="adapters-heading"
+          className="mb-3 text-xs uppercase tracking-widest text-muted-foreground"
+        >
+          Status adapters
+        </h2>
+        {adapters.length === 0 ? (
+          <p className="text-muted-foreground">
+            No resort adapters registered yet. Every resort reports coverage &quot;none&quot;.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="text-muted-foreground">
+                <tr>
+                  <th className="py-1 pr-4 font-normal">Adapter</th>
+                  <th className="py-1 pr-4 font-normal">Last success (UTC)</th>
+                  <th className="py-1 pr-4 font-normal">Last run (UTC)</th>
+                  <th className="py-1 pr-4 font-normal">Result</th>
+                  <th className="py-1 font-normal">Counts</th>
+                </tr>
+              </thead>
+              <tbody>
+                {adapters.map((adapter) => (
+                  <tr
+                    key={adapter.slug}
+                    className="border-t border-border align-top"
+                    data-adapter={adapter.slug}
+                  >
+                    <td className="whitespace-nowrap py-2 pr-4">
+                      {adapter.slug}
+                      {adapter.resort ? (
+                        <span className="block text-muted-foreground">{adapter.resort}</span>
+                      ) : null}
+                      {adapter.registered ? null : (
+                        <span className="block text-muted-foreground">no longer registered</span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap py-2 pr-4">
+                      <time dateTime={adapter.lastSuccessAt ?? undefined}>
+                        {utc(adapter.lastSuccessAt)}
+                      </time>
+                    </td>
+                    <td className="whitespace-nowrap py-2 pr-4">
+                      <time dateTime={adapter.lastRunAt ?? undefined}>
+                        {utc(adapter.lastRunAt)}
+                      </time>
+                    </td>
+                    <td className="min-w-72 py-2 pr-4">
+                      {adapter.ok === null ? (
+                        <span className="text-muted-foreground">
+                          {database.configured ? "not run yet" : "needs a database"}
+                        </span>
+                      ) : (
+                        <span className="flex items-start gap-2">
+                          <span className="mt-1.5">
+                            <StatusDot ok={adapter.ok} />
+                          </span>
+                          <span className="whitespace-pre-wrap break-words">
+                            {adapter.ok ? "ok" : `error: ${adapter.error}`}
+                          </span>
+                        </span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap py-2 text-muted-foreground">
+                      {Object.keys(adapter.counts).length
+                        ? Object.entries(adapter.counts)
+                            .map(([key, n]) => `${n} ${key}`)
+                            .join(" · ")
+                        : "—"}
                     </td>
                   </tr>
                 ))}
