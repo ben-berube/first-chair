@@ -63,7 +63,8 @@ export function drapeLine(
 
 /** One drawable path, pointing back at the feature it belongs to for picking. */
 export type DrapedPath<F extends ResortFeature = ResortFeature> = { feature: F; path: Vec3[] };
-export type DrapedPoint = { feature: ResortLift; position: Vec3 };
+/** A lift station. `end` is by elevation: the lowest station is the bottom, the highest the top. */
+export type DrapedPoint = { feature: ResortLift; position: Vec3; end: "bottom" | "mid" | "top" };
 export type DrapedLabel = {
   feature: ResortFeature;
   text: string;
@@ -130,10 +131,15 @@ export function drapeScene(
   for (const lift of features.lifts) {
     const paths = lift.lines.map((l) => drapeLine(l, sample, LIFT_CLEARANCE_M, exaggeration));
     for (const path of paths) lifts.push({ feature: lift, path });
-    for (const s of lift.stations) {
-      const [position] = drapeLine([s], sample, 2, exaggeration);
-      stations.push({ feature: lift, position: position! });
-    }
+    const placed = lift.stations.map((s) => drapeLine([s], sample, 2, exaggeration)[0]!);
+    // The source elevations rank stations even where the terrain under them hasn't loaded yet.
+    const z = lift.stations.map((s, i) => s[2] ?? placed[i]![2]);
+    const bottom = z.indexOf(Math.min(...z));
+    const top = z.lastIndexOf(Math.max(...z));
+    placed.forEach((position, i) => {
+      const end = i === top && i !== bottom ? "top" : i === bottom ? "bottom" : "mid";
+      stations.push({ feature: lift, position, end });
+    });
     if (lift.name) {
       const [lng, lat, z] = midpoint(longest(paths));
       labels.push({

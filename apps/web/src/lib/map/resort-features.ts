@@ -295,6 +295,13 @@ export function buildResortFeatures(
   return { slug, runs, lifts, area: files.area, byId };
 }
 
+/** The lowest station by its mapped elevation; without elevations, the first, since lifts are mapped uphill. */
+export function liftBottom(lift: ResortLift): Position {
+  return lift.stations.reduce((low, s) =>
+    Number.isFinite(s[2]) && Number.isFinite(low[2]) && s[2]! < low[2]! ? s : low,
+  );
+}
+
 export function featureLabel(f: ResortFeature): string {
   if (f.name) return f.name;
   return f.kind === "run"

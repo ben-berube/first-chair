@@ -41,12 +41,13 @@ import {
 import type { MarkerHover } from "@/lib/map/globe-markers";
 import { parseSceneQuery, toggleLayer, writeViewParam, type LayerKey } from "@/lib/map/layer-state";
 import type { CameraPose } from "@/lib/map/pose";
-import type { ResortFeature } from "@/lib/map/resort-features";
+import { liftBottom, type ResortFeature } from "@/lib/map/resort-features";
 import { sunPosition, type SunPosition } from "@/lib/map/sun";
 import { useResortFeatures, type ResortFeaturesState } from "@/lib/map/use-resort-features";
 import { useSceneQuery } from "@/lib/map/use-scene-query";
 import { DEFAULT_VIEW_MODE, viewModeHotkey, type ViewMode } from "@/lib/map/view-mode";
 import { resortHref } from "@/lib/resorts";
+import { useResortStatus, type ResortStatusState } from "@/lib/status/use-resort-status";
 import { cn } from "@/lib/utils";
 
 const MountainMapContext = createContext<RefObject<MountainMapHandle | null> | null>(null);
@@ -68,11 +69,15 @@ export type ResortScene = {
   /** The map's look, kept in `?view=`. */
   viewMode: ViewMode;
   setViewMode: (mode: ViewMode) => void;
+  /** Live lift, trail, and snow status, polled while the page is visible. */
+  status: ResortStatusState;
+  /** Flies to a lift's bottom station, pins it, and rings it. */
+  focusLift: (id: string) => void;
 };
 
 const ResortSceneContext = createContext<ResortScene | null>(null);
 
-/** Runs, lifts, layer toggles, and the pinned feature for the resort on screen. */
+/** Runs, lifts, live status, layer toggles, and the pinned feature for the resort on screen. */
 export function useResortScene(): ResortScene {
   const ctx = useContext(ResortSceneContext);
   if (!ctx) throw new Error("useResortScene must be used inside MapStage on a resort page");
@@ -123,6 +128,8 @@ function readViewport(): Viewport {
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const SUN_REFRESH_MS = 5 * 60_000;
+/** Close enough to read a lift's bottom terminal, tilted to see up its line. */
+const LIFT_FOCUS = { zoom: 15.2, pitch: 62 } as const;
 
 /** The panels rail: `left-3` plus `w-64`, or `lg:w-80`, plus a gutter. Keep in sync with the page's aside. */
 const LG_QUERY = "(min-width: 1024px)";
@@ -311,6 +318,8 @@ export function MapStage({ children }: { children: ReactNode }) {
   const sun = useSun(sceneResort?.center ?? GLOBE_CENTER);
   const featuresState = useResortFeatures(sceneResort?.slug);
   const { features } = featuresState;
+  const status = useResortStatus(sceneResort?.slug);
+  const [flash, setFlash] = useState<{ id: string } | null>(null);
   const [featureHover] = useState(() => createHoverStore<FeatureHover>());
   const [markerHover] = useState(() => createHoverStore<MarkerHover>());
 
@@ -340,6 +349,21 @@ export function MapStage({ children }: { children: ReactNode }) {
     },
     [query, setQuery],
   );
+  const focusLift = useCallback(
+    (id: string) => {
+      const lift = features?.byId.get(id);
+      if (lift?.kind !== "lift") return;
+      const [lng = 0, lat = 0] = liftBottom(lift);
+      const handle = handleRef.current;
+      handle?.flyTo(
+        { center: [lng, lat], ...LIFT_FOCUS, bearing: handle.getPose()?.bearing ?? 0 },
+        prefersReducedMotion() ? { animate: false } : { duration: 1400 },
+      );
+      select(id);
+      setFlash({ id });
+    },
+    [features, select],
+  );
   const scene = useMemo<ResortScene>(
     () => ({
       features: featuresState,
@@ -349,8 +373,10 @@ export function MapStage({ children }: { children: ReactNode }) {
       select,
       viewMode,
       setViewMode,
+      status,
+      focusLift,
     }),
-    [featuresState, query, setQuery, selected, select, viewMode, setViewMode],
+    [featuresState, query, setQuery, selected, select, viewMode, setViewMode, status, focusLift],
   );
 
   const markers = useMemo<GlobeMarkersConfig>(
@@ -411,6 +437,8 @@ export function MapStage({ children }: { children: ReactNode }) {
               features={features}
               hiddenLayers={query.hidden}
               selectedId={selected?.id ?? null}
+              liveStatus={status.index}
+              flash={flash}
               onFeatureHover={featureHover.set}
               onFeatureClick={(f) => select(f?.id ?? null)}
               markers={markers}

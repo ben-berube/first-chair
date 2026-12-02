@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { CommandPaletteTrigger } from "@/components/command-palette";
+import { LiveStatusHud } from "@/components/map/live-status-hud";
 import { ResortRail } from "@/components/map/resort-rail";
 import { TravelLink } from "@/components/map/travel-link";
 import { ViewModeSwitcher } from "@/components/map/view-mode-switcher";
@@ -51,6 +52,12 @@ export default async function ResortPage({ params }: PageProps<"/r/[slug]">) {
             </p>
           </div>
         </div>
+        <LiveStatusHud
+          slug={resort.slug}
+          resortName={resort.name}
+          timezone={resort.timezone}
+          className="mr-auto min-w-0"
+        />
         <div className="pointer-events-auto flex items-center gap-2">
           <ViewModeSwitcher />
           <CommandPaletteTrigger className="hud-glass" />

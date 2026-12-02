@@ -1,4 +1,9 @@
-import { getDb, latestRunPerAdapter, latestStatusSnapshots } from "@firstchair/db";
+import {
+  getDb,
+  insertStatusSnapshots,
+  latestRunPerAdapter,
+  latestStatusSnapshots,
+} from "@firstchair/db";
 import { createMigratedTestDatabase, type TestDatabase } from "@firstchair/db/testing";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -7,6 +12,7 @@ import { GET as health } from "@/app/api/health/route";
 import { GET as resortStatus } from "@/app/api/resorts/[slug]/status/route";
 import type { HealthReport } from "@/lib/health";
 import type { ResortStatusResponse } from "@/lib/status/read";
+import { toSnapshotRows } from "@/lib/status/snapshots";
 
 // Stand-in registry: two working adapters and one that always throws, none touching the network.
 vi.mock("@firstchair/adapters", async (importOriginal) => {
@@ -180,6 +186,51 @@ describe.skipIf(!adminUrl)(
     it("skips adapters polled moments ago on the next tick", async () => {
       const res = await runStatusJob();
       expect(await res.json()).toMatchObject({ ok: true, counts: { adapters: 3, due: 0 } });
+    });
+
+    it("serves matched feature ids, and omits them when no geo build was loaded", async () => {
+      expect((await readStatus("eldora")).lifts[0]).not.toHaveProperty("featureIds");
+
+      const observedAt = new Date().toISOString();
+      const rows = toSnapshotRows(
+        {
+          lifts: [
+            {
+              resortSlug: "eldora",
+              sourceId: "corona",
+              name: "Corona",
+              status: "hold",
+              observedAt,
+            },
+            { resortSlug: "eldora", sourceId: "ghost", name: "Ghost", status: "open", observedAt },
+          ],
+          trails: [],
+        },
+        {
+          fetchedAt: new Date(),
+          timezone: "America/Denver",
+          matches: {
+            lifts: [
+              {
+                sourceId: "corona",
+                name: "Corona",
+                method: "exact",
+                featureId: "way/1",
+                featureIds: ["way/1"],
+              },
+              { sourceId: "ghost", name: "Ghost", method: "none", featureId: null, featureIds: [] },
+            ],
+            trails: [],
+          },
+        },
+      );
+      await insertStatusSnapshots(getDb(), rows);
+
+      const eldora = await readStatus("eldora");
+      expect(eldora.lifts.map((l) => [l.name, l.status, l.featureId, l.featureIds])).toEqual([
+        ["Corona", "hold", "way/1", ["way/1"]],
+        ["Ghost", "open", undefined, []],
+      ]);
     });
   },
 );
