@@ -1,0 +1,79 @@
+{
+  "resort": "Example Peak",
+  "generatedAt": "2026-12-01T07:45:00-07:00",
+  "lifts": [
+    {
+      "id": "L01",
+      "name": "Gold Rush Express Lift",
+      "status": "Open",
+      "waitTime": 5,
+      "hours": "8:30am - 4:00pm"
+    },
+    {
+      "id": "L02",
+      "name": "Summit Quad",
+      "status": "Wind Hold",
+      "waitTime": null,
+      "hours": "9:00am - 3:30pm"
+    },
+    {
+      "id": "L03",
+      "name": "Lift 6",
+      "status": "Closed",
+      "waitTime": null,
+      "hours": null
+    },
+    {
+      "id": "L04",
+      "name": "Upper Bowl T-Bar",
+      "status": "Expected 10:30am",
+      "waitTime": null,
+      "hours": "10:30am - 2:30pm"
+    }
+  ],
+  "trails": [
+    {
+      "id": 100,
+      "name": "Bouncer",
+      "status": "Open",
+      "level": "Beginner",
+      "groomed": true
+    },
+    {
+      "id": 101,
+      "name": "Main Vein",
+      "status": "Groomed",
+      "level": "Intermediate",
+      "groomed": true
+    },
+    {
+      "id": 102,
+      "name": "Spaulding Bowl",
+      "status": "Closed",
+      "level": "Double Black Diamond",
+      "groomed": false
+    },
+    {
+      "id": 103,
+      "name": "Union Park",
+      "status": "Open",
+      "level": "Terrain Park",
+      "groomed": null
+    },
+    {
+      "id": 104,
+      "name": "Andy's Encore",
+      "status": "Open",
+      "level": "Black Diamond",
+      "groomed": false
+    }
+  ],
+  "snow": {
+    "overnightIn": 3,
+    "past48In": 7,
+    "past7DaysIn": 14,
+    "baseIn": 32,
+    "seasonIn": 61,
+    "surface": "Packed Powder"
+  }
+}

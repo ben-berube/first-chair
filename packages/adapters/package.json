@@ -5,14 +5,23 @@
   "description": "Per-resort status and camera adapters, fixtures, tests",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./fixtures": "./src/fixtures.ts",
+    "./examples": "./src/examples/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "record": "node scripts/record.ts"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@firstchair/resorts": "workspace:*",
+    "@types/node": "^22.20.7",
     "eslint": "^9.39.5",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
