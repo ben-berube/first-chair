@@ -1,10 +1,21 @@
 import type { ResortAdapter } from "./define.ts";
+import { arapahoeBasin } from "./resorts/arapahoe-basin.ts";
+import { copperMountain } from "./resorts/copper-mountain.ts";
+import { eldora } from "./resorts/eldora.ts";
+import { steamboat } from "./resorts/steamboat.ts";
+import { winterPark } from "./resorts/winter-park.ts";
 
 /**
  * Every live adapter the `status` cron job runs. To add a resort, write `src/resorts/<slug>.ts`
  * with `defineAdapter`, record a fixture with `pnpm adapters:record <slug>`, and list it here.
  */
-export const ADAPTERS: readonly ResortAdapter[] = [];
+export const ADAPTERS: readonly ResortAdapter[] = [
+  copperMountain,
+  winterPark,
+  steamboat,
+  arapahoeBasin,
+  eldora,
+];
 
 const bySlug = new Map(ADAPTERS.map((adapter) => [adapter.slug, adapter]));
 

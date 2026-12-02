@@ -35,7 +35,26 @@ export const copperMountain = defineAdapter({
 });
 ```
 
-Feeds that need more than one request use `fetchStatus(ctx)` instead of `source` and `parse`, calling `ctx.fetchJson` and `ctx.fetchHtml` themselves. `pnpm adapters:record` can't record those; save their fixtures by hand.
+Feeds split across several JSON endpoints name each one in `source.urls`. They are fetched in parallel, and `parse` (and `schema`) get one object keyed by those names. `pnpm adapters:record` saves them as one fixture in the same shape, and `runFixture` answers each URL with its part:
+
+```ts
+source: {
+  format: "json",
+  urls: { report: "https://…/lift-trail-report", snow: "https://…/snow-reports" },
+},
+parse: ({ report, snow }) => ({ … }),
+```
+
+Anything a `source` can't describe uses `fetchStatus(ctx)` instead of `source` and `parse`, calling `ctx.fetchJson` and `ctx.fetchHtml` itself. `pnpm adapters:record` can't record those; save their fixtures by hand.
+
+## Wired resorts
+
+| Resort                                 | Feed                                                                                                        | Notes                                                                                                                                                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Copper Mountain, Eldora                | Powdr DOR API on `api.<resort>.com`: `lift-trail-report` and `drupal/snow-reports` (`src/resorts/powdr.ts`) | Winter alpine trails and terrain parks the resort's page lists (`include` not false). Open acres are summed from open alpine trails, as the resort's page does. Snow report times are Denver wall time. |
+| Winter Park, Steamboat, Arapahoe Basin | MountainPowder `mtnpowder.com/feed?resortId=` 5, 6, 93 (`src/resorts/mtnpowder.ts`)                         | One request. Mountain areas become `zone` (Mary Jane at Winter Park). Items carry the feed's `LastUpdate`. Snow numbers come from the mid-mountain stake, then summit, then base.                       |
+
+Lifts and trails keep the feed's status word in `raw` and the resort's own area name in `zone`.
 
 ## The contract
 
@@ -43,7 +62,8 @@ Feeds that need more than one request use `fetchStatus(ctx)` instead of `source`
 interface ResortAdapter {
   slug: string;
   coverage: "live" | "none";
-  source?: { url: string; format: "json" | "html" };
+  source?:
+    { url: string; format: "json" | "html" } | { urls: Record<string, string>; format: "json" };
   fetchStatus(
     ctx: AdapterContext,
   ): Promise<{ lifts: LiftStatus[]; trails: TrailStatus[]; snow?: SnowReport }>;
@@ -58,12 +78,13 @@ type AdapterContext = {
 };
 ```
 
-`resortSlug` is filled in from the adapter's slug. `sourceId` must be unique within lifts and within trails. Resorts with no adapter get `nullAdapter(slug)` (`coverage: "none"`, empty lists), so the read API answers the same way for every resort.
+`resortSlug` is filled in from the adapter's slug. `sourceId` must be unique within lifts and within trails. Lifts and trails may also carry `raw` (the upstream status string) and `zone` (the resort's area name); both are stored with the snapshots. Resorts with no adapter get `nullAdapter(slug)` (`coverage: "none"`, empty lists), so the read API answers the same way for every resort.
 
 ## Helpers
 
 - `fetchJson`, `fetchHtml`: a `FirstChair/…` User-Agent with a link to this repo, a 10-second timeout per attempt, one retry on network errors, timeouts, and 5xx (never on 4xx), and an in-memory ETag / Last-Modified cache that turns a 304 into the body already held. The scheduler passes these in through `ctx`.
 - `loadHtml(html)`: cheerio (slim build). HTML adapters get the loaded `$` directly in `parse`. `cleanText` collapses whitespace.
+- `localTimeToIso(wall, timezone)`: reads a feed timestamp with no offset, such as `"2026-12-01 05:00:00"`, in the resort's time zone. `localWeekday` gives the resort-local weekday for weekly hour tables. `inchesToCm` rounds to one decimal.
 - `normalizeName(name)`: lowercase, accents and punctuation dropped, "lift", "express", "chair", "quad" removed, numerals to words. `"American Eagle Express Lift"` → `"american eagle"`, `"Lift 6"` → `"six"`. Used to match feed names to OpenStreetMap lifts.
 
 ## Fixtures and tests
