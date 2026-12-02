@@ -16,7 +16,8 @@ const LiftSchema = z.object({
   status: z.string(),
   openTime: z.string().nullish(),
   closeTime: z.string().nullish(),
-  skierWaitTime: z.number().nullish(),
+  /** Minutes; some lifts send `""` instead of null. */
+  skierWaitTime: z.union([z.number(), z.string().regex(/^\s*\d*\s*$/)]).nullish(),
 });
 
 const TrailSchema = z.object({
@@ -83,6 +84,11 @@ const DIFFICULTIES: Record<string, TrailDifficulty | undefined> = {
 
 const blank = (value: string | null | undefined) => value?.trim() || undefined;
 
+function waitMinutes(value: number | string | null | undefined): number | undefined {
+  const minutes = typeof value === "string" ? (blank(value) ? Number(value) : undefined) : value;
+  return Number.isInteger(minutes) && minutes! >= 0 ? minutes! : undefined;
+}
+
 function cm(value: { inches: string } | null | undefined): number | undefined {
   const text = value?.inches.trim();
   return text && /^\d+(\.\d+)?$/.test(text) ? inchesToCm(Number(text)) : undefined;
@@ -119,10 +125,7 @@ function parse(slug: string, feed: ReportPalFeed) {
         status: liftStatus(lift.status),
         raw: blank(lift.status),
         zone: area.name.trim(),
-        waitMinutes:
-          Number.isInteger(lift.skierWaitTime) && lift.skierWaitTime! >= 0
-            ? lift.skierWaitTime!
-            : undefined,
+        waitMinutes: waitMinutes(lift.skierWaitTime),
         hours: open && close ? `${open} - ${close}` : undefined,
       };
     }),

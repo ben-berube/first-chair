@@ -101,11 +101,22 @@ function parse(slug: string, { lifts: liftFeed, snow, grooming }: AspenFeed) {
     hours: hours(lift.hoursOfOperation),
   }));
 
+  // A run whose rating changes partway down is listed once per segment under the same name, each
+  // with its own difficulty, so later segments carry the rating in their id.
+  const used = new Set<string>();
+  const trailId = (area: string, name: string, difficulty: string | null | undefined) => {
+    let id = `${area}/${name}`;
+    if (used.has(id)) id = `${id} (${difficulty?.trim() || "unrated"})`;
+    for (let n = 2; used.has(id); n++) id = `${area}/${name} #${n}`;
+    used.add(id);
+    return id;
+  };
+
   const trails: ParsedTrail[] = grooming.areas
     .filter((area) => !NOT_SKI_AREAS.has(area.name.trim()))
     .flatMap((area) =>
       area.trails.map((trail) => ({
-        sourceId: `${area.name.trim()}/${trail.name.trim()}`,
+        sourceId: trailId(area.name.trim(), trail.name.trim(), trail.difficulty),
         name: trail.name.trim(),
         status: trail.isOpen ? ("open" as const) : ("closed" as const),
         zone: area.name.trim(),
