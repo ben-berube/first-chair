@@ -15,8 +15,10 @@ const REPORT_TIME = /^(\d{1,2}):(\d{2}) (AM|PM) ([A-Z][a-z]{2}) (\d{1,2}), (\d{4
 
 const reportTime = z
   .string()
-  .regex(REPORT_TIME, "expected a time like 12:37 PM Dec 02, 2026")
-  .refine((value) => MONTHS.includes(REPORT_TIME.exec(value)![4]!), "unknown month");
+  .refine(
+    (value) => MONTHS.includes(REPORT_TIME.exec(value.trim())?.[4] ?? ""),
+    "expected a time like 12:37 PM Dec 02, 2026",
+  );
 
 const depth = z.object({ inches: z.string() }).nullish();
 const count = z.object({ openCount: z.number(), totalCount: z.number() }).nullish();
@@ -77,10 +79,12 @@ function cm(value: { inches: string } | null | undefined): number | undefined {
   return text && /^\d+(\.\d+)?$/.test(text) ? inchesToCm(Number(text)) : undefined;
 }
 
-/** `9:00 AM - 3:30 PM`, or undefined for placeholders such as `Varies - `. */
+/** `9:00 AM - 3:30 PM`, or undefined for placeholders such as `Varies - ` and `0:00 - 0:00`. */
 function hours(value: string | null | undefined): string | undefined {
-  const text = value?.trim();
-  return text && /\d.*-.*\d/.test(text) ? text : undefined;
+  const [open, close, ...rest] = (value ?? "").split("-").map((part) => part.trim());
+  return open && close && !rest.length && /\d/.test(open) && /\d/.test(close) && open !== close
+    ? `${open} - ${close}`
+    : undefined;
 }
 
 export function aspenReportTimeToIso(value: string): string {

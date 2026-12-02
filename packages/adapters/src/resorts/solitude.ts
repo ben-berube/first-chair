@@ -7,4 +7,6 @@ export const solitude = mtnPowderAdapter({
   timezone: "America/Denver",
   // The Nordic Center's cross-country tracks share the feed with the alpine terrain.
   skipAreas: ["Nordic"],
+  // The feed's own lift total leaves out the Moonbeam beginner carpet.
+  skipLift: (lift) => lift.LiftType === "Magic Carpet",
 });
