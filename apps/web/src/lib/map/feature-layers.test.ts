@@ -1,7 +1,7 @@
 import type { Layer } from "@deck.gl/core";
 import { describe, expect, it } from "vitest";
 
-import { indexByFeature } from "@/lib/status/live";
+import { indexByFeature, type LiveStatusIndex } from "@/lib/status/live";
 import type { ResortStatusResponse } from "@/lib/status/read";
 
 import { drapeScene } from "./drape";
@@ -117,7 +117,7 @@ function colorsById(layers: Layer[], id: string, prop = "getColor") {
   return Object.fromEntries(data.map((d) => [d.feature.id, accessor(d)]));
 }
 
-const build = (s = index) =>
+const build = (s: LiveStatusIndex | null = index) =>
   buildFeatureLayers(scene, { hidden: new Set(), selectedId: null, labels: [], status: s });
 
 describe("status colors", () => {

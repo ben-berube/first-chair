@@ -35,7 +35,7 @@ describe("pollResortStatus", () => {
   });
 
   it("fetches right away and every 60 seconds while visible", async () => {
-    const fetcher = vi.fn(async () => ok("copper-mountain"));
+    const fetcher = vi.fn<(url: string) => Promise<Response>>(async () => ok("copper-mountain"));
     const onResult = vi.fn();
     const page = fakeVisibility();
     const stop = pollResortStatus("copper-mountain", onResult, {

@@ -12,6 +12,8 @@ next-env.d.ts
 .DS_Store
 npm-debug.log*
 pnpm-debug.log*
+test-results
+playwright-report
 
 # OpenSkiData download cache and per-resort output (published to Vercel Blob)
 packages/geo/.cache
