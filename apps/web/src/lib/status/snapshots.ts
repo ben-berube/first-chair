@@ -99,7 +99,15 @@ function defined<T extends Record<string, unknown>>(
   };
 }
 
-export function liftFromRow(row: LiftStatusSnapshot): LiftStatus {
+/**
+ * The OpenSkiData features a feed item was matched to. Both are absent when no geo build was loaded at fetch
+ * time; `featureIds` is empty and `featureId` absent when the name matched nothing.
+ */
+export type FeatureLink = { featureId?: string; featureIds?: string[] };
+export type LiveLift = LiftStatus & FeatureLink;
+export type LiveTrail = TrailStatus & FeatureLink;
+
+export function liftFromRow(row: LiftStatusSnapshot): LiveLift {
   return defined({
     resortSlug: row.resortSlug,
     sourceId: row.sourceId,
@@ -109,11 +117,13 @@ export function liftFromRow(row: LiftStatusSnapshot): LiftStatus {
     zone: row.zone,
     waitMinutes: row.waitMinutes,
     hours: row.hours,
+    featureId: row.featureId,
+    featureIds: row.featureIds,
     observedAt: row.observedAt.toISOString(),
   });
 }
 
-export function trailFromRow(row: TrailStatusSnapshot): TrailStatus {
+export function trailFromRow(row: TrailStatusSnapshot): LiveTrail {
   return defined({
     resortSlug: row.resortSlug,
     sourceId: row.sourceId,
@@ -123,6 +133,8 @@ export function trailFromRow(row: TrailStatusSnapshot): TrailStatus {
     zone: row.zone,
     difficulty: row.difficulty,
     groomed: row.groomed,
+    featureId: row.featureId,
+    featureIds: row.featureIds,
     observedAt: row.observedAt.toISOString(),
   });
 }

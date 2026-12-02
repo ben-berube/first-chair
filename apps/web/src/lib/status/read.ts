@@ -1,15 +1,8 @@
-import {
-  isStale,
-  type Coverage,
-  type LiftStatus,
-  type ResortAdapter,
-  type SnowReport,
-  type TrailStatus,
-} from "@firstchair/adapters";
+import { isStale, type Coverage, type ResortAdapter, type SnowReport } from "@firstchair/adapters";
 import { latestStatusSnapshots, type Database } from "@firstchair/db";
 import type { Resort } from "@firstchair/resorts";
 
-import { liftFromRow, snowFromRow, trailFromRow } from "./snapshots";
+import { liftFromRow, snowFromRow, trailFromRow, type LiveLift, type LiveTrail } from "./snapshots";
 
 /** Vercel's CDN holds each resort's answer for 60 seconds; browsers always revalidate. */
 export const STATUS_CACHE_CONTROL = "public, max-age=0, s-maxage=60";
@@ -19,8 +12,8 @@ export type ResortStatusResponse = {
   resortSlug: string;
   /** `none` until the resort has an adapter; lists are then empty and nothing is ever stale. */
   coverage: Coverage;
-  lifts: LiftStatus[];
-  trails: TrailStatus[];
+  lifts: LiveLift[];
+  trails: LiveTrail[];
   snow: SnowReport | null;
   /** Newest time the resort says any of this was true. Null with no data. */
   observedAt: string | null;

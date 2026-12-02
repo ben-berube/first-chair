@@ -128,6 +128,15 @@ describe("drapeScene", () => {
     expect(scene.stations.map((s) => s.position[2])).toEqual([1002, 1002]);
   });
 
+  it("marks the lowest station the bottom and the highest the top, whichever way the lift is mapped", () => {
+    const downhill = { ...lift, stations: [...lift.stations].reverse() };
+    for (const l of [lift, downhill]) {
+      const scene = drapeScene({ ...features, lifts: [l] }, () => 1000, 1);
+      const ends = Object.fromEntries(scene.stations.map((s) => [s.end, s.position[1]]));
+      expect(ends).toEqual({ bottom: 0, top: 0.01 });
+    }
+  });
+
   it("labels only named features, lifts ranked above every run", () => {
     const scene = drapeScene(features, () => 1000, 1);
     expect(scene.labels.map((l) => l.text)).toEqual(["Main Vein", "Super Bee"]);

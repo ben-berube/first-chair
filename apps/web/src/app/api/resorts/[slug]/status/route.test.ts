@@ -48,7 +48,8 @@ function snapshots(observedMinutesAgo: number): StatusSnapshots {
     lifts: [
       {
         ...base,
-        ...unmatched,
+        featureId: "way/48031627",
+        featureIds: ["way/48031627"],
         sourceId: "eagle",
         name: "American Eagle",
         status: "open",
@@ -106,7 +107,7 @@ describe("getResortStatus", () => {
     db.latestStatusSnapshots.mockReset();
   });
 
-  it("returns the latest batch in the adapter contract shape, with observedAt and fetchedAt", async () => {
+  it("returns the latest batch in the adapter contract shape, with feature ids, observedAt, and fetchedAt", async () => {
     db.latestStatusSnapshots.mockResolvedValue(snapshots(5));
     const status = await getResortStatus({ resort: copper, adapter: live, db: {} as never, now });
 
@@ -122,6 +123,8 @@ describe("getResortStatus", () => {
           raw: "open",
           zone: "Center",
           waitMinutes: 4,
+          featureId: "way/48031627",
+          featureIds: ["way/48031627"],
           observedAt: minutesAgo(5).toISOString(),
         },
         {

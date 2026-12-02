@@ -16,18 +16,27 @@ import {
   type ResortFeature,
   type ResortFeatures,
 } from "@/lib/map/resort-features";
+import { LIFT_STATUS_LABEL, TRAIL_STATUS_LABEL, type FeatureLiveStatus } from "@/lib/status/live";
 import { cn } from "@/lib/utils";
 
-import { DifficultySwatch, FeatureSwatch, LiftSwatch } from "./feature-swatch";
+import { DifficultySwatch, FeatureSwatch, LiftStatusSwatch, LiftSwatch } from "./feature-swatch";
+import { LiftsPanel } from "./lifts-panel";
 
 const heading = "font-mono text-[11px] tracking-widest text-muted-foreground uppercase";
 
-/** The left rail: the pinned run or lift, then layer toggles. */
+/** The left rail: the pinned run or lift, layer toggles, then the live lifts list. */
 export function ResortRail() {
-  const { features, hidden, toggleLayer, selected, select } = useResortScene();
+  const { features, hidden, toggleLayer, selected, select, status, focusLift } = useResortScene();
+  const index = status.index?.slug === features.features?.slug ? status.index : null;
   return (
     <div className="flex h-full flex-col gap-3 overflow-y-auto">
-      {selected ? <FeatureCard feature={selected} onClose={() => select(null)} /> : null}
+      {selected ? (
+        <FeatureCard
+          feature={selected}
+          live={index?.byFeature.get(selected.id)}
+          onClose={() => select(null)}
+        />
+      ) : null}
       {features.status === "ready" ? (
         <LayerToggles features={features.features} hidden={hidden} onToggle={toggleLayer} />
       ) : (
@@ -41,7 +50,13 @@ export function ResortRail() {
           className="h-auto flex-none py-6"
         />
       )}
-      <ShellPlaceholder label="Panels" note="Weather and cams." className="min-h-24 flex-1" />
+      <LiftsPanel
+        status={status}
+        features={features.features}
+        selectedId={selected?.id ?? null}
+        onFocus={focusLift}
+      />
+      <ShellPlaceholder label="Panels" note="Weather and cams." className="min-h-24 flex-none" />
       {features.status === "ready" ? <DataCredit /> : null}
     </div>
   );
@@ -168,7 +183,32 @@ function ToggleChip({
   );
 }
 
-function FeatureCard({ feature, onClose }: { feature: ResortFeature; onClose: () => void }) {
+function LiveStatusLine({ live }: { live: FeatureLiveStatus }) {
+  if (live.kind === "lift") {
+    return (
+      <p className="mt-1 flex items-center gap-1.5 text-xs font-medium">
+        <LiftStatusSwatch status={live.status} />
+        {LIFT_STATUS_LABEL[live.status]}
+      </p>
+    );
+  }
+  return (
+    <p className="mt-1 text-xs font-medium">
+      {TRAIL_STATUS_LABEL[live.status]}
+      {live.groomed && live.status !== "groomed" ? " · Groomed" : ""}
+    </p>
+  );
+}
+
+function FeatureCard({
+  feature,
+  live,
+  onClose,
+}: {
+  feature: ResortFeature;
+  live: FeatureLiveStatus | undefined;
+  onClose: () => void;
+}) {
   const ref = useRef<HTMLElement>(null);
   const stats = detailStats(feature);
   const source = osmUrl(feature);
@@ -190,6 +230,7 @@ function FeatureCard({ feature, onClose }: { feature: ResortFeature; onClose: ()
             <FeatureSwatch feature={feature} />
             {featureKindLabel(feature)}
           </p>
+          {live ? <LiveStatusLine live={live} /> : null}
         </div>
         <button
           type="button"

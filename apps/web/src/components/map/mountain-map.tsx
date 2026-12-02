@@ -49,6 +49,7 @@ import {
 } from "@/lib/map/style";
 import type { SunPosition } from "@/lib/map/sun";
 import { DEFAULT_VIEW_MODE, VIEW_MODE_FADE_MS, type ViewMode } from "@/lib/map/view-mode";
+import type { LiveStatusIndex } from "@/lib/status/live";
 import { cn } from "@/lib/utils";
 
 export type FlyToOptions = {
@@ -220,6 +221,8 @@ export function MountainMap({
   features = null,
   hiddenLayers = NO_HIDDEN_LAYERS,
   selectedId = null,
+  liveStatus = null,
+  flash = null,
   onFeatureHover,
   onFeatureClick,
   onPoseChange,
@@ -244,6 +247,10 @@ export function MountainMap({
   hiddenLayers?: ReadonlySet<LayerKey>;
   /** Stable id of the feature to outline as selected. */
   selectedId?: string | null;
+  /** Live status from useResortStatus; colors lifts and runs of the same resort. */
+  liveStatus?: LiveStatusIndex | null;
+  /** A lift to ring at its bottom station. Pass a new object to ring it again. */
+  flash?: { id: string } | null;
   /** Fires on every pointer move over a run or lift, and with null when the pointer leaves one. */
   onFeatureHover?: (hover: FeatureHover | null) => void;
   /** Fires on click with the run or lift under the pointer, or null for empty map. */
@@ -290,7 +297,13 @@ export function MountainMap({
     key,
     sun,
     outline,
-    scene: { features, hidden: hiddenLayers, selectedId } satisfies FeatureScene,
+    scene: {
+      features,
+      hidden: hiddenLayers,
+      selectedId,
+      status: liveStatus,
+      flash,
+    } satisfies FeatureScene,
     onFeatureHover,
     onFeatureClick,
     onPoseChange,
@@ -315,7 +328,7 @@ export function MountainMap({
       key,
       sun,
       outline,
-      scene: { features, hidden: hiddenLayers, selectedId },
+      scene: { features, hidden: hiddenLayers, selectedId, status: liveStatus, flash },
       onFeatureHover,
       onFeatureClick,
       onPoseChange,
@@ -581,7 +594,7 @@ export function MountainMap({
 
   useEffect(() => {
     overlayRef.current?.setScene(latest.current.scene);
-  }, [features, hiddenLayers, selectedId]);
+  }, [features, hiddenLayers, selectedId, liveStatus, flash]);
 
   const syncPadding = useCallback(() => {
     const map = mapRef.current;

@@ -1,4 +1,12 @@
-import { LIFT_COLOR, RUN_COLOR, type Rgba } from "@/lib/map/feature-style";
+import type { LiftStatusValue } from "@firstchair/adapters";
+
+import {
+  FEATURE_PALETTE,
+  LIFT_COLOR,
+  liftColor,
+  RUN_COLOR,
+  type Rgba,
+} from "@/lib/map/feature-style";
 import type { Difficulty, ResortFeature } from "@/lib/map/resort-features";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +49,31 @@ export function LiftSwatch({ className }: { className?: string }) {
       aria-hidden
       className={cn("inline-block h-0.5 w-3 shrink-0 rounded-full", className)}
       style={{ backgroundColor: css(LIFT_COLOR) }}
+    />
+  );
+}
+
+/** The dot a lift's status shows as in the HUD, in the satellite map's lift colors. */
+export function LiftStatusSwatch({
+  status,
+  className,
+}: {
+  status: LiftStatusValue;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "inline-block size-2 shrink-0 rounded-full",
+        status === "hold" && "motion-safe:animate-pulse",
+        status === "scheduled" && "border border-dashed border-current bg-transparent!",
+        className,
+      )}
+      style={{
+        backgroundColor: css(liftColor(FEATURE_PALETTE.tactical, status)),
+        color: css(LIFT_COLOR),
+      }}
     />
   );
 }

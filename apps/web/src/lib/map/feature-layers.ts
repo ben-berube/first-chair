@@ -2,14 +2,23 @@ import type { Layer, LayerProps, PickingInfo } from "@deck.gl/core";
 import { PathStyleExtension, type PathStyleExtensionProps } from "@deck.gl/extensions";
 import { PathLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
 
+import type { LiftStatusValue } from "@firstchair/adapters";
+
+import type { FeatureLiveStatus, LiveStatusIndex, RunLiveStatus } from "@/lib/status/live";
+
 import type { DrapedLabel, DrapedPath, DrapedPoint, DrapedScene } from "./drape";
 import {
   FEATURE_PALETTE,
   HOVER_COLOR,
   LIFT_WIDTH,
+  liftCasingColor,
+  liftColor,
   liftDash,
+  runColor,
+  runHaloColor,
   SELECTION_COLOR,
   type FeaturePalette,
+  type Rgba,
 } from "./feature-style";
 import { labelSize } from "./labels";
 import type { LayerKey } from "./layer-state";
@@ -17,6 +26,9 @@ import type { ResortFeature, ResortLift, ResortRun } from "./resort-features";
 
 /** Meters on the ground, clamped in pixels, so runs thin out as the camera pulls back. */
 const RUN_WIDTH_M = 12;
+
+/** A lift picked from the panel rings outward from its bottom station this many times. */
+export const FLASH_RINGS = 3;
 
 export type FeatureLayerOptions = {
   hidden: ReadonlySet<LayerKey>;
@@ -27,7 +39,52 @@ export type FeatureLayerOptions = {
   opacity?: number;
   /** Colors for the current view mode. */
   palette?: FeaturePalette;
+  /** Live status; ignored unless it is for the resort in `scene`. */
+  status?: LiveStatusIndex | null;
 };
+
+export type PulseLayerOptions = Pick<
+  FeatureLayerOptions,
+  "hidden" | "opacity" | "palette" | "status"
+> & {
+  /** 0 to 1, looping: where the ring over each held lift's top station is in its slow pulse. */
+  pulse: number;
+  /** A lift to ring at its bottom station, and how far (0 to 1) through its rings it is. */
+  flash: { id: string; progress: number } | null;
+};
+
+const NO_STATUS: ReadonlyMap<string, FeatureLiveStatus> = new Map();
+
+export function liveStatusFor(
+  scene: DrapedScene,
+  status: LiveStatusIndex | null | undefined,
+): ReadonlyMap<string, FeatureLiveStatus> {
+  return status && status.slug === scene.slug ? status.byFeature : NO_STATUS;
+}
+
+export function liftStatusOf(
+  live: ReadonlyMap<string, FeatureLiveStatus>,
+  lift: ResortLift,
+): LiftStatusValue | undefined {
+  const s = live.get(lift.id);
+  return s?.kind === "lift" ? s.status : undefined;
+}
+
+export function runStatusOf(
+  live: ReadonlyMap<string, FeatureLiveStatus>,
+  run: ResortRun,
+): RunLiveStatus | undefined {
+  const s = live.get(run.id);
+  return s?.kind === "run" ? s : undefined;
+}
+
+/** An expanding ring that fades as it grows, for `phase` 0 to 1. */
+function ring(color: Rgba, phase: number, fromPx: number, toPx: number) {
+  return {
+    radius: fromPx + (toPx - fromPx) * phase,
+    color: [color[0], color[1], color[2], Math.round(235 * (1 - phase))] as Rgba,
+  };
+}
 
 /** Decorations under or over a feature's own line: drawn without writing depth so they never z-fight with it. */
 const NO_DEPTH_WRITE = { depthWriteEnabled: false } as const;
@@ -48,9 +105,12 @@ export const FEATURE_LAYER_IDS = {
   runHalo: "runs-halo",
   runs: "runs",
   runStripe: "runs-double-black-stripe",
+  runGroomed: "runs-groomed",
   liftCasing: "lifts-casing",
   lifts: "lifts",
   stations: "lift-stations",
+  holdPulse: "lift-hold-pulse",
+  flash: "lift-flash",
   selectionGlow: "selection-glow",
   selection: "selection",
   labels: "labels",
@@ -96,6 +156,7 @@ export function buildFeatureLayers(
     labels,
     opacity = 1,
     palette = FEATURE_PALETTE.tactical,
+    status,
   }: FeatureLayerOptions,
 ): Layer[] {
   const visible = (f: ResortFeature) => isFeatureVisible(f, hidden);
@@ -105,8 +166,13 @@ export function buildFeatureLayers(
   const selected = selectedId
     ? [...scene.runs, ...scene.lifts].filter((d) => d.feature.id === selectedId)
     : [];
+  const live = liveStatusFor(scene, status);
+  const runStatus = (d: RunPath) => runStatusOf(live, d.feature)?.status;
+  const liftStatus = (d: { feature: ResortLift }) => liftStatusOf(live, d.feature);
+  const groomed = runs.filter((d) => runStatusOf(live, d.feature)?.groomed);
   // Function accessors only rerun when their update trigger changes.
   const colors = { getColor: palette };
+  const liveColors = { getColor: [palette, live] };
 
   return [
     new PathLayer<RunPath>({
@@ -114,7 +180,7 @@ export function buildFeatureLayers(
       opacity,
       data: runs,
       getPath: pathOf,
-      getColor: (d) => palette.runHalo(d.feature.difficulty),
+      getColor: (d) => runHaloColor(palette, d.feature.difficulty, runStatus(d)),
       getWidth: palette.halo.meters,
       widthUnits: "meters",
       widthMinPixels: palette.halo.minPixels,
@@ -122,14 +188,14 @@ export function buildFeatureLayers(
       capRounded: true,
       jointRounded: true,
       parameters: palette.glow ? GLOW : NO_DEPTH_WRITE,
-      updateTriggers: colors,
+      updateTriggers: liveColors,
     }),
     new PathLayer<RunPath>({
       id: FEATURE_LAYER_IDS.runs,
       opacity,
       data: runs,
       getPath: pathOf,
-      getColor: (d) => palette.run[d.feature.difficulty],
+      getColor: (d) => runColor(palette, d.feature.difficulty, runStatus(d)),
       getWidth: RUN_WIDTH_M,
       widthUnits: "meters",
       widthMinPixels: 2,
@@ -139,7 +205,7 @@ export function buildFeatureLayers(
       pickable: true,
       autoHighlight: true,
       highlightColor: HOVER_COLOR,
-      updateTriggers: colors,
+      updateTriggers: liveColors,
     }),
     new PathLayer<RunPath>({
       id: FEATURE_LAYER_IDS.runStripe,
@@ -151,40 +217,54 @@ export function buildFeatureLayers(
       widthUnits: "pixels",
       parameters: NO_DEPTH_WRITE,
     }),
+    new PathLayer<RunPath, PathStyleExtensionProps<RunPath>>({
+      id: FEATURE_LAYER_IDS.runGroomed,
+      opacity,
+      data: groomed,
+      getPath: pathOf,
+      getColor: palette.groomed,
+      getWidth: 1.5,
+      widthUnits: "pixels",
+      getDashArray: [1, 2.5],
+      extensions: [new PathStyleExtension({ dash: true })],
+      parameters: NO_DEPTH_WRITE,
+    }),
     new PathLayer<LiftPath>({
       id: FEATURE_LAYER_IDS.liftCasing,
       opacity,
       data: lifts,
       getPath: pathOf,
-      getColor: palette.liftCasing,
+      getColor: (d) => liftCasingColor(palette, liftStatus(d)),
       getWidth: (d) => LIFT_WIDTH[d.feature.liftKind] + (palette.glow ? 6 : 2.5),
       widthUnits: "pixels",
       capRounded: true,
       parameters: palette.glow ? GLOW : NO_DEPTH_WRITE,
-      updateTriggers: { getWidth: palette },
+      updateTriggers: { getWidth: palette, ...liveColors },
     }),
     new PathLayer<LiftPath, PathStyleExtensionProps<LiftPath>>({
       id: FEATURE_LAYER_IDS.lifts,
       opacity,
       data: lifts,
       getPath: pathOf,
-      getColor: palette.lift,
+      getColor: (d) => liftColor(palette, liftStatus(d)),
       getWidth: (d) => LIFT_WIDTH[d.feature.liftKind],
       widthUnits: "pixels",
       capRounded: true,
-      getDashArray: (d) => liftDash(d.feature.liftKind),
+      getDashArray: (d) => liftDash(d.feature.liftKind, liftStatus(d)),
       dashJustified: true,
       extensions: [new PathStyleExtension({ dash: true })],
       pickable: true,
       autoHighlight: true,
       highlightColor: HOVER_COLOR,
+      updateTriggers: { ...liveColors, getDashArray: live },
     }),
     new ScatterplotLayer<DrapedPoint>({
       id: FEATURE_LAYER_IDS.stations,
       opacity,
       data: stations,
       getPosition: (d) => d.position,
-      getFillColor: palette.stationFill,
+      getFillColor: (d) =>
+        liftStatus(d) === "hold" ? palette.liftStatus.hold : palette.stationFill,
       getLineColor: palette.stationLine,
       getRadius: 4,
       radiusUnits: "pixels",
@@ -195,6 +275,7 @@ export function buildFeatureLayers(
       pickable: true,
       autoHighlight: true,
       highlightColor: SELECTION_COLOR,
+      updateTriggers: { getFillColor: [palette, live] },
     }),
     new PathLayer<DrapedPath>({
       id: FEATURE_LAYER_IDS.selectionGlow,
@@ -238,6 +319,74 @@ export function buildFeatureLayers(
       getAlignmentBaseline: "center",
       pickable: true,
       updateTriggers: colors,
+    }),
+  ];
+}
+
+/** Whether any lift drawn in `scene` is on hold, so its top station needs the pulse. */
+export function hasHeldLift(
+  scene: DrapedScene,
+  status: LiveStatusIndex | null | undefined,
+): boolean {
+  const live = liveStatusFor(scene, status);
+  return live.size > 0 && scene.lifts.some((d) => liftStatusOf(live, d.feature) === "hold");
+}
+
+/**
+ * The animated rings, kept apart from `buildFeatureLayers` so a pulse frame rebuilds only these and not every run's
+ * attributes. Drawn over everything else.
+ */
+export function buildPulseLayers(
+  scene: DrapedScene,
+  {
+    hidden,
+    opacity = 1,
+    palette = FEATURE_PALETTE.tactical,
+    status,
+    pulse,
+    flash,
+  }: PulseLayerOptions,
+): Layer[] {
+  if (hidden.has("lifts")) return [];
+  const live = liveStatusFor(scene, status);
+  const held = scene.stations.filter(
+    (d) => d.end === "top" && liftStatusOf(live, d.feature) === "hold",
+  );
+  const flashed = flash
+    ? scene.stations.filter((d) => d.end === "bottom" && d.feature.id === flash.id)
+    : [];
+  const holdRing = ring(palette.liftStatus.hold, pulse, 6, 22);
+  const flashRing = ring(SELECTION_COLOR, ((flash?.progress ?? 0) * FLASH_RINGS) % 1, 6, 34);
+  return [
+    new ScatterplotLayer<DrapedPoint>({
+      id: FEATURE_LAYER_IDS.holdPulse,
+      opacity,
+      data: held,
+      getPosition: (d) => d.position,
+      getRadius: holdRing.radius,
+      getLineColor: holdRing.color,
+      radiusUnits: "pixels",
+      filled: false,
+      stroked: true,
+      lineWidthUnits: "pixels",
+      getLineWidth: 2,
+      billboard: true,
+      parameters: NO_DEPTH_WRITE,
+    }),
+    new ScatterplotLayer<DrapedPoint>({
+      id: FEATURE_LAYER_IDS.flash,
+      opacity,
+      data: flashed,
+      getPosition: (d) => d.position,
+      getRadius: flashRing.radius,
+      getLineColor: flashRing.color,
+      radiusUnits: "pixels",
+      filled: false,
+      stroked: true,
+      lineWidthUnits: "pixels",
+      getLineWidth: 3,
+      billboard: true,
+      parameters: NO_DEPTH_WRITE,
     }),
   ];
 }

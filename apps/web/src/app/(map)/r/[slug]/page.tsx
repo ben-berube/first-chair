@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { CommandPaletteTrigger } from "@/components/command-palette";
+import { LiveStatusHud } from "@/components/map/live-status-hud";
 import { ResortRail } from "@/components/map/resort-rail";
 import { TravelLink } from "@/components/map/travel-link";
 import { ViewModeSwitcher } from "@/components/map/view-mode-switcher";
@@ -27,7 +28,7 @@ export default async function ResortPage({ params }: PageProps<"/r/[slug]">) {
 
   return (
     <main aria-label={`${resort.name} map`} className="pointer-events-none absolute inset-0">
-      <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
+      <header className="absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-3 p-3">
         <div className="hud-glass pointer-events-auto flex items-center gap-3 rounded-lg py-2 pr-4 pl-2">
           <TravelLink
             to="globe"
@@ -50,6 +51,15 @@ export default async function ResortPage({ params }: PageProps<"/r/[slug]">) {
               </span>
             </p>
           </div>
+        </div>
+        {/* Below 2xl the header has no room for the HUD, so it drops under the controls, clear of the rail. */}
+        <div className="order-last flex min-w-0 basis-full justify-end 2xl:order-none 2xl:flex-1 2xl:basis-0 2xl:justify-start">
+          <LiveStatusHud
+            slug={resort.slug}
+            resortName={resort.name}
+            timezone={resort.timezone}
+            className="min-w-0"
+          />
         </div>
         <div className="pointer-events-auto flex items-center gap-2">
           <ViewModeSwitcher />

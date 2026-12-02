@@ -2,8 +2,16 @@ import type { Layer, PickingInfo } from "@deck.gl/core";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import type { Map as MapLibreMap, MapSourceDataEvent } from "maplibre-gl";
 
+import type { LiveStatusIndex } from "@/lib/status/live";
+
 import { drapeScene, type DrapedLabel, type DrapedScene } from "./drape";
-import { buildFeatureLayers, candidateLabels, pickedFeature } from "./feature-layers";
+import {
+  buildFeatureLayers,
+  buildPulseLayers,
+  candidateLabels,
+  hasHeldLift,
+  pickedFeature,
+} from "./feature-layers";
 import { FEATURE_PALETTE } from "./feature-style";
 import { declutterLabels } from "./labels";
 import type { LayerKey } from "./layer-state";
@@ -19,6 +27,26 @@ export type FeatureScene = {
   features: ResortFeatures | null;
   hidden: ReadonlySet<LayerKey>;
   selectedId: string | null;
+  /** Live lift and trail status, drawn only when it is for `features`' resort. */
+  status: LiveStatusIndex | null;
+  /** A lift to ring at its bottom station, e.g. when picked from the lifts panel. A new object rings again. */
+  flash: { id: string } | null;
+};
+
+/** One slow pulse on a held lift's top station. */
+export const HOLD_PULSE_MS = 2400;
+export const FLASH_MS = 2400;
+/** Ring frames are throttled to about 30 a second; the rest of the scene isn't redrawn for them. */
+const PULSE_FRAME_MS = 33;
+/** Where a ring sits when motion is reduced: still, and clearly visible. */
+const STILL_PHASE = 0.3;
+
+const EMPTY_SCENE: FeatureScene = {
+  features: null,
+  hidden: new Set(),
+  selectedId: null,
+  status: null,
+  flash: null,
 };
 
 export type FeatureOverlayHandlers = {
@@ -66,9 +94,11 @@ function reportMercatorToDeck(map: MapLibreMap) {
  * TerrainExtension only drapes over its own TerrainLayer, so instead every vertex is placed on MapLibre's raster-dem
  * surface as drawn, and placed again as finer terrain tiles load or the exaggeration changes.
  */
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export class FeatureOverlay {
   private readonly overlay: MapboxOverlay;
-  private scene: FeatureScene = { features: null, hidden: new Set(), selectedId: null };
+  private scene: FeatureScene = EMPTY_SCENE;
   private mode: ViewMode = DEFAULT_VIEW_MODE;
   private draped: DrapedScene | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -78,6 +108,12 @@ export class FeatureOverlay {
   private flat: boolean;
   private labels: DrapedLabel[] = [];
   private removed = false;
+  /** The last full render's layers, reused by ring-only frames. */
+  private staticLayers: Layer[] = [];
+  private frame: number | undefined;
+  private lastPulseAt = 0;
+  private flashStartedAt = 0;
+  private flashTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly map: MapLibreMap,
@@ -112,9 +148,14 @@ export class FeatureOverlay {
       this.draped = null;
       this.clearHover();
       this.redrape();
-    } else if (next.hidden !== prev.hidden || next.selectedId !== prev.selectedId) {
+    } else if (
+      next.hidden !== prev.hidden ||
+      next.selectedId !== prev.selectedId ||
+      next.status !== prev.status
+    ) {
       this.render();
     }
+    if (next.flash && next.flash !== prev.flash) this.startFlash();
   }
 
   /** Recolors runs and lifts for `mode`, and draws the terrain mesh under them in wireframe. */
@@ -142,6 +183,8 @@ export class FeatureOverlay {
     if (this.removed) return;
     this.removed = true;
     clearTimeout(this.timer);
+    clearTimeout(this.flashTimer);
+    if (this.frame !== undefined) cancelAnimationFrame(this.frame);
     this.map.off("sourcedata", this.handleSourceData);
     this.map.off("terrain", this.scheduleRedrape);
     this.map.off("moveend", this.scheduleRedrape);
@@ -240,10 +283,72 @@ export class FeatureOverlay {
           labels: this.labels,
           opacity: this.opacity,
           palette: FEATURE_PALETTE[this.mode],
+          status: this.scene.status,
         }),
       );
     }
-    this.overlay.setProps({ layers });
+    this.staticLayers = layers;
+    this.renderPulse();
+    this.animate();
+  }
+
+  private flashProgress(now: number): number | null {
+    if (!this.scene.flash) return null;
+    const progress = (now - this.flashStartedAt) / FLASH_MS;
+    return progress < 1 ? progress : null;
+  }
+
+  private startFlash() {
+    this.flashStartedAt = performance.now();
+    clearTimeout(this.flashTimer);
+    // With reduced motion there are no frames to notice the flash ending, so a timer clears it.
+    this.flashTimer = setTimeout(() => this.renderPulse(), FLASH_MS + PULSE_FRAME_MS);
+    this.renderPulse();
+    this.animate();
+  }
+
+  /** Redraws only the rings over the last full render. */
+  private renderPulse(now = performance.now()) {
+    if (this.removed) return;
+    if (!this.visible()) {
+      this.overlay.setProps({ layers: [] });
+      return;
+    }
+    const still = reducedMotion();
+    const progress = this.flashProgress(now);
+    const pulse = this.draped
+      ? buildPulseLayers(this.draped, {
+          hidden: this.scene.hidden,
+          opacity: this.opacity,
+          palette: FEATURE_PALETTE[this.mode],
+          status: this.scene.status,
+          pulse: still ? STILL_PHASE : (now % HOLD_PULSE_MS) / HOLD_PULSE_MS,
+          flash:
+            this.scene.flash && progress !== null
+              ? { id: this.scene.flash.id, progress: still ? STILL_PHASE : progress }
+              : null,
+        })
+      : [];
+    this.lastPulseAt = now;
+    this.overlay.setProps({ layers: [...this.staticLayers, ...pulse] });
+  }
+
+  private needsFrames(now: number): boolean {
+    if (!this.draped || !this.visible() || reducedMotion()) return false;
+    return this.flashProgress(now) !== null || hasHeldLift(this.draped, this.scene.status);
+  }
+
+  /** Runs the ring frames while a lift is on hold or flashing, and stops on its own when none is. */
+  private animate() {
+    if (this.frame !== undefined || !this.needsFrames(performance.now())) return;
+    const tick = (now: number) => {
+      this.frame = undefined;
+      if (this.removed) return;
+      const running = this.needsFrames(now);
+      if (!running || now - this.lastPulseAt >= PULSE_FRAME_MS) this.renderPulse(now);
+      if (running) this.frame = requestAnimationFrame(tick);
+    };
+    this.frame = requestAnimationFrame(tick);
   }
 
   private handleHover(info: PickingInfo) {
