@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { AdapterValidationError, defineAdapter, type AdapterContext } from "./define.ts";
+import {
+  AdapterValidationError,
+  defineAdapter,
+  sourceUrls,
+  type AdapterContext,
+} from "./define.ts";
 
 const fetchedAt = new Date("2026-12-01T17:00:00.000Z");
 
@@ -150,6 +155,35 @@ describe("defineAdapter", () => {
       signal: ctx.signal,
     });
     expect(parse).toHaveBeenCalledWith({ n: 3 }, ctx);
+  });
+
+  it("fetches every URL of a multi-URL source and hands parse the bodies by name", async () => {
+    const parse = vi.fn(() => ({ lifts: [], trails: [] }));
+    const urls = { lifts: "https://example.com/lifts", snow: "https://example.com/snow" };
+    const adapter = defineAdapter({
+      slug: "copper-mountain",
+      source: { urls, format: "json" },
+      schema: z.object({ lifts: z.array(z.string()), snow: z.object({ base: z.number() }) }),
+      parse,
+    });
+    const bodies: Record<string, unknown> = { [urls.lifts]: ["Eagle"], [urls.snow]: { base: 18 } };
+    const ctx: AdapterContext = {
+      ...context(null),
+      fetchJson: vi.fn(async (url: string) => bodies[url]) as AdapterContext["fetchJson"],
+    };
+
+    await adapter.fetchStatus(ctx);
+    expect(parse).toHaveBeenCalledWith({ lifts: ["Eagle"], snow: { base: 18 } }, ctx);
+    expect(adapter.source).toEqual({ urls, format: "json" });
+    expect(sourceUrls(adapter.source!)).toEqual(urls);
+    expect(sourceUrls({ url: "https://example.com/feed", format: "html" })).toEqual({
+      body: "https://example.com/feed",
+    });
+
+    bodies[urls.snow] = { base: "deep" };
+    await expect(adapter.fetchStatus(ctx)).rejects.toThrow(
+      /upstream response failed validation[\s\S]*→ at snow\.base/,
+    );
   });
 
   it("loads HTML into cheerio for HTML sources", async () => {

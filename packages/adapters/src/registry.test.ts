@@ -101,10 +101,45 @@ describe("recordFixture", () => {
     expect(await readFile(path, "utf8")).toBe("<p>x</p>");
   });
 
-  it("refuses adapters without a single source", async () => {
-    await expect(recordFixture(nullAdapter("eldora"))).rejects.toThrow(
-      /no single source to record/,
+  it("saves a multi-URL source as one JSON object keyed by name, and replays each part", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "fixtures-"));
+    const urls = { lifts: "https://example.com/lifts", snow: "https://example.com/snow" };
+    const bodies: Record<string, string> = {
+      [urls.lifts]: '[{"id":"a","name":"Eagle"}]',
+      [urls.snow]: '{"base":18}',
+    };
+    const adapter = defineAdapter({
+      slug: "copper-mountain",
+      source: { urls, format: "json" },
+      parse: (feed) => {
+        const { lifts } = feed as { lifts: { id: string; name: string }[] };
+        return {
+          lifts: lifts.map((l) => ({ sourceId: l.id, name: l.name, status: "open" as const })),
+          trails: [],
+        };
+      },
+    });
+
+    const { path } = await recordFixture(adapter, {
+      http: { fetchText: async (url: string) => bodies[url]! },
+      now,
+      dir,
+    });
+    expect(JSON.parse(await readFile(path, "utf8"))).toEqual({
+      lifts: [{ id: "a", name: "Eagle" }],
+      snow: { base: 18 },
+    });
+    expect((await runFixture(adapter, path)).lifts.map((l) => l.name)).toEqual(["Eagle"]);
+
+    const ctx = fixtureContext(path, { source: adapter.source });
+    await expect(ctx.fetchJson(urls.snow)).resolves.toEqual({ base: 18 });
+    await expect(ctx.fetchJson("https://example.com/other")).rejects.toThrow(
+      "2026-12-01.json has no response recorded for https://example.com/other",
     );
+  });
+
+  it("refuses adapters without a source", async () => {
+    await expect(recordFixture(nullAdapter("eldora"))).rejects.toThrow(/no source to record/);
   });
 });
 

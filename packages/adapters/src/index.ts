@@ -2,6 +2,7 @@ export * from "./schema.ts";
 export {
   AdapterValidationError,
   defineAdapter,
+  sourceUrls,
   validateStatus,
   type AdapterContext,
   type AdapterSource,
@@ -9,6 +10,7 @@ export {
   type CustomAdapterDefinition,
   type HtmlAdapterDefinition,
   type JsonAdapterDefinition,
+  type MultiJsonAdapterDefinition,
   type ParsedLift,
   type ParsedSnowReport,
   type ParsedStatus,
@@ -31,6 +33,7 @@ export {
 } from "./http.ts";
 export { cleanText, loadHtml, type CheerioAPI } from "./html.ts";
 export {
+  inchesToCm,
   normalizeName,
   numberToWords,
   toDifficulty,
@@ -58,4 +61,5 @@ export {
   type AdapterOutcome,
   type RunAdapterOptions,
 } from "./runner.ts";
+export { localTimeToIso, localWeekday } from "./time.ts";
 export { ADAPTERS, getAdapter, hasAdapter, nullAdapter } from "./registry.ts";

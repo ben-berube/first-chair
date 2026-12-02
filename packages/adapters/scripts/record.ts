@@ -3,6 +3,7 @@
 // adapter against it so a broken parser shows up before you write the test.
 import { relative } from "node:path";
 
+import { sourceUrls } from "../src/define.ts";
 import { recordFixture, runFixture } from "../src/fixtures.ts";
 import { ADAPTERS } from "../src/registry.ts";
 
@@ -24,7 +25,9 @@ if (!adapter) {
 
 try {
   const { path, bytes } = await recordFixture(adapter);
-  console.log(`recorded ${adapter.source?.url}`);
+  for (const url of Object.values(adapter.source ? sourceUrls(adapter.source) : {})) {
+    console.log(`recorded ${url}`);
+  }
   console.log(`  -> ${relative(process.cwd(), path)} (${bytes} bytes)`);
   const result = await runFixture(adapter, path);
   console.log(
