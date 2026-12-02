@@ -1,0 +1,12 @@
+---
+description: Conventions for status adapters in packages/adapters
+globs: packages/adapters/src/**/*.ts
+alwaysApply: false
+---
+
+# Status adapters
+
+- Define each resort adapter with `defineAdapter` from `packages/adapters/src/define.ts`.
+- Validate every `fetchStatus` result against the strict `StatusResultSchema` Zod schema in `packages/adapters/src/schema.ts`, and throw `AdapterValidationError` when it fails. `defineAdapter` does this for you through `validateStatus`.
+- Fetch network data with `ctx.fetchJson` or `ctx.fetchHtml` (backed by `fetchJson` and `fetchHtml` in `packages/adapters/src/http.ts`) so the ETag and Last-Modified cache applies and fixtures can stand in during tests.
+- Record fixtures with `pnpm adapters:record <slug>`, under `packages/adapters/fixtures/<slug>/`.
