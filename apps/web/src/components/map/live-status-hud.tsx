@@ -49,7 +49,7 @@ export function FreshnessPill({ value }: { value: Freshness | "loading" | "error
       data-tone={tone}
       title={title}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap",
         PILL_TONE[tone],
       )}
     >
@@ -118,7 +118,9 @@ export function LiveStatusHud({
         className={cn(shell, "text-muted-foreground grayscale", className)}
       >
         <FreshnessPill value={{ kind: "none" }} />
-        <p className="text-xs">Lift and trail status isn&apos;t wired up for {resortName} yet.</p>
+        <p className="min-w-0 truncate text-xs">
+          Lift and trail status isn&apos;t wired up for {resortName} yet.
+        </p>
       </section>
     );
   }
@@ -126,7 +128,7 @@ export function LiveStatusHud({
   const terrain = openTerrain(data);
   return (
     <section aria-label="Live status" data-coverage="live" className={cn(shell, className)}>
-      <dl className="flex items-center gap-4">
+      <dl className="flex h-8 min-w-0 flex-wrap content-start gap-x-4 overflow-hidden">
         <Stat label="Lifts">{tally(terrain.lifts)}</Stat>
         <Stat label="Trails">{tally(terrain.trails)}</Stat>
         {terrain.openAcres !== null ? (
