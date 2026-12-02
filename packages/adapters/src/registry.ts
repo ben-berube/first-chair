@@ -1,7 +1,20 @@
 import type { ResortAdapter } from "./define.ts";
+import { alta } from "./resorts/alta.ts";
 import { arapahoeBasin } from "./resorts/arapahoe-basin.ts";
+import { aspenHighlands } from "./resorts/aspen-highlands.ts";
+import { aspenMountain } from "./resorts/aspen-mountain.ts";
+import { bigSky } from "./resorts/big-sky.ts";
+import { buttermilk } from "./resorts/buttermilk.ts";
 import { copperMountain } from "./resorts/copper-mountain.ts";
+import { crystalMountain } from "./resorts/crystal-mountain.ts";
+import { deerValley } from "./resorts/deer-valley.ts";
 import { eldora } from "./resorts/eldora.ts";
+import { jacksonHole } from "./resorts/jackson-hole.ts";
+import { mammothMountain } from "./resorts/mammoth-mountain.ts";
+import { palisadesTahoe } from "./resorts/palisades-tahoe.ts";
+import { snowbird } from "./resorts/snowbird.ts";
+import { snowmass } from "./resorts/snowmass.ts";
+import { solitude } from "./resorts/solitude.ts";
 import { steamboat } from "./resorts/steamboat.ts";
 import { winterPark } from "./resorts/winter-park.ts";
 
@@ -15,6 +28,19 @@ export const ADAPTERS: readonly ResortAdapter[] = [
   steamboat,
   arapahoeBasin,
   eldora,
+  aspenMountain,
+  aspenHighlands,
+  buttermilk,
+  snowmass,
+  palisadesTahoe,
+  mammothMountain,
+  bigSky,
+  jacksonHole,
+  alta,
+  snowbird,
+  deerValley,
+  solitude,
+  crystalMountain,
 ];
 
 const bySlug = new Map(ADAPTERS.map((adapter) => [adapter.slug, adapter]));

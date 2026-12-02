@@ -1,0 +1,1731 @@
+{
+  "lifts": {
+    "lastUpdated": null,
+    "liftStatuses": [
+      {
+        "status": "Closed",
+        "liftName": "Alpine Springs",
+        "type": "4",
+        "area": "Alpine Springs",
+        "hoursOfOperation": "9:15 AM - 3:30 PM",
+        "elevationGainFeet": "1,529",
+        "elevationGainMeters": "466",
+        "time": "8"
+      },
+      {
+        "status": "Closed",
+        "liftName": "Big Burn",
+        "type": "6",
+        "area": "Big Burn",
+        "hoursOfOperation": "9:15 AM - 3:30 PM",
+        "elevationGainFeet": "1,992",
+        "elevationGainMeters": "607",
+        "time": "8"
+      },
+      {
+        "status": "Closed",
+        "liftName": "Cirque T-Bar",
+        "type": "2",
+        "area": "Big Burn",
+        "hoursOfOperation": "10:00 AM - 2:15 PM",
+        "elevationGainFeet": "806",
+        "elevationGainMeters": "246",
+        "time": "5"
+      },
+      {
+        "status": "Closed",
+        "liftName": "Sheer Bliss",
+        "type": "4",
+        "area": "Big Burn",
+        "hoursOfOperation": "9:15 AM - 4:00 PM",
+        "elevationGainFeet": "2,212",
+        "elevationGainMeters": "674",
+        "time": "9"
+      },
+      {
+        "status": "Closed",
+        "liftName": "Campground",
+        "type": "2",
+        "area": "Campground",
+        "hoursOfOperation": "10:00 AM - 2:30 PM",
+        "elevationGainFeet": "1,427",
+        "elevationGainMeters": "435",
+        "time": "8"
+      },
+      {
+        "status": "Closed",
+        "liftName": "Coney Express",
+        "type": "4",
+        "area": "Coney Express",
+        "hoursOfOperation": "9:00 AM - 2:00 PM",
+        "elevationGainFeet": "1,549",
+        "elevationGainMeters": "472",
+        "time": "8"
+      },
+      {
+        "status": "Closed",
+        "liftName": "Scooper Surface Lift",
+        "type": "1",
+        "area": "Coney Express",
+        "hoursOfOperation": "10:00 AM - 2:00 PM",
+        "elevationGainFeet": "232",
+        "elevationGainMeters": "71",
+        "time": "3"
+      },
+      {
+        "status": "Open",
+        "liftName": "Sky Cab Gondola",
+        "type": "6",
+        "area": "Coney Express",
+        "hoursOfOperation": "8:00 AM - 9:00 PM",
+        "elevationGainFeet": "160",
+        "elevationGainMeters": "49",
+        "time": "4"
+      },
+      {
+        "status": "Closed",
+        "liftName": "Treehouse Carpet",
+        "type": "1",
+        "area": "Coney Express",
+        "hoursOfOperation": "9:00 AM - 3:30 PM",
+        "elevationGainFeet": "5",
+        "elevationGainMeters": "2",
+        "time": "1"
+      },
+      {
+        "status": "Open",
+        "liftName": "Village Express",
+        "type": "6",
+        "area": "Coney Express",
+        "hoursOfOperation": "9:00 AM - 3:30 PM",
+        "elevationGainFeet": "2,173",
+        "elevationGainMeters": "662",
+        "time": "10"
+      },
+      {
+        "status": "Closed",
+        "liftName": "Assay Hill",
+        "type": "4",
+        "area": "Elk Camp",
+        "hoursOfOperation": "9:00 AM - 3:30 PM",
+        "elevationGainFeet": "215",
+        "elevationGainMeters": "66",
+        "time": "6"
+      },
+      {
+        "status": "Closed",
+        "liftName": "Assay Hill Carpet",
+        "type": "1",
+        "area": "Elk Camp",
+        "hoursOfOperation": "9:00 AM - 3:30 PM",
+        "elevationGainFeet": "18",
+        "elevationGainMeters": "5",
+        "time": "8"
+      },
+      {
+        "status": "Closed",
+        "liftName": "Bear Bottom Carpet",
+        "type": "1",
+        "area": "Elk Camp",
+        "hoursOfOperation": "10:00 AM - 3:30 PM",
+        "elevationGainFeet": "54",
+        "elevationGainMeters": "16",
+        "time": "4"
+      },
+      {
+        "status": "Closed",
+        "liftName": "Elk Camp Chairlift",
+        "type": "6",
+        "area": "Elk Camp",
+        "hoursOfOperation": "9:15 AM - 3:30 PM",
+        "elevationGainFeet": "1,554",
+        "elevationGainMeters": "474",
+        "time": "7"
+      },
+      {
+        "status": "Open",
+        "liftName": "Elk Camp Gondola",
+        "type": "8",
+        "area": "Elk Camp",
+        "hoursOfOperation": "9:00 AM - 3:30 PM",
+        "elevationGainFeet": "1,368",
+        "elevationGainMeters": "417",
+        "time": "8"
+      },
+      {
+        "status": "Open",
+        "liftName": "Meadows Carpet",
+        "type": "1",
+        "area": "Elk Camp",
+        "hoursOfOperation": "9:15 AM - 3:30 PM",
+        "elevationGainFeet": "25",
+        "elevationGainMeters": "8",
+        "time": "4"
+      },
+      {
+        "status": "Open",
+        "liftName": "Meadows Chairlift",
+        "type": "4",
+        "area": "Elk Camp",
+        "hoursOfOperation": "9:15 AM - 3:30 PM",
+        "elevationGainFeet": "125",
+        "elevationGainMeters": "38",
+        "time": "4"
+      },
+      {
+        "status": "Closed",
+        "liftName": "High Alpine",
+        "type": "4",
+        "area": "High Alpine",
+        "hoursOfOperation": "9:15 AM - 3:30 PM",
+        "elevationGainFeet": "1,666",
+        "elevationGainMeters": "508",
+        "time": "6"
+      },
+      {
+        "status": "Closed",
+        "liftName": "Sam's Knob",
+        "type": "4",
+        "area": "Sam's Knob",
+        "hoursOfOperation": "9:15 AM - 3:30 PM",
+        "elevationGainFeet": "1,200",
+        "elevationGainMeters": "366",
+        "time": "4"
+      },
+      {
+        "status": "Closed",
+        "liftName": "Two Creeks",
+        "type": "4",
+        "area": "Two Creeks",
+        "hoursOfOperation": "9:00 AM - 3:30 PM",
+        "elevationGainFeet": "1,711",
+        "elevationGainMeters": "522",
+        "time": "9"
+      }
+    ]
+  },
+  "snow": {
+    "lastUpdated": "12:37 PM Dec 02, 2026",
+    "today": "<div dir=\"ltr\">\n<div data-ccp-timestamp=\"1795702145548\"><strong>VILLAGE EXPRESS TO MIDWAY STATION OPEN. NO BEGINNER SKIING OFF VILLAGE EXPRESS CHAIR AT THIS TIME. </strong></div>\n<div data-ccp-timestamp=\"1795702145548\">Weather- Snow showers in the morning will give way to a mixture of rain and snow for the afternoon. High near 40F. Winds N at 5 to 10 mph. Chance of precip 80%. Snow accumulations less than one inch.</div>\n<div data-ccp-timestamp=\"1795702145548\">Four-Mountain Sports have all the latest ski and snowboard brands available for rental or purchase, with numerous convenient locations.</div>\n<div data-ccp-timestamp=\"1795702145548\">Safety tip of the day: Keep off closed trails and out of closed areas. It's Your Responsibility.</div>\n<div data-ccp-timestamp=\"1795702145548\"> </div>\n<div data-ccp-timestamp=\"1795702145548\"> </div>\n<div data-ccp-timestamp=\"1795702145548\"> </div>\n<div data-ccp-timestamp=\"1795702145548\"> </div>\n<div data-ccp-timestamp=\"1795702145548\"> </div>\n<div data-ccp-timestamp=\"1795702145548\"> </div>\n<div data-ccp-timestamp=\"1795702145548\"> </div>\n<div data-ccp-timestamp=\"1795702145548\">\n<table style=\"width: 14.7812px; height: 43.7812px;\"><colgroup><col style=\"width: 14px;\" width=\"645\"></colgroup>\n<tbody>\n<tr style=\"height: 43.7812px;\">\n<td class=\"xl25\" width=\"645\" height=\"47\"> </td>\n</tr>\n</tbody>\n</table>\n</div>\n</div>\n<p> </p>\n<p> </p>\n<p> </p>",
+    "status": "Open",
+    "todayInsider": null,
+    "todaySafety": null,
+    "snow24Hours": {
+      "centimeters": "0",
+      "inches": "0"
+    },
+    "snow48Hours": {
+      "centimeters": "0",
+      "inches": "0"
+    },
+    "snow72Hours": {
+      "centimeters": "0",
+      "inches": "0"
+    },
+    "snow7Days": {
+      "centimeters": "8",
+      "inches": "3"
+    },
+    "snowBase": {
+      "centimeters": "48",
+      "inches": "19"
+    },
+    "trails": {
+      "open": "5",
+      "total": "98",
+      "openCount": 5,
+      "totalCount": 98
+    },
+    "lifts": {
+      "open": "5",
+      "total": "20",
+      "openCount": 5,
+      "totalCount": 20
+    },
+    "acres": {
+      "open": "84",
+      "total": "3342",
+      "openCount": 84,
+      "totalCount": 3342
+    },
+    "percentBeginnerTerrainOpen": "50",
+    "percentIntermediateTerrainOpen": "2",
+    "percentAdvancedTerrainOpen": "0",
+    "percentExpertTerrainOpen": "0"
+  },
+  "grooming": {
+    "noonGroom": "",
+    "areas": [
+      {
+        "name": "Alpine Springs",
+        "isOpen": false,
+        "openMessage": "",
+        "isGatedTerrain": false,
+        "hasOpenMessage": false,
+        "isGatedClass": "not-gated",
+        "trails": [
+          {
+            "name": "Coffee Pot (Lower)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Coffee Pot (Upper)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Galavant",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Granite",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Green Cabin (Lower)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Lodgepole",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Log Deck",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Lunkerville",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Naked Lady",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Slider (Lower)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Slider (Upper)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Tom's Trace",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Turkey Trot",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          }
+        ]
+      },
+      {
+        "name": "Big Burn",
+        "isOpen": false,
+        "openMessage": "",
+        "isGatedTerrain": false,
+        "hasOpenMessage": false,
+        "isGatedClass": "not-gated",
+        "trails": [
+          {
+            "name": "Camp Three",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Coyote Hollow",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Dallas Freeway",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Free Fall",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Free Fall Glades",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Garrett Gulch",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Glissade",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Jack of Hearts",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Max Park",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Mick's Gully",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Powerline",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Rocky Mountain High",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Sheer Bliss",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Sneaky's",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Sneaky's Glades",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Timberline",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Trestle",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "West Face",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "West Garrett",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "extreme",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Whispering Jesse",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Wineskin",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          }
+        ]
+      },
+      {
+        "name": "Campground",
+        "isOpen": false,
+        "openMessage": "",
+        "isGatedTerrain": false,
+        "hasOpenMessage": false,
+        "isGatedClass": "not-gated",
+        "trails": [
+          {
+            "name": "Bear Claw",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Campground (Lower)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Powderhorn",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Slot (Lower)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Wildcat (Lower)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          }
+        ]
+      },
+      {
+        "name": "Cirque",
+        "isOpen": false,
+        "openMessage": "",
+        "isGatedTerrain": false,
+        "hasOpenMessage": false,
+        "isGatedClass": "not-gated",
+        "trails": [
+          {
+            "name": "A.M.F.",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Buckskin",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Buckskin Cliffs",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "extreme",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Burn Cliffs",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "extreme",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Cirque Cornice",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "extreme",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Cirque Dikes",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Cirque Headwall",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "East Wall",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Gowdy's",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "extreme",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Hang On Halvin's",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "High Pass",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "K.T. Gully",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Little Headwall",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Ptarmigan",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Rock Island",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "extreme",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Sunkiss Glades",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          }
+        ]
+      },
+      {
+        "name": "Coney Express",
+        "isOpen": false,
+        "openMessage": "",
+        "isGatedTerrain": false,
+        "hasOpenMessage": false,
+        "isGatedClass": "not-gated",
+        "trails": [
+          {
+            "name": "Banzai (Lower)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Blue Grouse (Lower)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Blue Grouse (Upper)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Cabin",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Cabin Cut Off",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Coney Glade",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Dawdler",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "beginner",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Fanny Hill",
+            "isOpen": true,
+            "isDayOpen": true,
+            "isGroomed": true,
+            "difficulty": "beginner",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": true
+          },
+          {
+            "name": "Hal's Hollow (Lower)",
+            "isOpen": true,
+            "isDayOpen": true,
+            "isGroomed": true,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": true
+          },
+          {
+            "name": "Hal's Hollow (Upper)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Lunchline (Lower)",
+            "isOpen": true,
+            "isDayOpen": true,
+            "isGroomed": true,
+            "difficulty": "beginner",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": true
+          },
+          {
+            "name": "Lunchline (Upper)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "beginner",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Monkshood",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Nor Way",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "beginner",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Scooper (Lower)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "beginner",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Scooper (Upper)",
+            "isOpen": true,
+            "isDayOpen": true,
+            "isGroomed": true,
+            "difficulty": "beginner",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": true
+          },
+          {
+            "name": "Velvet Falls (Lower)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Velvet Falls (Upper)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          }
+        ]
+      },
+      {
+        "name": "Elk Camp",
+        "isOpen": false,
+        "openMessage": "",
+        "isGatedTerrain": false,
+        "hasOpenMessage": false,
+        "isGatedClass": "not-gated",
+        "trails": [
+          {
+            "name": "Adam's Avenue (Lower)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Adam's Avenue (Upper)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Assay Hill",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "beginner",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Bear Bottom",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Bottoms Up",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Bull Run",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Burnt Mountain Glades",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Drumstick",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Elk Camp Meadows (Beginner)",
+            "isOpen": true,
+            "isDayOpen": true,
+            "isGroomed": true,
+            "difficulty": "beginner",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": true
+          },
+          {
+            "name": "Funnel",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Funnel Bypass",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "beginner",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Grey Wolf",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Gunner's View",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Long Shot",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "No Name",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Sandy Park",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          }
+        ]
+      },
+      {
+        "name": "Hanging Valley",
+        "isOpen": false,
+        "openMessage": "",
+        "isGatedTerrain": false,
+        "hasOpenMessage": false,
+        "isGatedClass": "not-gated",
+        "trails": [
+          {
+            "name": "Baby Ruth",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "extreme",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Hanging Vly Glades",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Hanging Vly Headwall",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "High Pass (Lower BD)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Lower Ladder",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "expert",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Possible",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "extreme",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Roberto's",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "extreme",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "West 1 & 2",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "extreme",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          }
+        ]
+      },
+      {
+        "name": "High Alpine",
+        "isOpen": false,
+        "openMessage": "",
+        "isGatedTerrain": false,
+        "hasOpenMessage": false,
+        "isGatedClass": "not-gated",
+        "trails": [
+          {
+            "name": "Cookies",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Green Cabin (Upper)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Grinder",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Reidar's",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Rock Band Chute",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "extreme",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Showcase",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "The Edge",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          }
+        ]
+      },
+      {
+        "name": "Pipes/Parks",
+        "isOpen": false,
+        "openMessage": "",
+        "isGatedTerrain": true,
+        "hasOpenMessage": false,
+        "isGatedClass": "is-gated",
+        "trails": [
+          {
+            "name": "13' Pipe",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "terrain-park",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Fanny Hill Park",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "terrain-park",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Low Down Mini Pipe",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "terrain-park",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Low Down Park",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "terrain-park",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Makaha Park",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "terrain-park",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Snowmass Park",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "terrain-park",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          }
+        ]
+      },
+      {
+        "name": "Sam's Knob",
+        "isOpen": false,
+        "openMessage": "",
+        "isGatedTerrain": false,
+        "hasOpenMessage": false,
+        "isGatedClass": "not-gated",
+        "trails": [
+          {
+            "name": "Banzai Ridge",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Campground (Upper)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Fast Draw",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Howler",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Moonshine",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Mousetrap",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Pipeline",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Promenade",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Slot (Upper)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Sunnyside",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Ute Chute",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Wildcat (Upper)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Zugspitze",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "advanced",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          }
+        ]
+      },
+      {
+        "name": "Two Creeks",
+        "isOpen": false,
+        "openMessage": "",
+        "isGatedTerrain": false,
+        "hasOpenMessage": false,
+        "isGatedClass": "not-gated",
+        "trails": [
+          {
+            "name": "Cascade (Lower)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Cascade (Upper)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Creekside (Lower)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Creekside (Upper)",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "East Branch",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Eddy Out",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "West Fork",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          }
+        ]
+      },
+      {
+        "name": "Uphill Routes",
+        "isOpen": false,
+        "openMessage": "",
+        "isGatedTerrain": true,
+        "hasOpenMessage": false,
+        "isGatedClass": "is-gated",
+        "trails": [
+          {
+            "name": "Campground Uphill Route",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Elk Camp Uphill Route",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "High Alpine Uphill Route",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          },
+          {
+            "name": "Sam's Knob Uphill Route",
+            "isOpen": true,
+            "isDayOpen": true,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": true
+          },
+          {
+            "name": "Two Creeks Uphill Route",
+            "isOpen": false,
+            "isDayOpen": false,
+            "isGroomed": false,
+            "difficulty": "intermediate",
+            "statusIcon": null,
+            "showOpen": false,
+            "showDayOpen": false
+          }
+        ]
+      }
+    ]
+  }
+}
