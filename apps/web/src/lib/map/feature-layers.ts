@@ -1,18 +1,15 @@
-import type { Layer, PickingInfo } from "@deck.gl/core";
+import type { Layer, LayerProps, PickingInfo } from "@deck.gl/core";
 import { PathStyleExtension, type PathStyleExtensionProps } from "@deck.gl/extensions";
 import { PathLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
 
 import type { DrapedLabel, DrapedPath, DrapedPoint, DrapedScene } from "./drape";
 import {
+  FEATURE_PALETTE,
   HOVER_COLOR,
-  LIFT_CASING,
-  LIFT_COLOR,
   LIFT_WIDTH,
   liftDash,
-  RUN_COLOR,
-  runHalo,
   SELECTION_COLOR,
-  STATION_FILL,
+  type FeaturePalette,
 } from "./feature-style";
 import { labelSize } from "./labels";
 import type { LayerKey } from "./layer-state";
@@ -20,7 +17,6 @@ import type { ResortFeature, ResortLift, ResortRun } from "./resort-features";
 
 /** Meters on the ground, clamped in pixels, so runs thin out as the camera pulls back. */
 const RUN_WIDTH_M = 12;
-const RUN_HALO_M = 24;
 
 export type FeatureLayerOptions = {
   hidden: ReadonlySet<LayerKey>;
@@ -29,10 +25,24 @@ export type FeatureLayerOptions = {
   labels: readonly DrapedLabel[];
   /** Fades every layer together, for the fly-in. */
   opacity?: number;
+  /** Colors for the current view mode. */
+  palette?: FeaturePalette;
 };
 
 /** Decorations under or over a feature's own line: drawn without writing depth so they never z-fight with it. */
 const NO_DEPTH_WRITE = { depthWriteEnabled: false } as const;
+
+/** A halo that adds its light to what is under it. */
+const GLOW: LayerProps["parameters"] = {
+  depthWriteEnabled: false,
+  blend: true,
+  blendColorOperation: "add",
+  blendColorSrcFactor: "src-alpha",
+  blendColorDstFactor: "one",
+  blendAlphaOperation: "add",
+  blendAlphaSrcFactor: "one",
+  blendAlphaDstFactor: "one-minus-src-alpha",
+};
 
 export const FEATURE_LAYER_IDS = {
   runHalo: "runs-halo",
@@ -80,7 +90,13 @@ const pathOf = (d: DrapedPath) => d.path;
 /** deck.gl layers for one resort's runs and lifts, bottom to top. */
 export function buildFeatureLayers(
   scene: DrapedScene,
-  { hidden, selectedId, labels, opacity = 1 }: FeatureLayerOptions,
+  {
+    hidden,
+    selectedId,
+    labels,
+    opacity = 1,
+    palette = FEATURE_PALETTE.tactical,
+  }: FeatureLayerOptions,
 ): Layer[] {
   const visible = (f: ResortFeature) => isFeatureVisible(f, hidden);
   const runs = scene.runs.filter((d) => visible(d.feature));
@@ -89,6 +105,8 @@ export function buildFeatureLayers(
   const selected = selectedId
     ? [...scene.runs, ...scene.lifts].filter((d) => d.feature.id === selectedId)
     : [];
+  // Function accessors only rerun when their update trigger changes.
+  const colors = { getColor: palette };
 
   return [
     new PathLayer<RunPath>({
@@ -96,21 +114,22 @@ export function buildFeatureLayers(
       opacity,
       data: runs,
       getPath: pathOf,
-      getColor: (d) => runHalo(d.feature.difficulty),
-      getWidth: RUN_HALO_M,
+      getColor: (d) => palette.runHalo(d.feature.difficulty),
+      getWidth: palette.halo.meters,
       widthUnits: "meters",
-      widthMinPixels: 4,
-      widthMaxPixels: 12,
+      widthMinPixels: palette.halo.minPixels,
+      widthMaxPixels: palette.halo.maxPixels,
       capRounded: true,
       jointRounded: true,
-      parameters: NO_DEPTH_WRITE,
+      parameters: palette.glow ? GLOW : NO_DEPTH_WRITE,
+      updateTriggers: colors,
     }),
     new PathLayer<RunPath>({
       id: FEATURE_LAYER_IDS.runs,
       opacity,
       data: runs,
       getPath: pathOf,
-      getColor: (d) => RUN_COLOR[d.feature.difficulty],
+      getColor: (d) => palette.run[d.feature.difficulty],
       getWidth: RUN_WIDTH_M,
       widthUnits: "meters",
       widthMinPixels: 2,
@@ -120,13 +139,14 @@ export function buildFeatureLayers(
       pickable: true,
       autoHighlight: true,
       highlightColor: HOVER_COLOR,
+      updateTriggers: colors,
     }),
     new PathLayer<RunPath>({
       id: FEATURE_LAYER_IDS.runStripe,
       opacity,
       data: runs.filter((d) => d.feature.difficulty === "double-black"),
       getPath: pathOf,
-      getColor: [255, 255, 255, 200],
+      getColor: palette.doubleBlackStripe,
       getWidth: 1,
       widthUnits: "pixels",
       parameters: NO_DEPTH_WRITE,
@@ -136,18 +156,19 @@ export function buildFeatureLayers(
       opacity,
       data: lifts,
       getPath: pathOf,
-      getColor: LIFT_CASING,
-      getWidth: (d) => LIFT_WIDTH[d.feature.liftKind] + 2.5,
+      getColor: palette.liftCasing,
+      getWidth: (d) => LIFT_WIDTH[d.feature.liftKind] + (palette.glow ? 6 : 2.5),
       widthUnits: "pixels",
       capRounded: true,
-      parameters: NO_DEPTH_WRITE,
+      parameters: palette.glow ? GLOW : NO_DEPTH_WRITE,
+      updateTriggers: { getWidth: palette },
     }),
     new PathLayer<LiftPath, PathStyleExtensionProps<LiftPath>>({
       id: FEATURE_LAYER_IDS.lifts,
       opacity,
       data: lifts,
       getPath: pathOf,
-      getColor: LIFT_COLOR,
+      getColor: palette.lift,
       getWidth: (d) => LIFT_WIDTH[d.feature.liftKind],
       widthUnits: "pixels",
       capRounded: true,
@@ -163,8 +184,8 @@ export function buildFeatureLayers(
       opacity,
       data: stations,
       getPosition: (d) => d.position,
-      getFillColor: STATION_FILL,
-      getLineColor: LIFT_CASING,
+      getFillColor: palette.stationFill,
+      getLineColor: palette.stationLine,
       getRadius: 4,
       radiusUnits: "pixels",
       stroked: true,
@@ -206,16 +227,17 @@ export function buildFeatureLayers(
       getText: (d) => d.text,
       getPosition: (d) => d.position,
       getSize: labelSize,
-      getColor: (d) => (d.feature.kind === "lift" ? LIFT_COLOR : [255, 255, 255, 235]),
+      getColor: (d) => (d.feature.kind === "lift" ? palette.label.lift : palette.label.run),
       fontFamily: "ui-sans-serif, system-ui, sans-serif",
       fontWeight: 600,
       characterSet: "auto",
       fontSettings: { sdf: true, fontSize: 48, buffer: 6 },
       outlineWidth: 3,
-      outlineColor: [8, 10, 15, 230],
+      outlineColor: palette.label.outline,
       getTextAnchor: "middle",
       getAlignmentBaseline: "center",
       pickable: true,
+      updateTriggers: colors,
     }),
   ];
 }

@@ -39,12 +39,13 @@ import {
   type Viewport,
 } from "@/lib/map/fly-in";
 import type { MarkerHover } from "@/lib/map/globe-markers";
-import { toggleLayer, type LayerKey } from "@/lib/map/layer-state";
+import { parseSceneQuery, toggleLayer, writeViewParam, type LayerKey } from "@/lib/map/layer-state";
 import type { CameraPose } from "@/lib/map/pose";
 import type { ResortFeature } from "@/lib/map/resort-features";
 import { sunPosition, type SunPosition } from "@/lib/map/sun";
 import { useResortFeatures, type ResortFeaturesState } from "@/lib/map/use-resort-features";
 import { useSceneQuery } from "@/lib/map/use-scene-query";
+import { DEFAULT_VIEW_MODE, viewModeHotkey, type ViewMode } from "@/lib/map/view-mode";
 import { resortHref } from "@/lib/resorts";
 import { cn } from "@/lib/utils";
 
@@ -64,6 +65,9 @@ export type ResortScene = {
   /** The run or lift pinned in the left rail. */
   selected: ResortFeature | null;
   select: (id: string | null) => void;
+  /** The map's look, kept in `?view=`. */
+  viewMode: ViewMode;
+  setViewMode: (mode: ViewMode) => void;
 };
 
 const ResortSceneContext = createContext<ResortScene | null>(null);
@@ -90,15 +94,23 @@ function viewForPath(pathname: string): View | null {
 const viewKey = (view: View | null) =>
   view === null ? "none" : view.kind === "globe" ? "globe" : `resort:${view.resort.slug}`;
 
-const viewHref = (view: View) => (view.kind === "globe" ? "/" : resortHref(view.resort.slug));
+/** The globe always shows satellite; a resort opens in `mode`. */
+const viewHref = (view: View, mode: ViewMode) =>
+  view.kind === "globe" ? "/" : `${resortHref(view.resort.slug)}${writeViewParam("", mode)}`;
 
 const revealFor = (view: View | null) => (view?.kind === "resort" ? RESORT_REVEAL : GLOBE_REVEAL);
 
 /**
  * A camera move between views. `followsUrl` moves were started by the URL changing (back, forward, a link) and land
- * without navigating; the others open their page once they land.
+ * without navigating; the others open their page once they land. `mode` is the look drawn on the way.
  */
-type Move = { id: number; to: View; followsUrl: boolean; phase: "moving" | "landed" };
+type Move = {
+  id: number;
+  to: View;
+  followsUrl: boolean;
+  phase: "moving" | "landed";
+  mode: ViewMode;
+};
 
 const DEFAULT_VIEWPORT: Viewport = { width: 1280, height: 800 };
 
@@ -175,14 +187,17 @@ export function MapStage({ children }: { children: ReactNode }) {
 
   const handleRef = useRef<MountainMapHandle>(null);
   const railWidth = useRailWidth();
-  const latest = useRef({ view, move, railWidth });
+  const [query, setQuery] = useSceneQuery();
+  const latest = useRef({ view, move, railWidth, query });
   useEffect(() => {
-    latest.current = { view, move, railWidth };
+    latest.current = { view, move, railWidth, query };
   });
   const seq = useRef(0);
   /** Where the globe was when the camera left it, so going back reverses the trip. */
   const globeReturn = useRef<CameraPose | null>(null);
   const cancelPrefetch = useRef<(() => void) | null>(null);
+  /** The last look chosen at a resort, so a trip out to the globe and into another resort keeps it. */
+  const carriedMode = useRef<ViewMode>(DEFAULT_VIEW_MODE);
 
   const start = useCallback(
     async (to: View, followsUrl: boolean) => {
@@ -190,20 +205,29 @@ export function MapStage({ children }: { children: ReactNode }) {
       const from = handle?.getPose() ?? null;
       const fromView = latest.current.view;
       const id = ++seq.current;
+      const mode: ViewMode =
+        to.kind === "globe"
+          ? DEFAULT_VIEW_MODE
+          : followsUrl
+            ? parseSceneQuery(window.location.search).view
+            : fromView?.kind === "resort"
+              ? latest.current.query.view
+              : carriedMode.current;
+      const href = viewHref(to, mode);
       setCommitted(fromView);
       if (!handle || !from) {
-        if (!followsUrl) router.push(viewHref(to));
+        if (!followsUrl) router.push(href);
         else {
           setCommitted(to);
           setMove(null);
         }
         return;
       }
-      setMove({ id, to, followsUrl, phase: "moving" });
+      setMove({ id, to, followsUrl, phase: "moving", mode });
       cancelPrefetch.current?.();
       cancelPrefetch.current = null;
 
-      if (!followsUrl) router.prefetch(viewHref(to));
+      if (!followsUrl) router.prefetch(href);
       const viewport = readViewport();
       let plan: TravelPlan;
       if (to.kind === "resort") {
@@ -239,8 +263,8 @@ export function MapStage({ children }: { children: ReactNode }) {
         }
         handle.fadeReveal(revealFor(to), 300);
       }
-      setMove({ id, to, followsUrl, phase: "landed" });
-      if (!followsUrl) router.push(viewHref(to));
+      setMove({ id, to, followsUrl, phase: "landed", mode });
+      if (!followsUrl) router.push(href);
     },
     [router],
   );
@@ -289,11 +313,31 @@ export function MapStage({ children }: { children: ReactNode }) {
   const { features } = featuresState;
   const [featureHover] = useState(() => createHoverStore<FeatureHover>());
   const [markerHover] = useState(() => createHoverStore<MarkerHover>());
-  const [query, setQuery] = useSceneQuery();
+
+  const atResort = view?.kind === "resort";
+  const onResortRoute = route?.kind === "resort";
+  const viewMode: ViewMode = moving
+    ? move.mode
+    : atResort && onResortRoute
+      ? query.view
+      : DEFAULT_VIEW_MODE;
+  useEffect(() => {
+    if (onResortRoute) carriedMode.current = query.view;
+  }, [onResortRoute, query.view]);
 
   const selected = (query.selected && features?.byId.get(query.selected)) || null;
   const select = useCallback(
     (id: string | null) => setQuery({ ...query, selected: id }),
+    [query, setQuery],
+  );
+  /** Only a resort that has landed can change its look; the globe stays satellite. */
+  const setViewMode = useCallback(
+    (mode: ViewMode) => {
+      const { view: current, move: inFlight } = latest.current;
+      if (current?.kind !== "resort" || (inFlight && inFlight.phase === "moving")) return;
+      carriedMode.current = mode;
+      setQuery({ ...query, view: mode });
+    },
     [query, setQuery],
   );
   const scene = useMemo<ResortScene>(
@@ -303,8 +347,10 @@ export function MapStage({ children }: { children: ReactNode }) {
       toggleLayer: (key) => setQuery({ ...query, hidden: toggleLayer(query.hidden, key) }),
       selected,
       select,
+      viewMode,
+      setViewMode,
     }),
-    [featuresState, query, setQuery, selected, select],
+    [featuresState, query, setQuery, selected, select, viewMode, setViewMode],
   );
 
   const markers = useMemo<GlobeMarkersConfig>(
@@ -323,10 +369,20 @@ export function MapStage({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [selected, select]);
 
-  if (!view && !move) return children;
+  const canSwitchMode = atResort && onResortRoute && !moving;
+  useEffect(() => {
+    if (!canSwitchMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      const mode = viewModeHotkey(e);
+      if (!mode || document.activeElement?.closest("[role=dialog]")) return;
+      e.preventDefault();
+      setViewMode(mode);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [canSwitchMode, setViewMode]);
 
-  const atResort = view?.kind === "resort";
-  const onResortRoute = route?.kind === "resort";
+  if (!view && !move) return children;
 
   return (
     <MountainMapContext value={handleRef}>
@@ -358,6 +414,8 @@ export function MapStage({ children }: { children: ReactNode }) {
               onFeatureHover={featureHover.set}
               onFeatureClick={(f) => select(f?.id ?? null)}
               markers={markers}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
               showControls={atResort && !moving}
               padding={view ? paddingFor(view, railWidth) : undefined}
               controlsClassName="bottom-36"

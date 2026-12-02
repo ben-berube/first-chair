@@ -16,7 +16,9 @@ import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref
 
 import { MapControls, type DevInfo } from "@/components/map/map-controls";
 import { MapStatusOverlay, type MapStatus, type TileErrors } from "@/components/map/map-status";
+import { trailClearings, treePattern } from "@/lib/map/alpine";
 import { CameraTravel, type TravelOptions, type TravelOutcome } from "@/lib/map/camera-travel";
+import { contourTileUrl } from "@/lib/map/contours";
 import { FeatureOverlay, type FeatureHover, type FeatureScene } from "@/lib/map/feature-overlay";
 import { RESORT_REVEAL, type Reveal, type TravelPlan } from "@/lib/map/fly-in";
 import { GlobeMarkers, type MarkerHover } from "@/lib/map/globe-markers";
@@ -32,17 +34,21 @@ import {
 import { mapProviderEnv, resolveMapProviders } from "@/lib/map/providers";
 import type { ResortFeature, ResortFeatures } from "@/lib/map/resort-features";
 import {
+  backgroundFor,
   buildTerrainStyle,
-  hillshadePaint,
+  hillshadeFor,
   imageryPaint,
   LAYER,
   lightForSun,
-  skyForSun,
+  modeVisibility,
+  skyFor,
   SOURCE,
   TERRAIN_EXAGGERATION,
   terrainSpec,
+  TREE_PATTERN,
 } from "@/lib/map/style";
 import type { SunPosition } from "@/lib/map/sun";
+import { DEFAULT_VIEW_MODE, VIEW_MODE_FADE_MS, type ViewMode } from "@/lib/map/view-mode";
 import { cn } from "@/lib/utils";
 
 export type FlyToOptions = {
@@ -64,6 +70,9 @@ export type MountainMapHandle = {
   syncPadding(): void;
   /** Warms the HTTP cache with the imagery and terrain tiles a dive onto `target` will need. Returns a cancel. */
   prefetchTiles(target: CameraPose, fromZoom: number): () => void;
+  /** Asks for another look, e.g. from Jarvis. The owner of the `viewMode` prop decides; the camera stays put. */
+  setViewMode(mode: ViewMode): void;
+  getViewMode(): ViewMode;
 };
 
 export type GlobeMarkersConfig = {
@@ -112,6 +121,40 @@ function tileErrorKind(sourceId: string | undefined): keyof Omit<TileErrors, "ke
 
 const samePadding = (a: PaddingOptions, b: PaddingOptions) =>
   a.top === b.top && a.right === b.right && a.bottom === b.bottom && a.left === b.left;
+
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Copies the frame MapLibre just drew onto `target`. Only valid inside a `render` handler: without
+ * preserveDrawingBuffer, the WebGL canvas is blank once the browser has composited it.
+ */
+function snapshotFrame(map: MapLibreMap, target: HTMLCanvasElement) {
+  const source = map.getCanvas();
+  target.width = source.width;
+  target.height = source.height;
+  target.getContext("2d")?.drawImage(source, 0, 0);
+  target.style.transition = "none";
+  target.style.opacity = "1";
+}
+
+function fadeOut(target: HTMLCanvasElement) {
+  requestAnimationFrame(() => {
+    target.style.transition = `opacity ${VIEW_MODE_FADE_MS}ms ease-out`;
+    target.style.opacity = "0";
+  });
+}
+
+function addTreePattern(map: MapLibreMap) {
+  if (map.hasImage(TREE_PATTERN)) return;
+  const pixelRatio = window.devicePixelRatio >= 2 ? 2 : 1;
+  map.addImage(TREE_PATTERN, treePattern({ scale: pixelRatio }), { pixelRatio });
+}
+
+function setTrails(map: MapLibreMap, features: ResortFeatures | null) {
+  // The clearings are structurally GeoJSON; MapLibre types it with @types/geojson.
+  const data = trailClearings(features) as unknown as Parameters<GeoJSONSource["setData"]>[0];
+  map.getSource<GeoJSONSource>(SOURCE.trails)?.setData(data);
+}
 
 function setOutlineOpacity(map: MapLibreMap, fade: number) {
   OUTLINE_LAYERS.forEach((id, i) => {
@@ -167,7 +210,8 @@ function setOutline(map: MapLibreMap, outline: FeatureCollection<unknown> | null
  * comes down to a mountain. Opens on `pose`, and the crosshair returns to it; moves between views go through the
  * handle's `travel`. Drag to pan, right-drag (or Ctrl+drag, two fingers) to rotate and pitch, scroll to zoom.
  * Runs and lifts draw on the terrain when `features` is given; hover and click report back by feature. With
- * `markers`, every resort shows as a point on the globe.
+ * `markers`, every resort shows as a point on the globe. `viewMode` swaps the satellite for a wireframe or a painted
+ * trail map on the same camera.
  */
 export function MountainMap({
   pose,
@@ -181,6 +225,8 @@ export function MountainMap({
   onPoseChange,
   markers,
   initialReveal = RESORT_REVEAL,
+  viewMode = DEFAULT_VIEW_MODE,
+  onViewModeChange,
   showControls = true,
   padding,
   ref,
@@ -208,6 +254,10 @@ export function MountainMap({
   markers?: GlobeMarkersConfig;
   /** Terrain, overlay, and marker fades the map opens with. Moves change them afterwards. */
   initialReveal?: Reveal;
+  /** The look to draw. Changing it crossfades in place, keeping the camera, selection, and hover. */
+  viewMode?: ViewMode;
+  /** Fires when the handle's setViewMode asks for a look. */
+  onViewModeChange?: (mode: ViewMode) => void;
   showControls?: boolean;
   /** Pixels of HUD covering each edge; poses center in the rest of the view. */
   padding?: Partial<PaddingOptions>;
@@ -227,7 +277,12 @@ export function MountainMap({
   const revealRef = useRef<Reveal>(initialReveal);
   const needleRef = useRef<HTMLSpanElement>(null);
   const headingRef = useRef<HTMLSpanElement>(null);
+  const fadeRef = useRef<HTMLCanvasElement>(null);
   const framesRef = useRef(0);
+  /** The look MapLibre and deck.gl are drawing, which trails `viewMode` until the old frame is captured. */
+  const appliedMode = useRef<ViewMode>(viewMode);
+  const fadePending = useRef(false);
+  const appliedTrails = useRef<ResortFeatures | null | undefined>(undefined);
 
   const key = poseKey(pose);
   const latest = useRef({
@@ -240,6 +295,8 @@ export function MountainMap({
     onFeatureClick,
     onPoseChange,
     markers,
+    viewMode,
+    onViewModeChange,
     padding,
     exaggeration: TERRAIN_EXAGGERATION,
   });
@@ -263,6 +320,8 @@ export function MountainMap({
       onFeatureClick,
       onPoseChange,
       markers,
+      viewMode,
+      onViewModeChange,
       padding,
       exaggeration,
     };
@@ -293,12 +352,17 @@ export function MountainMap({
   const applyDynamic = useCallback(
     (map: MapLibreMap) => {
       if (!styleReady.current) return;
-      const { sun: s, outline: o } = latest.current;
-      map.setSky(skyForSun(s));
+      const { sun: s, outline: o, scene } = latest.current;
+      const mode = appliedMode.current;
+      map.setSky(skyFor(mode, s));
       map.setLight(lightForSun(s));
+      map.setPaintProperty(LAYER.background, "background-color", backgroundFor(mode));
+      for (const [id, visibility] of modeVisibility(mode)) {
+        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", visibility);
+      }
       for (const [prop, value] of paintEntries(imageryPaint(s)))
         map.setPaintProperty(LAYER.imagery, prop, value);
-      for (const [prop, value] of paintEntries(hillshadePaint(s)))
+      for (const [prop, value] of paintEntries(hillshadeFor(mode, s)))
         map.setPaintProperty(LAYER.hillshade, prop, value);
       applyTerrain(map);
       if (appliedOutline.current !== o) {
@@ -306,8 +370,46 @@ export function MountainMap({
         setOutlineOpacity(map, revealRef.current.overlay);
         appliedOutline.current = o;
       }
+      if (appliedTrails.current !== scene.features) {
+        setTrails(map, scene.features);
+        appliedTrails.current = scene.features;
+      }
     },
     [applyTerrain],
+  );
+
+  /**
+   * Brings the drawn look in line with `viewMode`. Animated, the frame on screen is captured first and faded out over
+   * the new look, so every layer (sky, imagery, deck.gl) crossfades together without rebuilding anything.
+   */
+  const syncViewMode = useCallback(
+    (map: MapLibreMap, animate: boolean) => {
+      const commit = () => {
+        const mode = latest.current.viewMode;
+        if (appliedMode.current === mode) return false;
+        appliedMode.current = mode;
+        applyDynamic(map);
+        overlayRef.current?.setMode(mode);
+        return true;
+      };
+      const fade = fadeRef.current;
+      if (!animate || !fade || !styleReady.current) {
+        commit();
+        return;
+      }
+      // A capture is already waiting on the next frame, and it commits whatever mode is latest by then.
+      if (fadePending.current) return;
+      if (appliedMode.current === latest.current.viewMode) return;
+      fadePending.current = true;
+      map.once("render", () => {
+        fadePending.current = false;
+        snapshotFrame(map, fade);
+        if (commit()) fadeOut(fade);
+        else fade.style.opacity = "0";
+      });
+      map.triggerRepaint();
+    },
+    [applyDynamic],
   );
 
   const syncCompass = useCallback((map: MapLibreMap) => {
@@ -324,6 +426,9 @@ export function MountainMap({
     resumeFrom.current = null;
 
     setWorkerUrl(`/maplibre-gl-worker.mjs?v=${getVersion()}`);
+    appliedMode.current = initial.viewMode;
+    fadePending.current = false;
+    appliedTrails.current = undefined;
     let map: MapLibreMap;
     try {
       map = new MapLibreMap({
@@ -332,6 +437,8 @@ export function MountainMap({
           providers,
           sun: initial.sun,
           exaggeration: initial.exaggeration * revealRef.current.terrain,
+          mode: initial.viewMode,
+          contourTiles: contourTileUrl(providers.terrain),
         }),
         center: start.center,
         zoom: start.zoom,
@@ -353,14 +460,20 @@ export function MountainMap({
     map.on("style.load", () => {
       styleReady.current = true;
       appliedOutline.current = undefined;
+      appliedTrails.current = undefined;
       applyDynamic(map);
+      syncViewMode(map, false);
+    });
+    map.setMissingStyleImageResolver((id) => {
+      if (id === TREE_PATTERN) addTreePattern(map);
     });
     map.on("load", () => setStatus("ready"));
-    const overlay = new FeatureOverlay(map, SOURCE.terrain, {
+    const overlay = new FeatureOverlay(map, SOURCE.terrain, providers.terrain, {
       onHover: (hover) => latest.current.onFeatureHover?.(hover),
       onClick: (feature) => latest.current.onFeatureClick?.(feature),
     });
     overlay.setOpacity(revealRef.current.overlay);
+    overlay.setMode(appliedMode.current);
     overlay.setScene(latest.current.scene);
     overlayRef.current = overlay;
     const markerConfig = initial.markers;
@@ -432,7 +545,7 @@ export function MountainMap({
     syncCompass(map);
 
     return teardown;
-  }, [applyDynamic, applyReveal, syncCompass, generation]);
+  }, [applyDynamic, applyReveal, syncCompass, syncViewMode, generation]);
 
   const flyTo = useCallback((target: CameraPose, opts: FlyToOptions = {}) => {
     const map = mapRef.current;
@@ -459,7 +572,12 @@ export function MountainMap({
   useEffect(() => {
     const map = mapRef.current;
     if (map) applyDynamic(map);
-  }, [sun, outline, exaggeration, applyDynamic]);
+  }, [sun, outline, features, exaggeration, applyDynamic]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map) syncViewMode(map, !prefersReducedMotion());
+  }, [viewMode, syncViewMode]);
 
   useEffect(() => {
     overlayRef.current?.setScene(latest.current.scene);
@@ -495,6 +613,8 @@ export function MountainMap({
         void prefetchUrls(urls, { signal: controller.signal });
         return () => controller.abort();
       },
+      setViewMode: (mode) => latest.current.onViewModeChange?.(mode),
+      getViewMode: () => latest.current.viewMode,
     }),
     [flyTo, syncPadding],
   );
@@ -521,6 +641,11 @@ export function MountainMap({
         aria-roledescription="3D map"
         // maplibre-gl.css (unlayered) forces position: relative on this element, so size it without inset.
         className="h-full w-full"
+      />
+      <canvas
+        ref={fadeRef}
+        aria-hidden
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
       />
       <MapStatusOverlay
         status={status}

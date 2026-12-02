@@ -22,6 +22,8 @@ pnpm dev
 
 Then open http://localhost:3000. No environment variables are needed: the 3D map runs on Esri World Imagery and AWS Terrain Tiles without keys. See [`.env.example`](.env.example) for optional imagery and terrain providers and the keys later milestones use.
 
+A resort page draws the mountain in three looks, picked from the pill at the top right or with the keys 1, 2, and 3, and kept in the URL as `?view=wireframe` or `?view=alpine` (Tactical, the satellite look, has no parameter). Wireframe meshes the same AWS terrain tiles and draws contours from them with maplibre-contour. Alpine Art paints forests from OpenFreeMap's keyless OpenStreetMap landcover tiles.
+
 In development, the sliders button under the compass on a resort page opens a map panel with a terrain exaggeration slider, an FPS readout, and the live camera pose.
 
 ## Scripts
