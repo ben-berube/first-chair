@@ -36,6 +36,15 @@ const link = (href: string, text: string) =>
 const MAPBOX_ATTRIBUTION = `© ${link("https://www.mapbox.com/about/maps/", "Mapbox")} © ${link("https://www.openstreetmap.org/copyright", "OpenStreetMap")}`;
 const MAPTILER_ATTRIBUTION = `© ${link("https://www.maptiler.com/copyright/", "MapTiler")} © ${link("https://www.openstreetmap.org/copyright", "OpenStreetMap contributors")}`;
 
+/**
+ * OpenStreetMap vector tiles from OpenFreeMap, keyless and global, for the alpine look's forest. Its `landcover`
+ * layer has class `wood` for both `natural=wood` and `landuse=forest`.
+ */
+export const LANDCOVER_TILES = {
+  url: "https://tiles.openfreemap.org/planet",
+  attribution: `${link("https://openfreemap.org", "OpenFreeMap")} © ${link("https://www.openmaptiles.org/", "OpenMapTiles")} Data from ${link("https://www.openstreetmap.org/copyright", "OpenStreetMap")}`,
+} as const;
+
 /** Reads the public env vars. Each must be a literal `process.env.NEXT_PUBLIC_*` access so Next inlines it. */
 export function mapProviderEnv(): MapProviderEnv {
   return {

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { CommandPaletteTrigger } from "@/components/command-palette";
 import { ResortRail } from "@/components/map/resort-rail";
 import { TravelLink } from "@/components/map/travel-link";
+import { ViewModeSwitcher } from "@/components/map/view-mode-switcher";
 import { ShellPlaceholder } from "@/components/shell-placeholder";
 import { TierBadge } from "@/components/tier-badge";
 import { regionLabel } from "@/lib/resorts";
@@ -51,6 +52,7 @@ export default async function ResortPage({ params }: PageProps<"/r/[slug]">) {
           </div>
         </div>
         <div className="pointer-events-auto flex items-center gap-2">
+          <ViewModeSwitcher />
           <CommandPaletteTrigger className="hud-glass" />
           <section aria-label="Jarvis" className="hud-glass h-9 w-28 rounded-md p-1">
             <ShellPlaceholder label="Jarvis" className="p-0" />

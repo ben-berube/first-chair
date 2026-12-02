@@ -1,13 +1,17 @@
-import type { PickingInfo } from "@deck.gl/core";
+import type { Layer, PickingInfo } from "@deck.gl/core";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import type { Map as MapLibreMap, MapSourceDataEvent } from "maplibre-gl";
 
 import { drapeScene, type DrapedLabel, type DrapedScene } from "./drape";
 import { buildFeatureLayers, candidateLabels, pickedFeature } from "./feature-layers";
+import { FEATURE_PALETTE } from "./feature-style";
 import { declutterLabels } from "./labels";
 import type { LayerKey } from "./layer-state";
+import type { DemTileSource } from "./providers";
 import type { ResortFeature, ResortFeatures } from "./resort-features";
 import { MERCATOR_FROM_ZOOM } from "./style";
+import { DEFAULT_VIEW_MODE, type ViewMode } from "./view-mode";
+import { wireframeTerrainLayer } from "./wireframe-terrain";
 
 export type FeatureHover = { feature: ResortFeature; x: number; y: number };
 
@@ -58,13 +62,14 @@ function reportMercatorToDeck(map: MapLibreMap) {
 }
 
 /**
- * Runs and lifts drawn by deck.gl inside MapLibre's render loop. deck.gl's TerrainExtension only drapes over its own
- * TerrainLayer, so instead every vertex is placed on MapLibre's raster-dem surface as drawn, and placed again as
- * finer terrain tiles load or the exaggeration changes.
+ * Runs and lifts drawn by deck.gl inside MapLibre's render loop, over the wireframe mesh in that view mode. deck.gl's
+ * TerrainExtension only drapes over its own TerrainLayer, so instead every vertex is placed on MapLibre's raster-dem
+ * surface as drawn, and placed again as finer terrain tiles load or the exaggeration changes.
  */
 export class FeatureOverlay {
   private readonly overlay: MapboxOverlay;
   private scene: FeatureScene = { features: null, hidden: new Set(), selectedId: null };
+  private mode: ViewMode = DEFAULT_VIEW_MODE;
   private draped: DrapedScene | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private hoveredId: string | null = null;
@@ -77,6 +82,7 @@ export class FeatureOverlay {
   constructor(
     private readonly map: MapLibreMap,
     private readonly terrainSourceId: string,
+    private readonly dem: DemTileSource,
     private readonly handlers: FeatureOverlayHandlers,
   ) {
     provideLegacyTransform(map);
@@ -96,6 +102,7 @@ export class FeatureOverlay {
     map.on("move", this.recordCenterElevation);
     map.on("render", this.syncPickingCamera);
     map.on("zoom", this.trackFlatness);
+    map.on("terrain", this.renderMesh);
   }
 
   setScene(next: FeatureScene) {
@@ -108,6 +115,13 @@ export class FeatureOverlay {
     } else if (next.hidden !== prev.hidden || next.selectedId !== prev.selectedId) {
       this.render();
     }
+  }
+
+  /** Recolors runs and lifts for `mode`, and draws the terrain mesh under them in wireframe. */
+  setMode(mode: ViewMode) {
+    if (mode === this.mode) return;
+    this.mode = mode;
+    this.render({ relabel: false });
   }
 
   /** Fades runs, lifts, and labels together. Nothing is drawn at 0, so a hidden overlay costs no frame time. */
@@ -134,6 +148,7 @@ export class FeatureOverlay {
     this.map.off("move", this.recordCenterElevation);
     this.map.off("render", this.syncPickingCamera);
     this.map.off("zoom", this.trackFlatness);
+    this.map.off("terrain", this.renderMesh);
     this.map.removeControl(this.overlay);
   }
 
@@ -176,48 +191,59 @@ export class FeatureOverlay {
 
   private redrape() {
     clearTimeout(this.timer);
-    const { features } = this.scene;
     if (this.removed) return;
-    if (!features) {
-      this.draped = null;
-      this.overlay.setProps({ layers: [] });
-      return;
-    }
+    const { features } = this.scene;
     const map = this.map;
     const exaggeration = map.getTerrain()?.exaggeration ?? 1;
-    this.draped = drapeScene(
-      features,
-      (lng, lat) => map.queryTerrainElevation([lng, lat]),
-      exaggeration,
-    );
+    this.draped = features
+      ? drapeScene(features, (lng, lat) => map.queryTerrainElevation([lng, lat]), exaggeration)
+      : null;
     this.render();
   }
 
+  /** The mesh is built at the terrain's exaggeration, so it follows the terrain when that changes. */
+  private renderMesh = () => {
+    if (this.mode === "wireframe") this.render({ relabel: false });
+  };
+
   /** `relabel: false` reuses the last decluttered labels, for per-frame opacity changes. */
   private render({ relabel = true }: { relabel?: boolean } = {}) {
-    if (this.removed || !this.draped) return;
+    if (this.removed) return;
     if (!this.visible()) {
       this.overlay.setProps({ layers: [] });
       return;
     }
-    const { hidden, selectedId } = this.scene;
     const map = this.map;
-    if (relabel) {
-      const canvas = map.getCanvas();
-      this.labels = declutterLabels(
-        candidateLabels(this.draped, hidden),
-        ({ position: [lng, lat] }) => map.project([lng, lat]),
-        { width: canvas.clientWidth, height: canvas.clientHeight },
+    const layers: Layer[] = [];
+    if (this.mode === "wireframe") {
+      layers.push(
+        wireframeTerrainLayer(this.dem, {
+          exaggeration: map.getTerrain()?.exaggeration ?? 1,
+          opacity: this.opacity,
+        }),
       );
     }
-    this.overlay.setProps({
-      layers: buildFeatureLayers(this.draped, {
-        hidden,
-        selectedId,
-        labels: this.labels,
-        opacity: this.opacity,
-      }),
-    });
+    if (this.draped) {
+      const { hidden, selectedId } = this.scene;
+      if (relabel) {
+        const canvas = map.getCanvas();
+        this.labels = declutterLabels(
+          candidateLabels(this.draped, hidden),
+          ({ position: [lng, lat] }) => map.project([lng, lat]),
+          { width: canvas.clientWidth, height: canvas.clientHeight },
+        );
+      }
+      layers.push(
+        ...buildFeatureLayers(this.draped, {
+          hidden,
+          selectedId,
+          labels: this.labels,
+          opacity: this.opacity,
+          palette: FEATURE_PALETTE[this.mode],
+        }),
+      );
+    }
+    this.overlay.setProps({ layers });
   }
 
   private handleHover(info: PickingInfo) {
