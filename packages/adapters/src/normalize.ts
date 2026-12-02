@@ -42,6 +42,11 @@ export function numberToWords(n: number): string {
   return rest ? `${head} ${numberToWords(rest)}` : head;
 }
 
+/** Inches to centimeters, to one decimal place. Every snow field in the contract is centimeters. */
+export function inchesToCm(inches: number): number {
+  return Math.round(inches * 25.4) / 10;
+}
+
 const has = (text: string, patterns: readonly RegExp[]) => patterns.some((p) => p.test(text));
 
 /** Maps a feed's lift status word ("Open", "Wind Hold", "Expected 10am") onto the contract. */

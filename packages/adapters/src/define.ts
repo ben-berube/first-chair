@@ -24,8 +24,21 @@ export type AdapterContext = {
   signal?: AbortSignal;
 };
 
-/** The one upstream request a source adapter makes. `pnpm adapters:record` saves its raw response. */
-export type AdapterSource = { url: string; format: "json" | "html" };
+/**
+ * The upstream request a source adapter makes: one URL, or several JSON URLs fetched in parallel
+ * and handed to `parse` as one object keyed by name. `pnpm adapters:record` saves the raw responses.
+ */
+export type AdapterSource =
+  | { url: string; format: "json" | "html" }
+  | { urls: Readonly<Record<string, string>>; format: "json" };
+
+const copySource = (source: AdapterSource): AdapterSource =>
+  "urls" in source ? { ...source, urls: { ...source.urls } } : { ...source };
+
+/** Every URL a source requests, keyed by name. A single-URL source is named `body`. */
+export function sourceUrls(source: AdapterSource): Record<string, string> {
+  return "urls" in source ? { ...source.urls } : { body: source.url };
+}
 
 export interface ResortAdapter {
   readonly slug: string;
@@ -69,19 +82,30 @@ export type JsonAdapterDefinition<T> = BaseDefinition & {
   parse(body: T, ctx: AdapterContext): MaybePromise<ParsedStatus>;
 };
 
+/** For feeds split across several JSON endpoints, such as lifts and trails in one and snow in another. */
+export type MultiJsonAdapterDefinition<T> = BaseDefinition & {
+  source: { urls: Readonly<Record<string, string>>; format: "json" };
+  /** Optional Zod schema for the object of bodies keyed by the names in `source.urls`. */
+  schema?: z.ZodType<T>;
+  parse(bodies: T, ctx: AdapterContext): MaybePromise<ParsedStatus>;
+};
+
 export type HtmlAdapterDefinition = BaseDefinition & {
   source: { url: string; format: "html" };
   parse($: CheerioAPI, ctx: AdapterContext): MaybePromise<ParsedStatus>;
 };
 
-/** For feeds that need more than one request. These don't get `pnpm adapters:record`. */
+/** For feeds that need requests a `source` can't describe. These don't get `pnpm adapters:record`. */
 export type CustomAdapterDefinition = BaseDefinition & {
   source?: undefined;
   fetchStatus(ctx: AdapterContext): MaybePromise<ParsedStatus>;
 };
 
 type AdapterDefinition =
-  JsonAdapterDefinition<unknown> | HtmlAdapterDefinition | CustomAdapterDefinition;
+  | JsonAdapterDefinition<unknown>
+  | MultiJsonAdapterDefinition<unknown>
+  | HtmlAdapterDefinition
+  | CustomAdapterDefinition;
 
 export type ValidationStage = "upstream" | "output" | "cameras";
 
@@ -156,27 +180,39 @@ function validateCameras(slug: string, cameras: unknown): Camera[] {
 }
 
 /**
- * The one way to write an adapter. Give it a `source` and a `parse` (JSON or HTML), or a
- * `fetchStatus` for multi-request feeds. The returned adapter checks the upstream body against
+ * The one way to write an adapter. Give it a `source` and a `parse` (JSON, several JSON URLs, or
+ * HTML), or a `fetchStatus` for anything else. The returned adapter checks the upstream body against
  * `schema` when given and always checks its output against the contract, so a resort that changes
  * its feed fails loudly with the path of the field that broke instead of writing bad rows.
  */
 export function defineAdapter<T = unknown>(definition: JsonAdapterDefinition<T>): ResortAdapter;
+export function defineAdapter<T = unknown>(
+  definition: MultiJsonAdapterDefinition<T>,
+): ResortAdapter;
 export function defineAdapter(definition: HtmlAdapterDefinition): ResortAdapter;
 export function defineAdapter(definition: CustomAdapterDefinition): ResortAdapter;
 export function defineAdapter(definition: AdapterDefinition): ResortAdapter {
   const { slug } = definition;
   if (!SLUG.test(slug)) throw new Error(`adapter slug ${JSON.stringify(slug)} must be kebab-case`);
 
+  async function fetchBody(ctx: AdapterContext, source: AdapterSource): Promise<unknown> {
+    if (!("urls" in source)) return ctx.fetchJson(source.url, { signal: ctx.signal });
+    const entries = await Promise.all(
+      Object.entries(source.urls).map(
+        async ([name, url]) => [name, await ctx.fetchJson(url, { signal: ctx.signal })] as const,
+      ),
+    );
+    return Object.fromEntries(entries);
+  }
+
   async function load(ctx: AdapterContext): Promise<ParsedStatus> {
     if (!definition.source) return definition.fetchStatus(ctx);
-    const { url } = definition.source;
     if (definition.source.format === "html") {
-      const html = await ctx.fetchHtml(url, { signal: ctx.signal });
+      const html = await ctx.fetchHtml(definition.source.url, { signal: ctx.signal });
       return (definition as HtmlAdapterDefinition).parse(loadHtml(html), ctx);
     }
-    const json = definition as JsonAdapterDefinition<unknown>;
-    const body = await ctx.fetchJson(url, { signal: ctx.signal });
+    const json = definition as JsonAdapterDefinition<unknown> | MultiJsonAdapterDefinition<unknown>;
+    const body = await fetchBody(ctx, definition.source);
     if (!json.schema) return json.parse(body, ctx);
     const checked = json.schema.safeParse(body);
     if (!checked.success) throw new AdapterValidationError(slug, "upstream", checked.error);
@@ -187,7 +223,7 @@ export function defineAdapter(definition: AdapterDefinition): ResortAdapter {
   return {
     slug,
     coverage: "live",
-    ...(definition.source ? { source: { ...definition.source } } : {}),
+    ...(definition.source ? { source: copySource(definition.source) } : {}),
     async fetchStatus(ctx) {
       const fetchedAt = ctx.now();
       return validateStatus(slug, await load(ctx), fetchedAt);
