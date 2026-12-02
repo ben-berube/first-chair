@@ -2,6 +2,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FeatureSnapshotSchema, type FeatureSnapshot } from "@firstchair/geo";
+
 import type { AdapterContext, AdapterSource, ResortAdapter } from "./define.ts";
 import { http as defaultHttp, type HttpClient } from "./http.ts";
 import type { StatusResult } from "./schema.ts";
@@ -42,6 +44,45 @@ export function latestFixture(slug: string, dir: string = FIXTURES_DIR): string 
 function fixtureNow(path: string): Date {
   const date = FIXTURE_NAME.exec(basename(path))?.[1];
   return date ? new Date(`${date}T12:00:00.000Z`) : new Date(0);
+}
+
+/** OpenSkiData lifts and runs for a resort, as `FeatureSnapshot`, next to its feed fixtures. */
+export function featureFixturePath(slug: string, dir: string = FIXTURES_DIR): string {
+  return join(dir, slug, "openskidata.json");
+}
+
+export function readFeatureFixture(
+  slug: string,
+  dir: string = FIXTURES_DIR,
+): FeatureSnapshot | undefined {
+  const path = featureFixturePath(slug, dir);
+  if (!existsSync(path)) return undefined;
+  return FeatureSnapshotSchema.parse(JSON.parse(readFileSync(path, "utf8")));
+}
+
+/** One feature per line, so a new OpenSkiData build diffs by feature. */
+export function writeFeatureFixture(
+  slug: string,
+  snapshot: FeatureSnapshot,
+  dir: string = FIXTURES_DIR,
+): string {
+  const path = featureFixturePath(slug, dir);
+  const list = (features: FeatureSnapshot["lifts"]) =>
+    features.length
+      ? `[\n${features.map((f) => `    ${JSON.stringify({ id: f.id, name: f.name, status: f.status })}`).join(",\n")}\n  ]`
+      : "[]";
+  const body = [
+    "{",
+    `  "build": ${JSON.stringify(snapshot.build)},`,
+    `  "attribution": ${JSON.stringify(snapshot.attribution)},`,
+    `  "lifts": ${list(snapshot.lifts)},`,
+    `  "trails": ${list(snapshot.trails)}`,
+    "}",
+    "",
+  ].join("\n");
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, body);
+  return path;
 }
 
 export type FixtureOptions = {

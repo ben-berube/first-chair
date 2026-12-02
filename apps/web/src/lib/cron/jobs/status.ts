@@ -15,8 +15,10 @@ import {
   type Database,
   type NewAdapterRun,
 } from "@firstchair/db";
+import type { StatusMatches } from "@firstchair/geo";
 import { getResort } from "@firstchair/resorts";
 
+import { featureIndexSource, matchResult, type FeatureIndexSource } from "@/lib/status/features";
 import { toSnapshotRows } from "@/lib/status/snapshots";
 import type { CronJob } from "../types";
 
@@ -26,6 +28,8 @@ export type StatusJobOptions = {
   http?: Pick<HttpClient, "fetchJson" | "fetchHtml">;
   now?: () => Date;
   timeoutMs?: number;
+  /** OpenSkiData features to match names against, made once per run. Defaults to the published geo build. */
+  features?: () => FeatureIndexSource;
 };
 
 type AdapterRunOutcome = NewAdapterRun & { counts: AdapterCounts };
@@ -46,13 +50,16 @@ async function persistRun(db: Database | null, run: AdapterRunOutcome): Promise<
  * Runs every due adapter in parallel. Each one is isolated: a throw, bad data, a timeout, or a
  * failed snapshot write becomes that adapter's own failed `adapter_run` row and never fails the
  * batch. Due-ness comes from each adapter's last attempt in `adapter_run` and its resort's local
- * time, so the cron route can tick more often than any single resort is polled.
+ * time, so the cron route can tick more often than any single resort is polled. Before a snapshot
+ * write, lift and trail names are matched to OpenSkiData features; a missing geo build or a match
+ * error only leaves the feature columns null.
  */
 export function createStatusJob(options: StatusJobOptions = {}): CronJob {
   return async ({ db, job, startedAt }) => {
     const adapters = options.adapters ?? ADAPTERS;
     const http = options.http ?? defaultHttp;
     const now = options.now ?? (() => new Date());
+    let features: FeatureIndexSource | undefined;
 
     const lastRuns = new Map(
       db ? (await latestRunPerAdapter(db, job)).map((run) => [run.adapter, run.startedAt]) : [],
@@ -93,12 +100,20 @@ export function createStatusJob(options: StatusJobOptions = {}): CronJob {
         });
         let { ok, error } = outcome;
         if (outcome.ok && db) {
+          let matches: StatusMatches | null = null;
+          try {
+            features ??= (options.features ?? featureIndexSource)();
+            matches = await matchResult(adapter.slug, outcome.result, features);
+          } catch (err) {
+            console.error(`[cron:${job}] feature match failed for ${adapter.slug}`, err);
+          }
           try {
             await insertStatusSnapshots(
               db,
               toSnapshotRows(outcome.result, {
                 fetchedAt: outcome.finishedAt,
                 timezone: resort.timezone,
+                matches,
               }),
             );
           } catch (err) {

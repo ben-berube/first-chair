@@ -49,6 +49,17 @@ Matched `skiAreaIds`, `wikidataId`, and `osmIds` are written back to `packages/r
 
 **To fix a match by hand,** add the ski area's OpenStreetMap id (`relation/4642556`) or Wikidata id to the resort's `openSkiData` and rerun. Find ids by clicking the area on [openskimap.org](https://openskimap.org).
 
+## Matching feed names to lifts and runs
+
+`matchStatus(status, index, overrides)` joins a resort feed's lifts and trails to OpenSkiData lifts and runs (`src/feature-match.ts`). Feed lifts only match lifts, and feed trails only match runs. Features are keyed by `assignFeatureIds`, which is the same lowest-OpenStreetMap-id scheme the map draws them under (`way/48031627`), because OpenSkiData's own ids are content hashes that change every build. For each feed item, in order:
+
+1. **Override.** The resort's `overrides.json` entry for the item's `sourceId`, when at least one of its feature ids is in this build. An empty list means the item has no feature. An override whose ids have all left the build is reported as stale, and the item falls through to name matching.
+2. **Exact name.** Both sides normalized by `nameWords`: lowercase, accents and apostrophes dropped, numerals and ordinals spelled out, "(U)" and "(L)" read as upper and lower, "Hi" as "High", "EZ" as "Easy", and lift-kind words removed (lift, chair, express, quad, carpet, conveyor, tow, poma, "high speed", and so on). The words are then compared run together, so "Lift 6" is "Six", "Super Bee" is "SuperBee", and "Excelerator Express" is "Excelerator".
+3. **Token-set similarity** of at least `FUZZY_MATCH_THRESHOLD` (0.6): a weighted Dice score over shared words, allowing one typo in words of five letters or more. Generic words (upper, lower, run, trail, bowl, glade, gondola) count half, and at least one distinctive word must be shared. Only names no exact match took are candidates. A tie is accepted only when the feed name is contained in every tied name. When several feed names reach the same feature, the best-scoring ones keep it.
+4. Otherwise the item is unmatched.
+
+A matched name covers every feature of that name in the resort, so a trail mapped as several segments gets all of them (`featureIds`), with `featureId` the first. Proposed, planned, and abandoned features lose to an operating one of the same name. `nearestNames` and `unclaimedFeatures` feed the coverage report (`pnpm match:report`, in `packages/adapters`).
+
 ## Filtering runs and lifts
 
 A run or lift belongs to a resort when its `skiAreas` link names a matched ski area. About a sixth of runs have no link, often in-bounds expert terrain; those are kept when any vertex is inside a matched area outline or within 200 m of it. Runs keep downhill uses (`downhill`, `snow_park`, `connection`) unless `--uses` says otherwise.

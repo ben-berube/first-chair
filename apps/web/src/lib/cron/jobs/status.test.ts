@@ -187,6 +187,46 @@ describe("status cron job", () => {
     });
   });
 
+  it("stores matched OpenSkiData feature ids on the snapshot rows", async () => {
+    const features = vi.fn(
+      () => async (slug: string) =>
+        slug === "eldora"
+          ? null
+          : { lifts: [{ id: "way/1", name: "a", status: "operating" }], trails: [] },
+    );
+    await createStatusJob({
+      adapters: [working("copper-mountain"), working("eldora")],
+      http,
+      now: () => startedAt,
+      features,
+    })({ db: database, job: "status", startedAt });
+
+    expect(features).toHaveBeenCalledTimes(1);
+    const [copper, eldora] = db.insertStatusSnapshots.mock.calls.map(
+      ([, batch]) => batch as NewStatusSnapshots,
+    );
+    expect(copper?.lifts.map((l) => [l.sourceId, l.featureId, l.featureIds])).toEqual([
+      ["a", "way/1", ["way/1"]],
+      ["b", null, []],
+    ]);
+    expect(eldora?.lifts.every((l) => l.featureId === null && l.featureIds === null)).toBe(true);
+  });
+
+  it("still writes snapshots when feature matching fails", async () => {
+    const result = await createStatusJob({
+      adapters: [working("copper-mountain")],
+      http,
+      now: () => startedAt,
+      features: () => async () => {
+        throw new Error("blob store is down");
+      },
+    })({ db: database, job: "status", startedAt });
+
+    expect(result).toMatchObject({ counts: { ok: 1, failed: 0 } });
+    const [batch] = db.insertStatusSnapshots.mock.calls.map(([, b]) => b as NewStatusSnapshots);
+    expect(batch?.lifts.map((l) => l.featureId)).toEqual([null, null]);
+  });
+
   it("records adapters for unknown resorts as failures", async () => {
     await createStatusJob({ adapters: [working("not-a-resort")], http, now: () => startedAt })({
       db: database,

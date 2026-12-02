@@ -116,14 +116,34 @@ type AdapterContext = {
 - `fetchJson`, `fetchHtml`: a `FirstChair/…` User-Agent with a link to this repo, a 10-second timeout per attempt, one retry on network errors, timeouts, and 5xx (never on 4xx), and an in-memory ETag / Last-Modified cache that turns a 304 into the body already held. The scheduler passes these in through `ctx`.
 - `loadHtml(html)`: cheerio (slim build). HTML adapters get the loaded `$` directly in `parse`. `cleanText` collapses whitespace.
 - `localTimeToIso(wall, timezone)`: reads a feed timestamp with no offset, such as `"2026-12-01 05:00:00"`, in the resort's time zone. `localWeekday` gives the resort-local weekday for weekly hour tables. `inchesToCm` rounds to one decimal.
-- `normalizeName(name)`: lowercase, accents and punctuation dropped, "lift", "express", "chair", "quad" removed, numerals to words. `"American Eagle Express Lift"` → `"american eagle"`, `"Lift 6"` → `"six"`. Used to match feed names to OpenStreetMap lifts.
 
 ## Fixtures and tests
 
 Tests never touch the network. `runFixture(adapter, path)` answers the adapter's fetches with the fixture file and runs the same validation as a live fetch, with the fetch time pinned to noon UTC on the fixture's date. Re-record a fixture when the resort changes its feed, keep the old one if it still parses, and check both in.
 
+## Matching names to the map
+
+Feed names are joined to OpenSkiData lifts and runs by `matchStatus` in `@firstchair/geo`. The rules are in [`packages/geo/README.md`](../geo/README.md#matching-feed-names-to-lifts-and-runs). When the rules miss or pick the wrong feature, add an override in `overrides/<slug>.json` and register the file in `src/overrides.ts`:
+
+```json
+{
+  "lifts": {
+    "0bf6d9e1-9412-44e4-8924-6fc9803d48a2": {
+      "name": "Tubing Hill",
+      "featureIds": ["way/258694153"],
+      "note": "Why this feature: how you checked it."
+    }
+  },
+  "trails": {}
+}
+```
+
+Keys are the feed's `sourceId`. `name` is the feed's name, kept so the file reads on its own and checked by the tests. An empty `featureIds` marks an item with no feature, which stops the matcher from guessing one. Overrides always win over name matching.
+
+`pnpm match:report <slug>` prints lift and trail coverage, the unmatched items with the three nearest OpenSkiData names and their ids, every match with its method, stale overrides, and named features nothing matched. Without a slug it prints coverage for every adapter. By default it reads the latest feed fixture and OpenSkiData from `packages/geo/data` (a local ingest run with `--no-upload`), falling back to the committed `fixtures/<slug>/openskidata.json`. `--live` fetches the feed, `--manifest <url>` reads a published geo build, and `--save` rewrites `openskidata.json` from whichever build it read. `src/coverage.test.ts` holds the Colorado resorts to every lift matched (Steamboat's two known gaps excepted) and at least 85% of trails, and checks that every override still names a real feed item and feature.
+
 ## Scheduling and staleness
 
-The `status` cron job in `apps/web` runs every due registered adapter in parallel. Each one is isolated: a throw, a validation error, a 25-second timeout, or a failed database write becomes that adapter's own `adapter_run` row (`job = "status"`, `adapter = <slug>`, with duration, counts, and error text) and never fails the batch. Successful fetches are appended to the snapshot tables, every row of one fetch sharing `fetched_at`.
+The `status` cron job in `apps/web` runs every due registered adapter in parallel. Each one is isolated: a throw, a validation error, a 25-second timeout, or a failed database write becomes that adapter's own `adapter_run` row (`job = "status"`, `adapter = <slug>`, with duration, counts, and error text) and never fails the batch. Successful fetches are appended to the snapshot tables, every row of one fetch sharing `fetched_at`. Before the write, names are matched against the published geo build (`NEXT_PUBLIC_GEO_MANIFEST_URL`) and each row stores `feature_id` and `feature_ids`. Both stay null when no build is published or matching fails, and the write goes ahead.
 
 An adapter is due every 10 minutes between 06:00 and 18:00 resort local time and hourly otherwise, counted from its last attempt whether it succeeded or not, so a broken feed is not hammered. Data is stale when its newest `observedAt` is more than 30 minutes old during those hours; outside them nothing is stale. The rules live in `src/schedule.ts`.

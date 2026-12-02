@@ -13,9 +13,11 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "record": "node scripts/record.ts"
+    "record": "node scripts/record.ts",
+    "match:report": "node scripts/match-report.ts"
   },
   "dependencies": {
+    "@firstchair/geo": "workspace:*",
     "cheerio": "^1.2.0",
     "zod": "^4.6.7"
   },

@@ -16,7 +16,8 @@
     "db:generate": "pnpm --filter @firstchair/db db:generate",
     "db:migrate": "pnpm --filter @firstchair/db db:migrate",
     "db:studio": "pnpm --filter @firstchair/db db:studio",
-    "adapters:record": "pnpm --filter @firstchair/adapters record"
+    "adapters:record": "pnpm --filter @firstchair/adapters record",
+    "match:report": "pnpm --filter @firstchair/adapters --silent match:report"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

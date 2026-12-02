@@ -43,10 +43,12 @@ function snapshots(observedMinutesAgo: number): StatusSnapshots {
   const observedAt = minutesAgo(observedMinutesAgo);
   const fetchedAt = minutesAgo(2);
   const base = { id: 1, resortSlug: "copper-mountain", observedAt, fetchedAt, stale: false };
+  const unmatched = { featureId: null, featureIds: null };
   return {
     lifts: [
       {
         ...base,
+        ...unmatched,
         sourceId: "eagle",
         name: "American Eagle",
         status: "open",
@@ -57,6 +59,7 @@ function snapshots(observedMinutesAgo: number): StatusSnapshots {
       },
       {
         ...base,
+        ...unmatched,
         id: 2,
         sourceId: "super-bee",
         name: "Super Bee",
@@ -70,6 +73,7 @@ function snapshots(observedMinutesAgo: number): StatusSnapshots {
     trails: [
       {
         ...base,
+        ...unmatched,
         sourceId: "bouncer",
         name: "Bouncer",
         status: "groomed",
