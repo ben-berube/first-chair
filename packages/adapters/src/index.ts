@@ -32,14 +32,7 @@ export {
   type RequestOptions,
 } from "./http.ts";
 export { cleanText, loadHtml, type CheerioAPI } from "./html.ts";
-export {
-  inchesToCm,
-  normalizeName,
-  numberToWords,
-  toDifficulty,
-  toLiftStatus,
-  toTrailStatus,
-} from "./normalize.ts";
+export { inchesToCm, toDifficulty, toLiftStatus, toTrailStatus } from "./normalize.ts";
 export {
   DUE_TOLERANCE_MS,
   isDue,
@@ -62,4 +55,5 @@ export {
   type RunAdapterOptions,
 } from "./runner.ts";
 export { localTimeToIso, localWeekday } from "./time.ts";
+export { OVERRIDE_SLUGS, overridesFor } from "./overrides.ts";
 export { ADAPTERS, getAdapter, hasAdapter, nullAdapter } from "./registry.ts";

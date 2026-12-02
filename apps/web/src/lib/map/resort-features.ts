@@ -1,10 +1,11 @@
-import type {
-  FeatureCollection,
-  Geometry,
-  Position,
-  SlimLiftProperties,
-  SlimRunProperties,
-  SlimSkiAreaProperties,
+import {
+  assignFeatureIds,
+  type FeatureCollection,
+  type Geometry,
+  type Position,
+  type SlimLiftProperties,
+  type SlimRunProperties,
+  type SlimSkiAreaProperties,
 } from "@firstchair/geo";
 
 /** Trail-map difficulty classes. `red` only appears under the European and Japanese conventions. */
@@ -39,8 +40,6 @@ export const LIFT_KIND_LABEL: Record<LiftKind, string> = {
   surface: "Surface lift",
   other: "Lift",
 };
-
-type Source = { type: string; id: string | number };
 
 export type ResortRun = {
   kind: "run";
@@ -131,45 +130,6 @@ export function geometryLines(geometry: Geometry): Position[][] {
       return unreachable;
     }
   }
-}
-
-/**
- * The feature's identity across OpenSkiData builds: its lowest OpenStreetMap source id, then a Skimap.org id, and
- * only failing both the build's content hash.
- */
-export function stableFeatureId(props: { id: string; sources?: readonly Source[] }): string {
-  const sources = props.sources ?? [];
-  const osm = sources
-    .filter((s) => s.type === "openstreetmap")
-    .map((s) => String(s.id))
-    .sort();
-  if (osm[0]) return osm[0];
-  const skimap = sources.find((s) => s.type === "skimap.org");
-  return skimap ? `skimap.org/${skimap.id}` : props.id;
-}
-
-/** Ids for a list of features; two that share a lowest source id fall back to all their source ids. */
-function assignIds<P extends { id: string; sources?: readonly Source[] }>(
-  props: readonly P[],
-): string[] {
-  const first = props.map(stableFeatureId);
-  const counts = new Map<string, number>();
-  for (const id of first) counts.set(id, (counts.get(id) ?? 0) + 1);
-  const taken = new Set<string>();
-  return first.map((id, i) => {
-    let out = id;
-    if (counts.get(id)! > 1) {
-      const all = (props[i]!.sources ?? []).map(
-        (s) => `${s.type === "openstreetmap" ? "" : `${s.type}/`}${s.id}`,
-      );
-      out = all.length > 1 ? all.sort().join("+") : id;
-    }
-    let n = 2;
-    const base = out;
-    while (taken.has(out)) out = `${base}~${n++}`;
-    taken.add(out);
-    return out;
-  });
 }
 
 export function runDifficulty(
@@ -322,8 +282,8 @@ export function buildResortFeatures(
 ): ResortFeatures {
   const runFeatures = files.runs?.features ?? [];
   const liftFeatures = files.lifts?.features ?? [];
-  const runIds = assignIds(runFeatures.map((f) => f.properties));
-  const liftIds = assignIds(liftFeatures.map((f) => f.properties));
+  const runIds = assignFeatureIds(runFeatures.map((f) => f.properties));
+  const liftIds = assignFeatureIds(liftFeatures.map((f) => f.properties));
   const runs = runFeatures
     .map((f, i) => normalizeRun(f, runIds[i]!))
     .filter((r): r is ResortRun => r !== null);

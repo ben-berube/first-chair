@@ -1,0 +1,56 @@
+{
+  "lifts": {
+    "0bf6d9e1-9412-44e4-8924-6fc9803d48a2": {
+      "name": "Tubing Hill",
+      "featureIds": ["way/258694153"],
+      "note": "Inferred from location: Stinger is the only conveyor at the East Village base, next to Super Bee. Not confirmed on a Copper map."
+    }
+  },
+  "trails": {
+    "f03a9a16-88c5-410e-8cea-bc88466bf21e": {
+      "name": "Slip Not",
+      "featureIds": ["way/463797966"],
+      "note": "Spelled \"Slip Knot\" in OpenStreetMap."
+    },
+    "26c4db35-0766-436e-982a-042634b510d0": {
+      "name": "Green Acres Progression Park",
+      "featureIds": ["way/1047147178", "way/1047147179", "way/1268061598", "way/87103620"],
+      "note": "Terrain park on Green Acres; OpenStreetMap maps only the trail."
+    },
+    "930108ac-bf79-4c78-8839-46cb738391f7": {
+      "name": "Superpipe on Main Vein",
+      "featureIds": ["way/1360139275", "way/87103615"],
+      "note": "Terrain park on Main Vein; OpenStreetMap maps only the trail."
+    },
+    "10943fb6-3775-4c23-893c-fae32c6abacb": {
+      "name": "Red's Backyard on Loverly Lane",
+      "featureIds": ["way/146991648"],
+      "note": "Terrain park on Loverly Lane; OpenStreetMap maps only the trail."
+    },
+    "4d189162-00ec-4113-bf69-bc270edcadef": {
+      "name": "Pipe Dream on Vein Glory",
+      "featureIds": ["way/146991644"],
+      "note": "Terrain park on Vein Glory; OpenStreetMap maps only the trail."
+    },
+    "b05c010d-2790-407a-b40f-47370d2df3a5": {
+      "name": "Family Cross on High Point",
+      "featureIds": ["way/908580281"],
+      "note": "OpenStreetMap maps the Family Cross course itself."
+    },
+    "dfa1b10a-2fa3-409f-b38c-4afa0490348c": {
+      "name": "Peace Park on American Flyer Trail",
+      "featureIds": ["way/146976143"],
+      "note": "Terrain park on American Flyer; OpenStreetMap maps only the trail."
+    },
+    "93dca105-16b0-40f9-b940-710e4f506318": {
+      "name": "Koko's Progression Park on Roundabout",
+      "featureIds": ["way/146991649"],
+      "note": "Terrain park on Roundabout; OpenStreetMap maps only the trail."
+    },
+    "c53b5138-55ed-4e63-a143-fb4a2f38d1b1": {
+      "name": "Miner’s Progression Park on Roundabout",
+      "featureIds": ["way/146991649"],
+      "note": "Terrain park on Roundabout; OpenStreetMap maps only the trail."
+    }
+  }
+}

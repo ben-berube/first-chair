@@ -50,6 +50,10 @@ export const liftStatusSnapshot = pgTable(
     zone: text("zone"),
     waitMinutes: integer("wait_minutes"),
     hours: text("hours"),
+    /** Matched OpenSkiData feature (`way/123`); null when the name matched nothing or no geo build was loaded. */
+    featureId: text("feature_id"),
+    /** Every feature the item covers, since one trail is often several mapped segments. Null when no geo build was loaded. */
+    featureIds: text("feature_ids").array(),
     ...observation(),
   },
   (t) => [
@@ -70,6 +74,10 @@ export const trailStatusSnapshot = pgTable(
     zone: text("zone"),
     difficulty: trailDifficulty("difficulty"),
     groomed: boolean("groomed"),
+    /** Matched OpenSkiData feature (`way/123`); null when the name matched nothing or no geo build was loaded. */
+    featureId: text("feature_id"),
+    /** Every feature the item covers, since one trail is often several mapped segments. Null when no geo build was loaded. */
+    featureIds: text("feature_ids").array(),
     ...observation(),
   },
   (t) => [

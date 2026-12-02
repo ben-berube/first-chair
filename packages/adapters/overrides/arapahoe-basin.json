@@ -1,0 +1,48 @@
+{
+  "trails": {
+    "6281": {
+      "name": "North Fork",
+      "featureIds": ["way/1216124772"],
+      "note": "Spelled \"Noth Fork\" in OpenStreetMap."
+    },
+    "6382": {
+      "name": "SG 1",
+      "featureIds": ["way/1213733501"],
+      "note": "The feed abbreviates Steep Gully."
+    },
+    "6383": {
+      "name": "SG 2",
+      "featureIds": ["way/1213733502"],
+      "note": "The feed abbreviates Steep Gully."
+    },
+    "6384": {
+      "name": "SG 3",
+      "featureIds": ["way/1213733503"],
+      "note": "The feed abbreviates Steep Gully."
+    },
+    "6385": {
+      "name": "SG 4",
+      "featureIds": ["way/1213733504"],
+      "note": "The feed abbreviates Steep Gully."
+    },
+    "6386": {
+      "name": "SG 5",
+      "featureIds": ["way/1213733505"],
+      "note": "The feed abbreviates Steep Gully."
+    },
+    "6267": {
+      "name": "Tree Chutes 1-8",
+      "featureIds": [
+        "way/1221229111",
+        "way/1221229112",
+        "way/1221229113",
+        "way/1221229114",
+        "way/1221229115",
+        "way/1221229116",
+        "way/1221229117",
+        "way/1221229118"
+      ],
+      "note": "One feed entry for all eight chutes."
+    }
+  }
+}

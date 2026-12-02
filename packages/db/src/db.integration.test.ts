@@ -179,6 +179,8 @@ describe.skipIf(!adminUrl)("database (TEST_DATABASE_URL)", () => {
           sourceId: "ambush",
           name: "Ambush",
           status: "open" as const,
+          featureId: "way/1",
+          featureIds: ["way/1", "way/2"],
           observedAt: fetchedAt,
           fetchedAt,
         },
@@ -216,6 +218,8 @@ describe.skipIf(!adminUrl)("database (TEST_DATABASE_URL)", () => {
       ["caribou", "closed", second.toISOString()],
     ]);
     expect(latest.trails).toHaveLength(1);
+    expect(latest.trails[0]).toMatchObject({ featureId: "way/1", featureIds: ["way/1", "way/2"] });
+    expect(latest.lifts[0]).toMatchObject({ featureId: null, featureIds: null });
     expect(latest.snow).toMatchObject({ new24hCm: 5, fetchedAt: first });
     expect((await latestStatusSnapshots(db, "copper-mountain")).snow).toBeNull();
   });

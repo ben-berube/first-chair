@@ -8,7 +8,6 @@ import {
   geometryLines,
   liftKind,
   runDifficulty,
-  stableFeatureId,
 } from "./resort-features";
 
 type Source = { type: string; id: string | number };
@@ -100,25 +99,6 @@ describe("geometryLines", () => {
       ring,
     ]);
     expect(geometryLines({ type: "Point", coordinates: [0, 0] })).toEqual([]);
-  });
-});
-
-describe("stableFeatureId", () => {
-  it("prefers the lowest OSM id, then Skimap.org, then the content hash", () => {
-    expect(
-      stableFeatureId({
-        id: "hash",
-        sources: [
-          { type: "openstreetmap", id: "way/9" },
-          { type: "skimap.org", id: 12 },
-          { type: "openstreetmap", id: "way/10" },
-        ],
-      }),
-    ).toBe("way/10");
-    expect(stableFeatureId({ id: "hash", sources: [{ type: "skimap.org", id: 12 }] })).toBe(
-      "skimap.org/12",
-    );
-    expect(stableFeatureId({ id: "hash", sources: [] })).toBe("hash");
   });
 });
 

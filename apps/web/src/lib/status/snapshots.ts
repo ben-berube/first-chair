@@ -11,12 +11,31 @@ import type {
   SnowReportSnapshot,
   TrailStatusSnapshot,
 } from "@firstchair/db";
+import type { FeatureMatch, StatusMatches } from "@firstchair/geo";
 
-/** Rows for one adapter fetch. Every row shares `fetchedAt`, which is how readers find the batch. */
+const featureColumns = (matches: readonly FeatureMatch[] | undefined) => {
+  const bySource = new Map(matches?.map((m) => [m.sourceId, m]));
+  return (sourceId: string) => {
+    if (!matches) return { featureId: null, featureIds: null };
+    const m = bySource.get(sourceId);
+    return { featureId: m?.featureId ?? null, featureIds: m?.featureIds ?? [] };
+  };
+};
+
+/**
+ * Rows for one adapter fetch. Every row shares `fetchedAt`, which is how readers find the batch.
+ * Without `matches` (no geo build loaded) the feature columns stay null rather than empty.
+ */
 export function toSnapshotRows(
   result: StatusResult,
-  { fetchedAt, timezone }: { fetchedAt: Date; timezone: string },
+  {
+    fetchedAt,
+    timezone,
+    matches,
+  }: { fetchedAt: Date; timezone: string; matches?: StatusMatches | null },
 ): NewStatusSnapshots {
+  const liftFeature = featureColumns(matches?.lifts);
+  const trailFeature = featureColumns(matches?.trails);
   const observation = (observedAt: string) => {
     const at = new Date(observedAt);
     return {
@@ -36,6 +55,7 @@ export function toSnapshotRows(
       zone: lift.zone ?? null,
       waitMinutes: lift.waitMinutes ?? null,
       hours: lift.hours ?? null,
+      ...liftFeature(lift.sourceId),
       ...observation(lift.observedAt),
     })),
     trails: result.trails.map((trail) => ({
@@ -47,6 +67,7 @@ export function toSnapshotRows(
       zone: trail.zone ?? null,
       difficulty: trail.difficulty ?? null,
       groomed: trail.groomed ?? null,
+      ...trailFeature(trail.sourceId),
       ...observation(trail.observedAt),
     })),
     snow: snow

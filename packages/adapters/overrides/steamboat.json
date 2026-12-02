@@ -1,0 +1,14 @@
+{
+  "lifts": {
+    "847": {
+      "name": "Wild Blue Gondola Lower",
+      "featureIds": ["way/1519954196"],
+      "note": "Section I runs from the base to the mid station."
+    },
+    "920": {
+      "name": "Wild Blue Gondola Upper",
+      "featureIds": ["way/1208385225"],
+      "note": "Section II runs from the mid station to the top."
+    }
+  }
+}
