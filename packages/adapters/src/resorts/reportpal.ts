@@ -102,7 +102,8 @@ function liftStatus(status: string) {
 function trail(area: string, item: ReportPalTrail, park: boolean): ParsedTrail {
   const difficulty = (item.difficulty ?? "").trim().toLowerCase();
   return {
-    sourceId: String(item.id),
+    // Trail ids are only unique within an area: Big Sky reuses one for runs in two areas.
+    sourceId: `${area}/${item.id}`,
     name: item.name.trim(),
     status: toTrailStatus(item.status),
     raw: blank(item.status),
