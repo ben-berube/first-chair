@@ -5,9 +5,10 @@ import { inchesToCm, toLiftStatus, toTrailStatus } from "../normalize.ts";
 import type { TrailDifficulty } from "../schema.ts";
 import { localWeekday } from "../time.ts";
 
-// Alterra resorts (Winter Park, Steamboat, Arapahoe Basin) render their mountain report pages from
-// the MountainPowder feed: one request with every lift and trail grouped by mountain area, plus the
-// snow report. Liftie reads the same feed's /lifts view.
+// Alterra resorts (Winter Park, Steamboat, Arapahoe Basin, Mammoth, Palisades Tahoe, Deer Valley,
+// Solitude, Crystal Mountain) render their mountain report pages from the MountainPowder feed: one
+// request with every lift and trail grouped by mountain area, plus the snow report. Liftie reads the
+// same feed's /lifts view.
 
 /** `2026-12-01T18:07:35-0700`, normalized to `-07:00` so the contract's ISO check accepts it. */
 const feedTime = z
@@ -81,15 +82,20 @@ export const mtnPowderFeedUrl = (resortId: number) =>
 const TRAIL_ICONS: Record<string, TrailDifficulty | undefined> = {
   GreenCircle: "green",
   BlueSquare: "blue",
+  BlueBlueSquare: "blue",
   BlueBlackSquare: "black",
   BlackDiamond: "black",
   DoubleBlackDiamond: "double-black",
   ExtremeTerrain: "double-black",
   Park: "terrain-park",
+  Halfpipe: "terrain-park",
 };
 
-/** Trails that aren't ski runs: snowshoe loops share the feed with the alpine terrain. */
-const NOT_SKI_TERRAIN = new Set(["Snowshoe"]);
+/**
+ * Trails that aren't ski runs: snowshoe loops and uphill routes share the feed with the alpine
+ * terrain. Matched against both `TrailIcon` and `Difficulty`.
+ */
+const NOT_SKI_TERRAIN = new Set(["Snowshoe", "UphillArrow", "Uphill Access"]);
 
 const blank = (value: string | null | undefined) => {
   const text = value?.trim();
@@ -136,11 +142,14 @@ export type MtnPowderOptions = {
   skipAreas?: readonly string[];
   /** Entries in the lift list the resort doesn't count as lifts, such as a mid-station. */
   skipLift?: (lift: MtnPowderLift) => boolean;
+  /** The `zone` for a mountain area. Defaults to the area's own name. */
+  zone?: (area: string) => string;
 };
 
 export function mtnPowderAdapter(options: MtnPowderOptions): ResortAdapter {
   const { slug, timezone } = options;
   const skipAreas = new Set(options.skipAreas ?? []);
+  const zoneOf = options.zone ?? ((area: string) => area);
 
   return defineAdapter({
     slug,
@@ -156,7 +165,7 @@ export function mtnPowderAdapter(options: MtnPowderOptions): ResortAdapter {
           name: lift.Name.trim(),
           status: toLiftStatus(lift.StatusEnglish.replace(/_/g, " ")),
           raw: lift.StatusEnglish,
-          zone: area.Name.trim(),
+          zone: zoneOf(area.Name.trim()),
           waitMinutes: feedNumber(lift.WaitTime),
           hours: todaysHours(lift, timezone, now),
         })),
@@ -173,7 +182,7 @@ export function mtnPowderAdapter(options: MtnPowderOptions): ResortAdapter {
           name: trail.Name.trim(),
           status: toTrailStatus(trail.StatusEnglish.replace(/_/g, " ")),
           raw: trail.StatusEnglish,
-          zone: area.Name.trim(),
+          zone: zoneOf(area.Name.trim()),
           difficulty: TRAIL_ICONS[trail.TrailIcon ?? ""],
           groomed: trail.Grooming === "Yes",
         })),

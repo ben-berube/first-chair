@@ -5,7 +5,7 @@ import { inchesToCm, toLiftStatus, toTrailStatus } from "../normalize.ts";
 import type { TrailDifficulty } from "../schema.ts";
 import { localTimeToIso } from "../time.ts";
 
-// Powdr resorts (Copper Mountain, Eldora) render their trail reports from the "DOR" API on
+// Powdr resorts (Copper Mountain, Eldora, Snowbird) render their trail reports from the "DOR" API on
 // api.<resort>.com: `lift-trail-report` lists every lift and trail by sector, and `snow-reports`
 // holds the daily snow reports, newest first. Liftie reads the same API's `drupal/lifts` view.
 
