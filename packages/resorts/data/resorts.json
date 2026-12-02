@@ -30,7 +30,8 @@
       "weatherPoints": {
         "base": [-105.87486, 39.64117, 3206],
         "summit": [-105.87415, 39.62346, 3978]
-      }
+      },
+      "snotelStationIds": ["505:CO:SNTL"]
     },
     {
       "slug": "big-bear-mountain-resort",
@@ -105,7 +106,8 @@
       "weatherPoints": {
         "base": [-106.146, 39.49878, 2960],
         "summit": [-106.15693, 39.47177, 3753]
-      }
+      },
+      "snotelStationIds": ["415:CO:SNTL", "485:CO:SNTL"]
     },
     {
       "slug": "crystal-mountain",
@@ -154,7 +156,8 @@
       "weatherPoints": {
         "base": [-105.59926, 39.9493, 2804],
         "summit": [-105.6077, 39.94114, 3231]
-      }
+      },
+      "snotelStationIds": ["564:CO:SNTL", "838:CO:SNTL"]
     },
     {
       "slug": "june-mountain",
@@ -348,7 +351,8 @@
       "weatherPoints": {
         "base": [-106.80551, 40.45681, 2103],
         "summit": [-106.74414, 40.45511, 3221]
-      }
+      },
+      "snotelStationIds": ["825:CO:SNTL", "457:CO:SNTL"]
     },
     {
       "slug": "stratton",
@@ -449,7 +453,8 @@
       "weatherPoints": {
         "base": [-105.76383, 39.88656, 2743],
         "summit": [-105.78189, 39.84429, 3676]
-      }
+      },
+      "snotelStationIds": ["335:CO:SNTL", "970:CO:SNTL"]
     },
     {
       "slug": "alta",

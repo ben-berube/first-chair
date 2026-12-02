@@ -13,3 +13,13 @@ export {
   type NewStatusSnapshots,
   type StatusSnapshots,
 } from "./status";
+export {
+  activeWeatherAlerts,
+  nwsHourlySeries,
+  replaceWeatherAlerts,
+  snotelObservations,
+  upsertNwsHourly,
+  upsertSnotelDaily,
+  upsertWeatherHourly,
+  weatherSeries,
+} from "./weather";

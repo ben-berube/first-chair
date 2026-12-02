@@ -71,6 +71,18 @@ describe("registry data", () => {
     }
   });
 
+  it("maps SNOTEL stations for the Colorado five, Copper Mountain SNOTEL first for Copper", () => {
+    for (const slug of COLORADO_FIVE) {
+      const ids = getResort(slug)!.snotelStationIds ?? [];
+      expect(ids.length, slug).toBeGreaterThanOrEqual(1);
+      expect(
+        ids.every((id) => id.endsWith(":CO:SNTL")),
+        slug,
+      ).toBe(true);
+    }
+    expect(getResort("copper-mountain")!.snotelStationIds?.[0]).toBe("415:CO:SNTL");
+  });
+
   it("has a display name for every group in use", () => {
     for (const r of RESORTS) {
       if (r.group) expect(RESORT_GROUPS[r.group]?.name, r.slug).toBeTruthy();
@@ -127,6 +139,38 @@ describe("RegistrySchema", () => {
     });
     expect(issues.join("\n")).toMatch(/websiteUrl/);
     expect(issues.join("\n")).toMatch(/unknown group "big-bear"/);
+  });
+
+  it("checks SNOTEL triplets and NWS grids, and keeps both to US resorts", () => {
+    const grid = { gridId: "BOU", gridX: 21, gridY: 33, forecastZone: "COZ034", county: "COC117" };
+    expect(
+      issuesFor((d) => {
+        Object.assign(
+          d.resorts.find((r) => r.slug === "copper-mountain")!,
+          { nws: grid },
+        );
+      }),
+    ).toEqual([]);
+    const issues = issuesFor((d) => {
+      Object.assign(
+        d.resorts.find((r) => r.slug === "copper-mountain")!,
+        {
+          snotelStationIds: ["Copper Mountain"],
+          nws: { ...grid, forecastZone: "Summit" },
+        },
+      );
+      Object.assign(
+        d.resorts.find((r) => r.country !== "US")!,
+        {
+          snotelStationIds: ["415:CO:SNTL"],
+          nws: grid,
+        },
+      );
+    }).join("\n");
+    expect(issues).toMatch(/snotelStationIds\.0: must be a SNOTEL station triplet/);
+    expect(issues).toMatch(/nws\.forecastZone: must be a forecast zone/);
+    expect(issues).toMatch(/nws: NWS covers US resorts only/);
+    expect(issues).toMatch(/snotelStationIds: SNOTEL covers US resorts only/);
   });
 });
 

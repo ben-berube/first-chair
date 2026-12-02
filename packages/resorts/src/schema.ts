@@ -52,6 +52,20 @@ export const CameraPoseSchema = z.strictObject({
   bearing: z.number().min(0).lt(360),
 });
 
+/** NWS forecast grid and alert zones for a US resort, resolved once from `api.weather.gov/points`. */
+export const NwsGridSchema = z.strictObject({
+  gridId: z.string().regex(/^[A-Z]{3}$/, "must be a forecast office like BOU"),
+  gridX: z.number().int().min(0),
+  gridY: z.number().int().min(0),
+  forecastZone: z.string().regex(/^[A-Z]{2}Z\d{3}$/, "must be a forecast zone like COZ034"),
+  county: z.string().regex(/^[A-Z]{2}C\d{3}$/, "must be a county zone like COC117"),
+});
+
+/** NRCS AWDB station triplet, e.g. `415:CO:SNTL`. */
+export const SnotelTripletSchema = z
+  .string()
+  .regex(/^\d+:[A-Z]{2}:SNTL$/, "must be a SNOTEL station triplet like 415:CO:SNTL");
+
 export const ResortSchema = z
   .strictObject({
     slug,
@@ -82,11 +96,23 @@ export const ResortSchema = z
       mid: LngLatElevSchema.optional(),
       summit: LngLatElevSchema,
     }),
-    snotelStationIds: z.array(z.string().min(1)).optional(),
+    snotelStationIds: z.array(SnotelTripletSchema).max(3).optional(),
+    nws: NwsGridSchema.optional(),
   })
   .superRefine((r, ctx) => {
     if (r.elevation.base >= r.elevation.summit) {
       ctx.addIssue({ code: "custom", path: ["elevation"], message: "base must be below summit" });
+    }
+    if (r.country !== "US") {
+      if (r.nws)
+        ctx.addIssue({ code: "custom", path: ["nws"], message: "NWS covers US resorts only" });
+      if (r.snotelStationIds?.length) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["snotelStationIds"],
+          message: "SNOTEL covers US resorts only",
+        });
+      }
     }
     const points: [string[], readonly number[]][] = [
       [["center"], r.center],
@@ -182,6 +208,7 @@ export type Tier = (typeof TIERS)[number];
 export type LngLat = z.infer<typeof LngLatSchema>;
 export type LngLatElev = z.infer<typeof LngLatElevSchema>;
 export type CameraPose = z.infer<typeof CameraPoseSchema>;
+export type NwsGrid = z.infer<typeof NwsGridSchema>;
 export type Resort = z.infer<typeof ResortSchema>;
 export type ResortGroup = z.infer<typeof ResortGroupSchema>;
 export type Registry = z.infer<typeof RegistrySchema>;

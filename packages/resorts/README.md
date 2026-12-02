@@ -22,7 +22,8 @@ The data lives in [`data/resorts.json`](data/resorts.json) and is meant to be ed
 - **`weatherPoints`** sit at real lift stations: the bottom and top stations nearest the published elevations. Their elevations are the published values.
 - **`camera`** is a starting pose: centered between the base and summit points and facing uphill from base to summit, at pitch 60. Hand-tune poses freely.
 - **`openSkiData`** is written by `pnpm --filter @firstchair/geo ingest-openskidata`, the only script allowed to edit it. To fix a bad or missing match, add the ski area's OpenStreetMap id (`relation/…` or `way/…`) or Wikidata id here and rerun; the ingest matches on those ids first. See [`packages/geo`](../geo/README.md).
-- `snotelStationIds` are left empty. M3 fills them in.
+- **`snotelStationIds`** are one to three NRCS SNOTEL station triplets (`415:CO:SNTL`) within 25 km of the resort and inside its elevation span, nearest first. `pnpm --filter @firstchair/weather snotel:map` writes them, and `--check` compares the registry with the AWDB station list. US resorts only.
+- **`nws`** caches the resort's NWS forecast grid, forecast zone, and county, written by `pnpm --filter @firstchair/weather nws:resolve`. Optional: the weather job looks the grid up itself when it is missing. US resorts only.
 
 ## Checking against Ikon
 

@@ -19,6 +19,12 @@
       "path": "/api/cron/weather",
       "requestMethod": "GET"
     },
+    "snotel": {
+      "schedule": "30 7 * * *",
+      "timezone": "America/Denver",
+      "path": "/api/cron/snotel",
+      "requestMethod": "GET"
+    },
     "cams": {
       "schedule": "*/15 7-17 * * *",
       "timezone": "America/Denver",

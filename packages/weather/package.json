@@ -5,15 +5,24 @@
   "description": "Open-Meteo, NWS, SNOTEL clients and normalizers",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "snotel:map": "node scripts/map-snotel.ts",
+    "nws:resolve": "node scripts/resolve-nws.ts"
+  },
+  "dependencies": {
+    "@firstchair/resorts": "workspace:*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^22.19.0",
     "eslint": "^9.39.5",
+    "prettier": "^3.10.1",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }

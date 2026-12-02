@@ -154,6 +154,55 @@ export const snotelDaily = pgTable(
   (t) => [uniqueIndex("snotel_daily_station_date_key").on(t.stationId, t.date)],
 );
 
+/** NWS hourly forecast for a resort's grid cell. One row per resort per hour, upserted on refresh. */
+export const nwsHourly = pgTable(
+  "nws_hourly",
+  {
+    id: id(),
+    resortSlug: text("resort_slug").notNull(),
+    ts: timestamptz("ts").notNull(),
+    temperatureC: real("temperature_c"),
+    windSpeedKmh: real("wind_speed_kmh"),
+    windDirection: text("wind_direction"),
+    precipProbabilityPct: real("precip_probability_pct"),
+    relativeHumidityPct: real("relative_humidity_pct"),
+    shortForecast: text("short_forecast"),
+    isDaytime: boolean("is_daytime"),
+    source: text("source").notNull(),
+    fetchedAt: timestamptz("fetched_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("nws_hourly_resort_ts_key").on(t.resortSlug, t.ts)],
+);
+
+/**
+ * Active NWS alerts for a resort's forecast zone and county. Each fetch replaces the resort's rows,
+ * so an alert NWS cancels or lets lapse disappears on the next run.
+ */
+export const weatherAlert = pgTable(
+  "weather_alert",
+  {
+    id: id(),
+    resortSlug: text("resort_slug").notNull(),
+    alertId: text("alert_id").notNull(),
+    event: text("event").notNull(),
+    headline: text("headline"),
+    severity: text("severity"),
+    urgency: text("urgency"),
+    certainty: text("certainty"),
+    areaDesc: text("area_desc"),
+    description: text("description"),
+    instruction: text("instruction"),
+    url: text("url"),
+    sentAt: timestamptz("sent_at"),
+    onsetAt: timestamptz("onset_at"),
+    expiresAt: timestamptz("expires_at"),
+    endsAt: timestamptz("ends_at"),
+    source: text("source").notNull(),
+    fetchedAt: timestamptz("fetched_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("weather_alert_resort_alert_key").on(t.resortSlug, t.alertId)],
+);
+
 export const camSnapshot = pgTable(
   "cam_snapshot",
   {
@@ -205,6 +254,10 @@ export type WeatherHourly = typeof weatherHourly.$inferSelect;
 export type NewWeatherHourly = typeof weatherHourly.$inferInsert;
 export type SnotelDaily = typeof snotelDaily.$inferSelect;
 export type NewSnotelDaily = typeof snotelDaily.$inferInsert;
+export type NwsHourly = typeof nwsHourly.$inferSelect;
+export type NewNwsHourly = typeof nwsHourly.$inferInsert;
+export type WeatherAlert = typeof weatherAlert.$inferSelect;
+export type NewWeatherAlert = typeof weatherAlert.$inferInsert;
 export type CamSnapshot = typeof camSnapshot.$inferSelect;
 export type NewCamSnapshot = typeof camSnapshot.$inferInsert;
 export type AdapterRun = typeof adapterRun.$inferSelect;

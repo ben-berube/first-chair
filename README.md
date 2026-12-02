@@ -57,6 +57,7 @@ Schedules are in `apps/web/vercel.json` as Vercel Schedules, sized for the Hobby
 | --------- | ---------------------------------------------- |
 | `status`  | Every 15 minutes 06:00–17:59, hourly otherwise |
 | `weather` | Hourly                                         |
+| `snotel`  | Daily at 07:30                                 |
 | `cams`    | Every 15 minutes 07:00–17:59                   |
 
 About 4,000 runs a month. OpenSkiData ingest runs in GitHub Actions, not here.
@@ -66,6 +67,21 @@ The schedule only sets how often `status` wakes up. Each tick, the job runs the 
 ## Live status
 
 `GET /api/resorts/<slug>/status` returns the latest lift, trail, and snow report snapshot for any resort in the registry, with `observedAt`, `fetchedAt`, and `stale` (older than 30 minutes during the resort's operating hours). Resorts without an adapter answer with the same shape and `coverage: "none"`. Responses are cached at the edge for 60 seconds. `/health` lists each adapter with its last run, last success, and error. Writing an adapter is covered in [`packages/adapters/README.md`](packages/adapters/README.md).
+
+## Weather and snow
+
+The `weather` job pulls Open-Meteo hourly snowfall, snow depth, temperature, wind, precipitation, weather code, cloud cover, and freezing level at each resort's base, mid, and summit (168 hours back, 72 forward, with `elevation` set per point) into `weather_hourly`. Resorts without a registry `mid` point get one halfway between base and summit. Ten resorts share one Open-Meteo request, and 429s back off. For US resorts it also stores the NWS hourly forecast (`nws_hourly`) and the active alerts for the resort's forecast zone and county (`weather_alert`). The daily `snotel` job pulls 30 days of snow depth and SWE for the stations in each resort's `snotelStationIds` into `snotel_daily`. Each source writes its own `adapter_run` row (`open-meteo`, `nws`, `snotel`).
+
+`GET /api/resorts/<slug>/weather` returns current conditions and the 240-hour series per point, SNOTEL observations, the NWS forecast, and alerts. Every object carrying numbers has a `source`. Responses are cached at the edge for 5 minutes.
+
+Two one-off scripts keep the registry's weather fields current. Both need network access to the upstream APIs:
+
+```bash
+pnpm --filter @firstchair/weather snotel:map [--resort <slug>] [--check]  # nearest SNOTEL stations
+pnpm --filter @firstchair/weather nws:resolve [--resort <slug>] [--force]  # cache NWS grid and zones
+```
+
+Until `nws:resolve` has run for a resort, the job looks its grid up once per warm function instance. Set `WEATHER_CONTACT` to an email to add it to the User-Agent that NWS asks for.
 
 Run the integration tests locally against any Postgres whose role can create databases:
 
