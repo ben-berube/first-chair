@@ -15,6 +15,13 @@
       "when": 1796172764008,
       "tag": "0001_adapter_status_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796175063280,
+      "tag": "0002_status_zone_raw",
+      "breakpoints": true
     }
   ]
 }

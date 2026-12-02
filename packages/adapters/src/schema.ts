@@ -18,12 +18,18 @@ const isoDateTime = z.iso.datetime({ offset: true });
 /** Snowfall and depths are centimeters. */
 const cm = z.number().nonnegative();
 const count = z.number().int().nonnegative();
+/** The resort's own area name, such as "Mary Jane" at Winter Park. */
+const zone = z.string().trim().min(1).optional();
+/** The upstream status string before normalization, kept for debugging the mapping. */
+const raw = z.string().trim().min(1).optional();
 
 export const LiftStatusSchema = z.strictObject({
   resortSlug: slug,
   sourceId,
   name,
   status: z.enum(LIFT_STATUSES),
+  raw,
+  zone,
   waitMinutes: z.number().int().nonnegative().optional(),
   hours: z.string().trim().min(1).optional(),
   observedAt: isoDateTime,
@@ -34,6 +40,8 @@ export const TrailStatusSchema = z.strictObject({
   sourceId,
   name,
   status: z.enum(TRAIL_STATUSES),
+  raw,
+  zone,
   difficulty: z.enum(TRAIL_DIFFICULTIES).optional(),
   groomed: z.boolean().optional(),
   observedAt: isoDateTime,

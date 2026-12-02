@@ -27,6 +27,8 @@ vi.mock("@firstchair/adapters", async (importOriginal) => {
             sourceId: "bouncer",
             name: "Bouncer",
             status: "groomed" as const,
+            raw: "Groomed",
+            zone: "East",
             difficulty: "green" as const,
           },
         ],
@@ -135,7 +137,13 @@ describe.skipIf(!adminUrl)(
         ["Super Bee", "open"],
       ]);
       expect(copper.trails).toEqual([
-        expect.objectContaining({ name: "Bouncer", status: "groomed", difficulty: "green" }),
+        expect.objectContaining({
+          name: "Bouncer",
+          status: "groomed",
+          raw: "Groomed",
+          zone: "East",
+          difficulty: "green",
+        }),
       ]);
       expect(copper.observedAt).not.toBeNull();
       expect(copper.fetchedAt).not.toBeNull();
