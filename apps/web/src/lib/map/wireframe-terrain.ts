@@ -59,13 +59,20 @@ export function elevationDecoder(
 
 const decoders = new Map<string, ElevationDecoder>();
 
+/** The exaggeration a decoder is built for, rounded so small changes reuse the same decoder. */
+export const decoderExaggeration = (exaggeration: number) => Math.round(exaggeration * 100) / 100;
+
 /** The same object for the same inputs: a new decoder makes the TerrainLayer refetch every tile. */
-function stableDecoder(encoding: DemTileSource["encoding"], exaggeration: number) {
-  const x = Math.round(exaggeration * 100) / 100;
-  const key = `${encoding}:${x}`;
+export function stableDecoder(
+  encoding: DemTileSource["encoding"],
+  exaggeration: number,
+  liftM: number,
+) {
+  const x = decoderExaggeration(exaggeration);
+  const key = `${encoding}:${x}:${liftM}`;
   let decoder = decoders.get(key);
   if (!decoder) {
-    decoder = elevationDecoder(encoding, x, WIREFRAME_LIFT_M);
+    decoder = elevationDecoder(encoding, x, liftM);
     decoders.set(key, decoder);
   }
   return decoder;
@@ -100,7 +107,7 @@ export function wireframeTerrainLayer(
   return new TerrainLayer({
     id: WIREFRAME_LAYER_ID,
     elevationData: dem.tiles[0]!,
-    elevationDecoder: stableDecoder(dem.encoding, exaggeration),
+    elevationDecoder: stableDecoder(dem.encoding, exaggeration, WIREFRAME_LIFT_M),
     tileSize: dem.tileSize,
     maxZoom: Math.min(dem.maxzoom, MAX_TILE_ZOOM),
     meshMaxError: MESH_MAX_ERROR_M,

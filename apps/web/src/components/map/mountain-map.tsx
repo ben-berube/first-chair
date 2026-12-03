@@ -33,6 +33,7 @@ import {
 } from "@/lib/map/pose";
 import { mapProviderEnv, resolveMapProviders } from "@/lib/map/providers";
 import type { ResortFeature, ResortFeatures } from "@/lib/map/resort-features";
+import type { SnowScene } from "@/lib/map/snow-tint";
 import {
   backgroundFor,
   buildTerrainStyle,
@@ -74,6 +75,8 @@ export type MountainMapHandle = {
   /** Asks for another look, e.g. from Jarvis. The owner of the `viewMode` prop decides; the camera stays put. */
   setViewMode(mode: ViewMode): void;
   getViewMode(): ViewMode;
+  /** Shades modeled snow onto the terrain, or clears it. Cheap enough to call on every timeline frame. */
+  setSnow(scene: SnowScene | null): void;
 };
 
 export type GlobeMarkersConfig = {
@@ -279,6 +282,7 @@ export function MountainMap({
   const styleReady = useRef(false);
   const appliedOutline = useRef<FeatureCollection<unknown> | null | undefined>(undefined);
   const overlayRef = useRef<FeatureOverlay | null>(null);
+  const snowRef = useRef<SnowScene | null>(null);
   const markersRef = useRef<GlobeMarkers | null>(null);
   const travelRef = useRef<CameraTravel | null>(null);
   const revealRef = useRef<Reveal>(initialReveal);
@@ -488,6 +492,7 @@ export function MountainMap({
     overlay.setOpacity(revealRef.current.overlay);
     overlay.setMode(appliedMode.current);
     overlay.setScene(latest.current.scene);
+    overlay.setSnow(snowRef.current);
     overlayRef.current = overlay;
     const markerConfig = initial.markers;
     const globeMarkers = markerConfig
@@ -628,6 +633,10 @@ export function MountainMap({
       },
       setViewMode: (mode) => latest.current.onViewModeChange?.(mode),
       getViewMode: () => latest.current.viewMode,
+      setSnow: (scene) => {
+        snowRef.current = scene;
+        overlayRef.current?.setSnow(scene);
+      },
     }),
     [flyTo, syncPadding],
   );

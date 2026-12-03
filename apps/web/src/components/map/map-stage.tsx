@@ -48,7 +48,10 @@ import { useSceneQuery } from "@/lib/map/use-scene-query";
 import { DEFAULT_VIEW_MODE, viewModeHotkey, type ViewMode } from "@/lib/map/view-mode";
 import { resortHref } from "@/lib/resorts";
 import { useResortStatus, type ResortStatusState } from "@/lib/status/use-resort-status";
+import { timelineStore } from "@/lib/timeline/store";
+import { useTimelineUrl } from "@/lib/timeline/use-timeline";
 import { cn } from "@/lib/utils";
+import { useResortWeather, type ResortWeatherState } from "@/lib/weather/use-resort-weather";
 
 const MountainMapContext = createContext<RefObject<MountainMapHandle | null> | null>(null);
 
@@ -71,6 +74,8 @@ export type ResortScene = {
   setViewMode: (mode: ViewMode) => void;
   /** Live lift, trail, and snow status, polled while the page is visible. */
   status: ResortStatusState;
+  /** Hourly weather at base, mid, and summit over the timeline window, with the snow model built from it. */
+  weather: ResortWeatherState;
   /** Flies to a lift's bottom station, pins it, and rings it. */
   focusLift: (id: string) => void;
 };
@@ -319,6 +324,7 @@ export function MapStage({ children }: { children: ReactNode }) {
   const featuresState = useResortFeatures(sceneResort?.slug);
   const { features } = featuresState;
   const status = useResortStatus(sceneResort?.slug);
+  const weather = useResortWeather(sceneResort?.slug);
   const [flash, setFlash] = useState<{ id: string } | null>(null);
   const [featureHover] = useState(() => createHoverStore<FeatureHover>());
   const [markerHover] = useState(() => createHoverStore<MarkerHover>());
@@ -374,10 +380,59 @@ export function MapStage({ children }: { children: ReactNode }) {
       viewMode,
       setViewMode,
       status,
+      weather,
       focusLift,
     }),
-    [featuresState, query, setQuery, selected, select, viewMode, setViewMode, status, focusLift],
+    [
+      featuresState,
+      query,
+      setQuery,
+      selected,
+      select,
+      viewMode,
+      setViewMode,
+      status,
+      weather,
+      focusLift,
+    ],
   );
+
+  useTimelineUrl(onResortRoute ? route.resort.slug : null);
+  useEffect(() => {
+    if (!weather.data) return;
+    timelineStore.setRange({
+      from: Date.parse(weather.data.window.from),
+      now: Date.now(),
+      to: Date.parse(weather.data.window.to),
+    });
+  }, [weather.data]);
+
+  // The tint follows the timeline frame by frame through the map's handle, so playback never re-renders React.
+  const snowModel = atResort && weather.slug === view.resort.slug ? weather.snow : null;
+  const snowOrigin = atResort ? view.resort.center : null;
+  useEffect(() => {
+    const handle = handleRef.current;
+    if (!snowModel || !snowOrigin) {
+      handle?.setSnow(null);
+      return;
+    }
+    let key = "";
+    const push = () => {
+      const { t, range } = timelineStore.getState();
+      const stops = snowModel.profileAt(t);
+      const forecast = t.getTime() > range.now;
+      const next = `${forecast}:${stops.map((s) => s.depthCm.toFixed(2)).join(",")}`;
+      if (next === key) return;
+      key = next;
+      handle?.setSnow({ origin: snowOrigin, stops, forecast });
+    };
+    push();
+    const unsubscribe = timelineStore.subscribe(push);
+    return () => {
+      unsubscribe();
+      handle?.setSnow(null);
+    };
+  }, [snowModel, snowOrigin]);
 
   const markers = useMemo<GlobeMarkersConfig>(
     () => ({ resorts: RESORTS, onHover: markerHover.set, onSelect: travel.goToResort }),

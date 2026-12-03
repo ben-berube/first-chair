@@ -17,6 +17,7 @@ import { declutterLabels } from "./labels";
 import type { LayerKey } from "./layer-state";
 import type { DemTileSource } from "./providers";
 import type { ResortFeature, ResortFeatures } from "./resort-features";
+import { snowTintLayer, type SnowScene } from "./snow-tint";
 import { MERCATOR_FROM_ZOOM } from "./style";
 import { DEFAULT_VIEW_MODE, type ViewMode } from "./view-mode";
 import { wireframeTerrainLayer } from "./wireframe-terrain";
@@ -92,7 +93,8 @@ function reportMercatorToDeck(map: MapLibreMap) {
 /**
  * Runs and lifts drawn by deck.gl inside MapLibre's render loop, over the wireframe mesh in that view mode. deck.gl's
  * TerrainExtension only drapes over its own TerrainLayer, so instead every vertex is placed on MapLibre's raster-dem
- * surface as drawn, and placed again as finer terrain tiles load or the exaggeration changes.
+ * surface as drawn, and placed again as finer terrain tiles load or the exaggeration changes. Modeled snow sits under
+ * them as its own terrain mesh (`snow-tint.ts`); a timeline frame changes only its uniforms, not the other layers.
  */
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -110,6 +112,10 @@ export class FeatureOverlay {
   private removed = false;
   /** The last full render's layers, reused by ring-only frames. */
   private staticLayers: Layer[] = [];
+  private pulseLayers: Layer[] = [];
+  private snow: SnowScene | null = null;
+  /** Rebuilt on its own as the timeline moves, without touching runs, lifts, or labels. */
+  private snowLayer: Layer | null = null;
   private frame: number | undefined;
   private lastPulseAt = 0;
   private flashStartedAt = 0;
@@ -172,6 +178,15 @@ export class FeatureOverlay {
     const wasHidden = !this.visible();
     this.opacity = next;
     this.render({ relabel: wasHidden });
+  }
+
+  /** Shades modeled snow accumulation onto the terrain under the runs and lifts, or clears it for null. */
+  setSnow(next: SnowScene | null) {
+    if (next === this.snow) return;
+    this.snow = next;
+    if (this.removed || !this.visible()) return;
+    this.buildSnow();
+    this.commit();
   }
 
   /** Places every vertex on the terrain as it is now, e.g. once the fly-in has finished raising it. */
@@ -244,10 +259,33 @@ export class FeatureOverlay {
     this.render();
   }
 
-  /** The mesh is built at the terrain's exaggeration, so it follows the terrain when that changes. */
+  /** The meshes are built at the terrain's exaggeration, so they follow the terrain when that changes. */
   private renderMesh = () => {
     if (this.mode === "wireframe") this.render({ relabel: false });
+    else if (this.snow && this.visible()) {
+      this.buildSnow();
+      this.commit();
+    }
   };
+
+  private buildSnow() {
+    this.snowLayer = this.snow
+      ? snowTintLayer(this.dem, {
+          exaggeration: this.map.getTerrain()?.exaggeration ?? 1,
+          fade: this.opacity,
+          mode: this.mode,
+          scene: this.snow,
+        })
+      : null;
+  }
+
+  /** Snow under everything, then the wireframe, runs, lifts, and labels, then the rings. */
+  private commit() {
+    const layers = this.snowLayer
+      ? [this.snowLayer, ...this.staticLayers, ...this.pulseLayers]
+      : [...this.staticLayers, ...this.pulseLayers];
+    this.overlay.setProps({ layers });
+  }
 
   /** `relabel: false` reuses the last decluttered labels, for per-frame opacity changes. */
   private render({ relabel = true }: { relabel?: boolean } = {}) {
@@ -257,6 +295,7 @@ export class FeatureOverlay {
       return;
     }
     const map = this.map;
+    this.buildSnow();
     const layers: Layer[] = [];
     if (this.mode === "wireframe") {
       layers.push(
@@ -316,7 +355,7 @@ export class FeatureOverlay {
     }
     const still = reducedMotion();
     const progress = this.flashProgress(now);
-    const pulse = this.draped
+    this.pulseLayers = this.draped
       ? buildPulseLayers(this.draped, {
           hidden: this.scene.hidden,
           opacity: this.opacity,
@@ -330,7 +369,7 @@ export class FeatureOverlay {
         })
       : [];
     this.lastPulseAt = now;
-    this.overlay.setProps({ layers: [...this.staticLayers, ...pulse] });
+    this.commit();
   }
 
   private needsFrames(now: number): boolean {
