@@ -27,7 +27,10 @@ function cameraFileSchema(slug: string) {
         issue("kind", `the URL looks like ${inferred}, not ${camera.kind}`);
       }
       if ((camera.kind === "jpeg") !== (camera.refreshSeconds !== undefined)) {
-        issue("refreshSeconds", "a jpeg camera needs a refresh interval and nothing else takes one");
+        issue(
+          "refreshSeconds",
+          "a jpeg camera needs a refresh interval and nothing else takes one",
+        );
       }
     });
   });
