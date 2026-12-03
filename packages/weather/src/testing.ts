@@ -122,6 +122,7 @@ function nwsAlerts(alerts: FakeAlert[], now: Date) {
         urgency: "Expected",
         event: a.event,
         senderName: "NWS Boulder CO",
+        parameters: { AWIPSidentifier: ["WSWBOU"] },
         headline: a.headline ?? `${a.event} issued by NWS Boulder CO`,
         description: "Heavy snow expected. Total snow accumulations of 10 to 20 inches.",
         instruction: "Travel could be very difficult.",

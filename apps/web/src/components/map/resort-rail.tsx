@@ -21,12 +21,13 @@ import { cn } from "@/lib/utils";
 import type { WindHoldRisk } from "@/lib/wind/exposure";
 import { useWindRisks, type WindOverlay } from "@/lib/wind/use-wind-overlay";
 
+import { ConditionsPanel } from "./conditions-panel";
 import { DifficultySwatch, FeatureSwatch, LiftStatusSwatch, LiftSwatch } from "./feature-swatch";
 import { LiftsPanel } from "./lifts-panel";
 
 const heading = "font-mono text-[11px] tracking-widest text-muted-foreground uppercase";
 
-/** The left rail: the pinned run or lift, layer toggles, then the live lifts list. */
+/** The left rail: the pinned run or lift, alerts and conditions at the timeline moment, layer toggles, then the live lifts list. */
 export function ResortRail() {
   const {
     features,
@@ -51,6 +52,7 @@ export function ResortRail() {
           onClose={() => select(null)}
         />
       ) : null}
+      <ConditionsPanel />
       {features.status === "ready" ? (
         <LayerToggles
           features={features.features}
@@ -78,7 +80,7 @@ export function ResortRail() {
         onFocus={focusLift}
         windRisks={windRisks}
       />
-      <ShellPlaceholder label="Panels" note="Weather and cams." className="min-h-24 flex-none" />
+      <ShellPlaceholder label="Panels" note="Cams." className="min-h-24 flex-none" />
       {features.status === "ready" ? <DataCredit /> : null}
     </div>
   );
