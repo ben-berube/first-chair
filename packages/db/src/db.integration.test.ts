@@ -33,9 +33,11 @@ describe.skipIf(!adminUrl)("database (TEST_DATABASE_URL)", () => {
       "adapter_run",
       "cam_snapshot",
       "lift_status_snapshot",
+      "nws_hourly",
       "snotel_daily",
       "snow_report_snapshot",
       "trail_status_snapshot",
+      "weather_alert",
       "weather_hourly",
     ]);
   });

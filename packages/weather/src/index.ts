@@ -1,1 +1,56 @@
-export const PACKAGE_NAME = "@firstchair/weather";
+export {
+  createWeatherHttp,
+  WEATHER_USER_AGENT,
+  WeatherHttpError,
+  type WeatherHttp,
+  type WeatherHttpOptions,
+} from "./http.ts";
+export { POINT_NAMES, weatherPointsFor, type PointName, type WeatherPointSpec } from "./points.ts";
+export {
+  archiveUrl,
+  fetchOpenMeteoArchive,
+  fetchOpenMeteoForecast,
+  fetchResortForecasts,
+  FORECAST_HOURS,
+  forecastUrl,
+  HOURLY_VARIABLES,
+  MAX_POINTS_PER_REQUEST,
+  OPEN_METEO_SOURCE,
+  parseOpenMeteo,
+  PAST_HOURS,
+  type HourlyWeather,
+  type PointSeries,
+  type ResortForecast,
+} from "./open-meteo.ts";
+export {
+  fetchNwsAlerts,
+  fetchNwsHourly,
+  NWS_SOURCE,
+  nwsAlertsUrl,
+  nwsHourlyUrl,
+  nwsPointUrl,
+  parseNwsAlerts,
+  parseNwsHourly,
+  parseNwsPoint,
+  parseWindSpeedKmh,
+  resolveNwsGrid,
+  type NwsAlert,
+  type NwsHour,
+} from "./nws.ts";
+export {
+  distanceKm,
+  fetchSnotelDaily,
+  fetchSnotelStations,
+  nearestSnotelStations,
+  parseSnotelDaily,
+  parseSnotelStations,
+  SNOTEL_HISTORY_DAYS,
+  SNOTEL_MATCH,
+  SNOTEL_SOURCE,
+  snotelDailyUrl,
+  snotelStationsUrl,
+  type NearbyStation,
+  type SnotelDay,
+  type SnotelStation,
+} from "./snotel.ts";
+export { setResortField } from "./registry.ts";

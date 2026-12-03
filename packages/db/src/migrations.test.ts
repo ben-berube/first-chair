@@ -30,6 +30,8 @@ describe("checked-in migrations", () => {
       "snow_report_snapshot",
       "weather_hourly",
       "snotel_daily",
+      "nws_hourly",
+      "weather_alert",
       "cam_snapshot",
       "adapter_run",
     ]) {
