@@ -2,6 +2,9 @@
 // Values are made up but follow the request: temperature falls and wind rises with the `elevation`
 // parameter, so tests can see that each point's elevation reaches the upstream. Not recorded data.
 
+import { FORECAST_HOURS, PAST_HOURS, type HourlyWeather, type PointSeries } from "./open-meteo.ts";
+import type { PointName } from "./points.ts";
+
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
@@ -154,6 +157,60 @@ function awdbData(url: URL, missing: ReadonlySet<string>) {
         series("TAVG", "degF", (i) => (i === 0 ? null : 19)),
       ],
     }));
+}
+
+/** Hours relative to the current hour, and centimeters an hour at the peak for a point at the top of the range. */
+export const SYNTHETIC_STORMS = [
+  { start: -110, hours: 30, peakCm: 1.8 },
+  { start: -30, hours: 6, peakCm: 0.5 },
+  { start: 20, hours: 24, peakCm: 1.2 },
+] as const;
+
+/** Upslope flow: little snow in the valley, most on the ridge. Roughly 0.4 at Copper's base, 1 at its summit. */
+export const orographicFactor = (elevationM: number) =>
+  Math.min(1.2, Math.max(0.15, (elevationM - 2400) / 1400));
+
+/**
+ * A week of made-up mountain weather over the timeline window (168 hours back, 72 forward): a big storm four to five
+ * days ago, flurries yesterday, and a storm in the forecast, each dropping more snow higher up. For local seeding and
+ * tests of the snow timeline. Not recorded data.
+ */
+export function syntheticStormSeries(input: {
+  now: Date;
+  points: readonly { point: PointName; elevationM: number }[];
+}): PointSeries[] {
+  const current = Math.floor(input.now.getTime() / HOUR_MS) * HOUR_MS;
+  return input.points.map(({ point, elevationM }) => {
+    const factor = orographicFactor(elevationM);
+    const hours = Array.from({ length: PAST_HOURS + FORECAST_HOURS }, (_, i): HourlyWeather => {
+      const offset = i - PAST_HOURS;
+      const ts = new Date(current + offset * HOUR_MS);
+      let rate = 0;
+      for (const storm of SYNTHETIC_STORMS) {
+        const x = (offset - storm.start) / storm.hours;
+        if (x > 0 && x <= 1) rate += storm.peakCm * Math.sin(Math.PI * x);
+      }
+      const snowfallCm = round1(rate * factor);
+      const storming = snowfallCm > 0;
+      const diurnal = 4 * Math.sin(((ts.getUTCHours() - 15) / 24) * 2 * Math.PI);
+      const wind = round1(8 + elevationM / 300 + (storming ? 18 : 0));
+      return {
+        ts,
+        elevationM,
+        temperatureC: round1(12 - 0.0065 * elevationM + diurnal - (storming ? 3 : 0)),
+        snowfallCm,
+        snowDepthCm: null,
+        precipitationMm: round1(snowfallCm * 0.8),
+        windSpeedKmh: wind,
+        windGustsKmh: round1(wind * 1.6),
+        windDirectionDeg: storming ? 290 : 250,
+        weatherCode: storming ? 73 : 2,
+        cloudCoverPct: storming ? 100 : 25,
+        freezingLevelM: 2100,
+      };
+    });
+    return { point, elevationM, hours };
+  });
 }
 
 /** A `fetch` that answers the weather sources' URLs with synthetic data and records every URL it saw. */

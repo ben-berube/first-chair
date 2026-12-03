@@ -1,6 +1,11 @@
 import type { Page, Route } from "@playwright/test";
 
+import type { Resort } from "@firstchair/resorts/schema";
+import { OPEN_METEO_SOURCE, PAST_HOURS, weatherPointsFor } from "@firstchair/weather";
+import { syntheticStormSeries } from "@firstchair/weather/testing";
+
 import type { ResortStatusResponse } from "../src/lib/status/read";
+import type { ResortWeatherResponse, WeatherHour } from "../src/lib/weather/read";
 
 /** Built into the dev server by playwright.config.ts; every request to it is answered here. */
 export const GEO_ORIGIN = "https://geo.firstchair.test";
@@ -137,6 +142,17 @@ export async function blockTiles(page: Page) {
   );
 }
 
+/** `next dev` puts its badge in the bottom-left corner, over the timeline's play button. */
+export async function hideDevOverlay(page: Page) {
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const style = document.createElement("style");
+      style.textContent = "nextjs-portal { display: none !important; }";
+      document.head.append(style);
+    });
+  });
+}
+
 /** 10:00 in Denver on a December morning: inside operating hours. */
 export const NOW = new Date("2026-12-01T17:00:00.000Z");
 export const minutesAgo = (m: number) => new Date(NOW.getTime() - m * 60_000).toISOString();
@@ -246,4 +262,79 @@ export async function mockStatus(
     return make ? json(route, make()) : route.fulfill({ status: 404, body: "{}" });
   });
   return requested;
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/** From packages/resorts/data/resorts.json, which Playwright's loader can't import. */
+const WEATHER_POINTS: Record<string, Resort["weatherPoints"]> = {
+  "copper-mountain": { base: [-106.146, 39.49878, 2960], summit: [-106.15693, 39.47177, 3753] },
+};
+
+/**
+ * The weather API's answer for a resort from the synthetic storm series: a 30-hour storm that starts 110 hours
+ * before `now`, flurries a day before, and a storm 20 hours into the forecast, each heavier higher up.
+ */
+export function syntheticWeather(slug: string, now = NOW): ResortWeatherResponse {
+  const weatherPoints = WEATHER_POINTS[slug];
+  if (!weatherPoints) throw new Error(`no weather points for ${slug}`);
+  const specs = weatherPointsFor({ weatherPoints });
+  const current = Math.floor(now.getTime() / HOUR_MS) * HOUR_MS;
+  const series = syntheticStormSeries({ now, points: specs });
+  return {
+    resortSlug: slug,
+    window: {
+      from: new Date(current - PAST_HOURS * HOUR_MS).toISOString(),
+      to: new Date(series[0]!.hours.at(-1)!.ts).toISOString(),
+    },
+    points: series.map(({ point, elevationM, hours }) => {
+      const spec = specs.find((s) => s.point === point)!;
+      const hourly = hours.map((h): WeatherHour => ({
+        ts: h.ts.toISOString(),
+        isForecast: h.ts.getTime() > current,
+        temperatureC: h.temperatureC,
+        snowfallCm: h.snowfallCm,
+        snowDepthCm: h.snowDepthCm,
+        precipitationMm: h.precipitationMm,
+        windSpeedKmh: h.windSpeedKmh,
+        windGustsKmh: h.windGustsKmh,
+        windDirectionDeg: h.windDirectionDeg,
+        weatherCode: h.weatherCode,
+        cloudCoverPct: h.cloudCoverPct,
+        freezingLevelM: h.freezingLevelM,
+        source: OPEN_METEO_SOURCE,
+      }));
+      return {
+        point,
+        lngLat: [spec.lng, spec.lat],
+        elevationM,
+        source: spec.derived ? "derived" : "registry",
+        current: hourly[PAST_HOURS] ?? null,
+        hourly,
+      };
+    }),
+    snotel: [],
+    nwsForecast: [],
+    alerts: [],
+    fetchedAt: now.toISOString(),
+  };
+}
+
+/** Answers the weather API from `bySlug`; other resorts get an empty, never-fetched answer. */
+export async function mockWeather(page: Page, bySlug: Record<string, () => ResortWeatherResponse>) {
+  await page.route("**/api/resorts/*/weather", (route) => {
+    const slug = new URL(route.request().url()).pathname.split("/")[3]!;
+    const make = bySlug[slug];
+    return make
+      ? json(route, make())
+      : json(route, {
+          resortSlug: slug,
+          window: { from: NOW.toISOString(), to: NOW.toISOString() },
+          points: [],
+          snotel: [],
+          nwsForecast: [],
+          alerts: [],
+          fetchedAt: null,
+        } satisfies ResortWeatherResponse);
+  });
 }

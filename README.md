@@ -89,6 +89,22 @@ Run the integration tests locally against any Postgres whose role can create dat
 TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pnpm test
 ```
 
+## Snow timeline
+
+The bar along the bottom of a resort page scrubs and plays the 240-hour weather window: 7 days back and 72 hours forward. Behind the track is the hourly summit snowfall, with the forecast hatched; ticks and day labels are in the resort's time zone. Play runs at 1×, 4×, or 12× (12 hours a second, so the whole window in 20 seconds). Left and right step an hour anywhere on the page outside the map, and Shift steps six. With the track focused, Page Up and Page Down step a day, Home and End jump to the ends, and Space plays or pauses. The moment is kept in the URL as `?t=2026-11-28T15:00Z`, so `/r/copper-mountain?t=...` opens at that hour.
+
+The terrain turns white with the snow the model says is on the ground at that moment. `depthAt(elevation, t)` in `packages/weather/src/snow.ts` sums the previous 7 days of Open-Meteo snowfall at base, mid, and summit and interpolates linearly by elevation. It is modeled accumulation, not measured depth: there is no melt, settling, or wind. The shading fades in from bare ground to full white at 45 cm, with per-pixel grain, and is lighter in the forecast. The readout shows 24-hour and 72-hour snowfall and the temperature at the summit as of the scrubbed moment.
+
+The timeline's state lives in `timelineStore` (`apps/web/src/lib/timeline/store.ts`): `{ t, playing, speed, range }`. Webcam timelapses and Jarvis use it rather than the UI. `on("time" | "play" | "pause" | "speed" | "range", listener)` reports why the time changed (`scrub`, `step`, `play`, `url`, `api`, `range`), and `setTimelineTime` and `playTimeline` in `commands.ts` take ISO times and validate them for tool calls.
+
+Without network access to Open-Meteo, seed a week of synthetic storms (heavier higher up) into a local database:
+
+```bash
+pnpm db:migrate && pnpm --filter @firstchair/web weather:seed [--resort <slug>]
+```
+
+It refuses a `DATABASE_URL` that isn't on localhost unless you pass `--yes`, and the next `weather` job run replaces the rows.
+
 ## Layout
 
 ```

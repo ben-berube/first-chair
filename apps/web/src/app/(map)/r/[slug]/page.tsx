@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { CommandPaletteTrigger } from "@/components/command-palette";
 import { LiveStatusHud } from "@/components/map/live-status-hud";
 import { ResortRail } from "@/components/map/resort-rail";
+import { SnowTimeline } from "@/components/map/snow-timeline";
 import { TravelLink } from "@/components/map/travel-link";
 import { ViewModeSwitcher } from "@/components/map/view-mode-switcher";
 import { ShellPlaceholder } from "@/components/shell-placeholder";
@@ -79,9 +80,9 @@ export default async function ResortPage({ params }: PageProps<"/r/[slug]">) {
 
       <section
         aria-label="Timeline"
-        className="hud-glass pointer-events-auto absolute inset-x-3 bottom-3 h-16 rounded-lg p-2"
+        className="hud-glass pointer-events-auto absolute inset-x-3 bottom-3 h-16 rounded-lg px-3 py-1.5"
       >
-        <ShellPlaceholder label="Timeline" note="Snow timeline scrubber." />
+        <SnowTimeline slug={resort.slug} timezone={resort.timezone} />
       </section>
     </main>
   );

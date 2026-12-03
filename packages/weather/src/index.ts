@@ -54,3 +54,12 @@ export {
   type SnotelStation,
 } from "./snotel.ts";
 export { setResortField } from "./registry.ts";
+export {
+  createSnowModel,
+  interpolateByElevation,
+  SNOW_WINDOW_HOURS,
+  type DepthStop,
+  type SnowfallHour,
+  type SnowModel,
+  type SnowPointInput,
+} from "./snow.ts";
