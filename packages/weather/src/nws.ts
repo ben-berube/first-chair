@@ -128,11 +128,21 @@ export type NwsAlert = {
   instruction: string | null;
   /** The alert's API URL. */
   url: string | null;
+  /** The issuing office by name, e.g. `NWS Boulder CO`. */
+  senderName: string | null;
+  /** The issuing forecast office's three-letter id, e.g. `BOU`, from the product's AWIPS identifier. */
+  office: string | null;
   sentAt: Date | null;
   onsetAt: Date | null;
   expiresAt: Date | null;
   endsAt: Date | null;
 };
+
+/** AWIPS product ids are the product category then the office, e.g. `WSWBOU` for a Boulder winter storm product. */
+export function officeFromAwipsId(awipsId: string | null | undefined): string | null {
+  const match = /^[A-Z0-9]{3}([A-Z]{3})$/.exec(awipsId?.trim() ?? "");
+  return match?.[1] ?? null;
+}
 
 const optionalDate = z
   .string()
@@ -155,6 +165,8 @@ const AlertsSchema = z.object({
         areaDesc: z.string().nullish(),
         description: z.string().nullish(),
         instruction: z.string().nullish(),
+        senderName: z.string().nullish(),
+        parameters: z.object({ AWIPSidentifier: z.array(z.string()).nullish() }).nullish(),
         sent: optionalDate,
         onset: optionalDate,
         expires: optionalDate,
@@ -182,6 +194,8 @@ export function parseNwsAlerts(body: unknown): NwsAlert[] {
       description: p.description ?? null,
       instruction: p.instruction ?? null,
       url: id ?? null,
+      senderName: p.senderName ?? null,
+      office: officeFromAwipsId(p.parameters?.AWIPSidentifier?.[0]),
       sentAt: p.sent,
       onsetAt: p.onset,
       expiresAt: p.expires,

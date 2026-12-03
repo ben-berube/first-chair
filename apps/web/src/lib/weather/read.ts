@@ -98,6 +98,10 @@ export type ActiveAlert = {
   description: string | null;
   instruction: string | null;
   url: string | null;
+  /** The issuing office by name, e.g. `NWS Boulder CO`. */
+  senderName: string | null;
+  /** The issuing forecast office's id, e.g. `BOU`. */
+  office: string | null;
   sentAt: string | null;
   onsetAt: string | null;
   expiresAt: string | null;
@@ -179,6 +183,8 @@ function alertFromRow(row: WeatherAlert): ActiveAlert {
     description: row.description,
     instruction: row.instruction,
     url: row.url,
+    senderName: row.senderName,
+    office: row.office,
     sentAt: iso(row.sentAt),
     onsetAt: iso(row.onsetAt),
     expiresAt: iso(row.expiresAt),

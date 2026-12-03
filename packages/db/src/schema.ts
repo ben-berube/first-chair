@@ -193,6 +193,9 @@ export const weatherAlert = pgTable(
     description: text("description"),
     instruction: text("instruction"),
     url: text("url"),
+    senderName: text("sender_name"),
+    /** Issuing forecast office, e.g. `BOU`, for linking to its page on weather.gov. */
+    office: text("office"),
     sentAt: timestamptz("sent_at"),
     onsetAt: timestamptz("onset_at"),
     expiresAt: timestamptz("expires_at"),

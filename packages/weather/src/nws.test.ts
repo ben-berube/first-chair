@@ -4,6 +4,7 @@ import {
   nwsAlertsUrl,
   nwsHourlyUrl,
   nwsPointUrl,
+  officeFromAwipsId,
   parseNwsAlerts,
   parseNwsHourly,
   parseNwsPoint,
@@ -124,6 +125,8 @@ describe("NWS", () => {
         headline: "Winter Storm Warning issued December 2 at 3:12AM MST by NWS Boulder CO",
         description: "Heavy snow expected.",
         instruction: null,
+        senderName: "NWS Boulder CO",
+        parameters: { AWIPSidentifier: ["WSWBOU"], NWSheadline: ["HEAVY SNOW"] },
         ...properties,
       },
     });
@@ -133,7 +136,12 @@ describe("NWS", () => {
         feature("urn:oid:1", {}),
         feature("urn:oid:2", { status: "Test" }),
         feature("urn:oid:3", { messageType: "Cancel" }),
-        feature("urn:oid:4", { event: "Avalanche Warning", messageType: "Update" }),
+        feature("urn:oid:4", {
+          event: "Avalanche Warning",
+          messageType: "Update",
+          senderName: undefined,
+          parameters: {},
+        }),
       ],
     });
     expect(alerts.map((a) => [a.id, a.event])).toEqual([
@@ -147,6 +155,17 @@ describe("NWS", () => {
       expiresAt: new Date("2026-12-03T12:00:00Z"),
       endsAt: null,
       instruction: null,
+      senderName: "NWS Boulder CO",
+      office: "BOU",
     });
+    expect(alerts[1]).toMatchObject({ senderName: null, office: null });
+  });
+
+  it("reads the issuing office from an AWIPS product id", () => {
+    expect(officeFromAwipsId("WSWBOU")).toBe("BOU");
+    expect(officeFromAwipsId("NPWSLC")).toBe("SLC");
+    expect(officeFromAwipsId(" AVWMSO ")).toBe("MSO");
+    expect(officeFromAwipsId("WSW")).toBeNull();
+    expect(officeFromAwipsId(null)).toBeNull();
   });
 });

@@ -29,6 +29,7 @@ export {
   nwsAlertsUrl,
   nwsHourlyUrl,
   nwsPointUrl,
+  officeFromAwipsId,
   parseNwsAlerts,
   parseNwsHourly,
   parseNwsPoint,
