@@ -25,6 +25,8 @@
     "@firstchair/resorts": "workspace:*",
     "@firstchair/weather": "workspace:*",
     "@loaders.gl/terrain": "4.5.5",
+    "@luma.gl/core": "9.4.2",
+    "@luma.gl/engine": "9.4.2",
     "@radix-ui/react-dialog": "^1.3.1",
     "@radix-ui/react-slot": "^1.5.0",
     "class-variance-authority": "^0.7.1",

@@ -25,7 +25,7 @@ import {
   type MountainMapHandle,
 } from "@/components/map/mountain-map";
 import { useProvideTravel, type Travel } from "@/components/map/travel-provider";
-import type { FeatureHover } from "@/lib/map/feature-overlay";
+import type { FeatureHover, WindScene } from "@/lib/map/feature-overlay";
 import {
   GLOBE_CENTER,
   GLOBE_MAX_ZOOM,
@@ -39,7 +39,13 @@ import {
   type Viewport,
 } from "@/lib/map/fly-in";
 import type { MarkerHover } from "@/lib/map/globe-markers";
-import { parseSceneQuery, toggleLayer, writeViewParam, type LayerKey } from "@/lib/map/layer-state";
+import {
+  parseSceneQuery,
+  toggleLayer,
+  writeViewParam,
+  type LayerKey,
+  type WindPreference,
+} from "@/lib/map/layer-state";
 import type { CameraPose } from "@/lib/map/pose";
 import { liftBottom, type ResortFeature } from "@/lib/map/resort-features";
 import { sunPosition, type SunPosition } from "@/lib/map/sun";
@@ -52,6 +58,7 @@ import { timelineStore } from "@/lib/timeline/store";
 import { useTimelineUrl } from "@/lib/timeline/use-timeline";
 import { cn } from "@/lib/utils";
 import { useResortWeather, type ResortWeatherState } from "@/lib/weather/use-resort-weather";
+import { useWindOverlay, type WindOverlay } from "@/lib/wind/use-wind-overlay";
 
 const MountainMapContext = createContext<RefObject<MountainMapHandle | null> | null>(null);
 
@@ -78,6 +85,10 @@ export type ResortScene = {
   weather: ResortWeatherState;
   /** Flies to a lift's bottom station, pins it, and rings it. */
   focusLift: (id: string) => void;
+  /** The wind layer: whether it shows, what auto would pick, and the model behind it. */
+  wind: WindOverlay;
+  /** Chooses the wind layer on or off, kept in `?wind=`, or hands it back to the weather with "auto". */
+  setWindPreference: (preference: WindPreference) => void;
 };
 
 const ResortSceneContext = createContext<ResortScene | null>(null);
@@ -133,6 +144,7 @@ function readViewport(): Viewport {
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const SUN_REFRESH_MS = 5 * 60_000;
+const NO_POINTS: readonly { lngLat: readonly [number, number] }[] = [];
 /** Close enough to read a lift's bottom terminal, tilted to see up its line. */
 const LIFT_FOCUS = { zoom: 15.2, pitch: 62 } as const;
 
@@ -355,6 +367,21 @@ export function MapStage({ children }: { children: ReactNode }) {
     },
     [query, setQuery],
   );
+  const setWindPreference = useCallback(
+    (wind: WindPreference) => setQuery({ ...query, wind }),
+    [query, setQuery],
+  );
+  const pushWind = useCallback((next: WindScene | null) => handleRef.current?.setWind(next), []);
+  const wind = useWindOverlay({
+    model: atResort && weather.slug === view.resort.slug ? weather.wind : null,
+    features: atResort && features?.slug === view.resort.slug ? features : null,
+    points: weather.data?.points ?? NO_POINTS,
+    center: atResort ? view.resort.center : null,
+    timeZone: sceneResort?.timezone ?? "UTC",
+    live: atResort && status.index?.slug === view.resort.slug ? status.index.byFeature : null,
+    preference: onResortRoute ? query.wind : "off",
+    push: pushWind,
+  });
   const focusLift = useCallback(
     (id: string) => {
       const lift = features?.byId.get(id);
@@ -382,6 +409,8 @@ export function MapStage({ children }: { children: ReactNode }) {
       status,
       weather,
       focusLift,
+      wind,
+      setWindPreference,
     }),
     [
       featuresState,
@@ -394,6 +423,8 @@ export function MapStage({ children }: { children: ReactNode }) {
       status,
       weather,
       focusLift,
+      wind,
+      setWindPreference,
     ],
   );
 

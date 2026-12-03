@@ -170,10 +170,18 @@ export const SYNTHETIC_STORMS = [
 export const orographicFactor = (elevationM: number) =>
   Math.min(1.2, Math.max(0.15, (elevationM - 2400) / 1400));
 
+/** Sustained wind between storms, km/h: light in the valley, a breeze on the ridge. Under 25 at Copper's summit. */
+const CALM_WIND_KMH = { floor: 8, ridge: 14 } as const;
+/** Sustained wind a storm adds at its peak, km/h, scaled like the snow by `orographicFactor`. */
+const STORM_WIND_KMH = 26;
+const GUST_FACTOR = 1.5;
+
 /**
  * A week of made-up mountain weather over the timeline window (168 hours back, 72 forward): a big storm four to five
- * days ago, flurries yesterday, and a storm in the forecast, each dropping more snow higher up. For local seeding and
- * tests of the snow timeline. Not recorded data.
+ * days ago, flurries yesterday, and a storm in the forecast, each dropping more snow higher up. Wind rises with
+ * elevation and with each storm, peaking with it: at the big storm's height Copper's summit gusts to about 70 km/h
+ * while its base stays under 40, and between storms the summit stays under 25 km/h sustained. For local seeding and
+ * tests of the snow timeline and wind overlay. Not recorded data.
  */
 export function syntheticStormSeries(input: {
   now: Date;
@@ -186,14 +194,22 @@ export function syntheticStormSeries(input: {
       const offset = i - PAST_HOURS;
       const ts = new Date(current + offset * HOUR_MS);
       let rate = 0;
+      /** How far into its peak the strongest storm under way is, 0 to 1, weighted by its size. */
+      let envelope = 0;
       for (const storm of SYNTHETIC_STORMS) {
         const x = (offset - storm.start) / storm.hours;
-        if (x > 0 && x <= 1) rate += storm.peakCm * Math.sin(Math.PI * x);
+        if (x > 0 && x <= 1) {
+          const shape = Math.sin(Math.PI * x);
+          rate += storm.peakCm * shape;
+          envelope = Math.max(envelope, shape * Math.min(1, storm.peakCm / 1.2));
+        }
       }
       const snowfallCm = round1(rate * factor);
       const storming = snowfallCm > 0;
       const diurnal = 4 * Math.sin(((ts.getUTCHours() - 15) / 24) * 2 * Math.PI);
-      const wind = round1(8 + elevationM / 300 + (storming ? 18 : 0));
+      const wind = round1(
+        CALM_WIND_KMH.floor + CALM_WIND_KMH.ridge * factor + STORM_WIND_KMH * factor * envelope,
+      );
       return {
         ts,
         elevationM,
@@ -202,8 +218,9 @@ export function syntheticStormSeries(input: {
         snowDepthCm: null,
         precipitationMm: round1(snowfallCm * 0.8),
         windSpeedKmh: wind,
-        windGustsKmh: round1(wind * 1.6),
-        windDirectionDeg: storming ? 290 : 250,
+        windGustsKmh: round1(wind * GUST_FACTOR),
+        // Southwest between storms, veering to west-northwest as each one peaks.
+        windDirectionDeg: Math.round(240 + 50 * envelope),
         weatherCode: storming ? 73 : 2,
         cloudCoverPct: storming ? 100 : 25,
         freezingLevelM: 2100,

@@ -73,6 +73,8 @@ export type ResortLift = {
   durationS: number | null;
   /** Seats or cabin size. */
   occupancy: number | null;
+  /** OSM's `detachable` tag: a high-speed chair whose carriers detach at the stations. Often untagged. */
+  detachable?: boolean | null;
   lines: Position[][];
   lengthM: number;
   verticalM: number | null;
@@ -264,6 +266,7 @@ export function normalizeLift(
     capacity: p.capacity ?? null,
     durationS: p.duration ?? null,
     occupancy: p.occupancy ?? null,
+    detachable: p.detachable ?? null,
     lines,
     lengthM: lines.reduce((sum, l) => sum + lineLengthM(l), 0),
     verticalM: zRange(stationZ.length >= 2 ? stationZ : zOf(lines)),

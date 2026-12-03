@@ -1,13 +1,13 @@
 "use client";
 
 import { OPENSKIDATA_ATTRIBUTION } from "@firstchair/geo";
-import { ExternalLinkIcon, TagIcon, XIcon } from "lucide-react";
+import { ExternalLinkIcon, TagIcon, WindIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { useResortScene } from "@/components/map/map-stage";
 import { ShellPlaceholder } from "@/components/shell-placeholder";
 import { detailStats, featureKindLabel, osmUrl } from "@/lib/map/feature-format";
-import type { LayerKey } from "@/lib/map/layer-state";
+import { nextWindPreference, type LayerKey, type WindPreference } from "@/lib/map/layer-state";
 import {
   DIFFICULTIES,
   DIFFICULTY_LABEL,
@@ -18,6 +18,8 @@ import {
 } from "@/lib/map/resort-features";
 import { LIFT_STATUS_LABEL, TRAIL_STATUS_LABEL, type FeatureLiveStatus } from "@/lib/status/live";
 import { cn } from "@/lib/utils";
+import type { WindHoldRisk } from "@/lib/wind/exposure";
+import { useWindRisks, type WindOverlay } from "@/lib/wind/use-wind-overlay";
 
 import { DifficultySwatch, FeatureSwatch, LiftStatusSwatch, LiftSwatch } from "./feature-swatch";
 import { LiftsPanel } from "./lifts-panel";
@@ -26,19 +28,38 @@ const heading = "font-mono text-[11px] tracking-widest text-muted-foreground upp
 
 /** The left rail: the pinned run or lift, layer toggles, then the live lifts list. */
 export function ResortRail() {
-  const { features, hidden, toggleLayer, selected, select, status, focusLift } = useResortScene();
+  const {
+    features,
+    hidden,
+    toggleLayer,
+    selected,
+    select,
+    status,
+    focusLift,
+    wind,
+    setWindPreference,
+  } = useResortScene();
   const index = status.index?.slug === features.features?.slug ? status.index : null;
+  const windRisks = useWindRisks(wind);
   return (
     <div className="flex h-full flex-col gap-3 overflow-y-auto">
       {selected ? (
         <FeatureCard
           feature={selected}
           live={index?.byFeature.get(selected.id)}
+          windRisk={windRisks.get(selected.id)}
           onClose={() => select(null)}
         />
       ) : null}
       {features.status === "ready" ? (
-        <LayerToggles features={features.features} hidden={hidden} onToggle={toggleLayer} />
+        <LayerToggles
+          features={features.features}
+          hidden={hidden}
+          onToggle={toggleLayer}
+          wind={wind}
+          windAtRisk={windRisks.size}
+          onWindPreference={setWindPreference}
+        />
       ) : (
         <ShellPlaceholder
           label="Runs and lifts"
@@ -55,6 +76,7 @@ export function ResortRail() {
         features={features.features}
         selectedId={selected?.id ?? null}
         onFocus={focusLift}
+        windRisks={windRisks}
       />
       <ShellPlaceholder label="Panels" note="Weather and cams." className="min-h-24 flex-none" />
       {features.status === "ready" ? <DataCredit /> : null}
@@ -96,10 +118,16 @@ function LayerToggles({
   features,
   hidden,
   onToggle,
+  wind,
+  windAtRisk,
+  onWindPreference,
 }: {
   features: ResortFeatures;
   hidden: ReadonlySet<LayerKey>;
   onToggle: (key: LayerKey) => void;
+  wind: WindOverlay;
+  windAtRisk: number;
+  onWindPreference: (preference: WindPreference) => void;
 }) {
   const counts = countByDifficulty(features);
   const present = DIFFICULTIES.filter((d) => counts.has(d));
@@ -143,6 +171,23 @@ function LayerToggles({
               swatch={<TagIcon className="size-3 text-muted-foreground" aria-hidden />}
             />
           </li>
+          {wind.model ? (
+            <li>
+              <ToggleChip
+                pressed={wind.visible}
+                onClick={() => onWindPreference(nextWindPreference(wind.visible, wind.autoOn))}
+                label="Wind"
+                count={wind.visible && windAtRisk > 0 ? windAtRisk : undefined}
+                note={wind.preference === "auto" ? "auto" : undefined}
+                title={
+                  wind.preference === "auto"
+                    ? `Wind particles, on automatically when the summit tops 25 km/h. ${wind.autoOn ? "On" : "Off"} for this day.`
+                    : "Wind particles and lifts at risk of a wind hold"
+                }
+                swatch={<WindIcon className="size-3 text-muted-foreground" aria-hidden />}
+              />
+            </li>
+          ) : null}
         </ul>
       </div>
     </section>
@@ -154,12 +199,16 @@ function ToggleChip({
   onClick,
   label,
   count,
+  note,
+  title,
   swatch,
 }: {
   pressed: boolean;
   onClick: () => void;
   label: string;
   count?: number;
+  note?: string;
+  title?: string;
   swatch: ReactNode;
 }) {
   return (
@@ -167,6 +216,7 @@ function ToggleChip({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
+      title={title}
       className={cn(
         "flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         pressed
@@ -176,6 +226,11 @@ function ToggleChip({
     >
       <span className="flex w-5 justify-center">{swatch}</span>
       <span className="flex-1 truncate">{label}</span>
+      {note ? (
+        <span className="font-mono text-[9px] tracking-wider text-muted-foreground uppercase">
+          {note}
+        </span>
+      ) : null}
       {count !== undefined ? (
         <span className="hud-numeric text-[11px] text-muted-foreground">{count}</span>
       ) : null}
@@ -200,13 +255,27 @@ function LiveStatusLine({ live }: { live: FeatureLiveStatus }) {
   );
 }
 
+function WindRiskLine({ risk }: { risk: WindHoldRisk }) {
+  return (
+    <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-amber-300">
+      <WindIcon className="size-3.5" aria-hidden />
+      Wind hold risk
+      <span className="hud-numeric font-normal text-muted-foreground">
+        gusts {Math.round(risk.gustKmh)} / {risk.thresholdKmh} km/h
+      </span>
+    </p>
+  );
+}
+
 function FeatureCard({
   feature,
   live,
+  windRisk,
   onClose,
 }: {
   feature: ResortFeature;
   live: FeatureLiveStatus | undefined;
+  windRisk: WindHoldRisk | undefined;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -231,6 +300,7 @@ function FeatureCard({
             {featureKindLabel(feature)}
           </p>
           {live ? <LiveStatusLine live={live} /> : null}
+          {windRisk ? <WindRiskLine risk={windRisk} /> : null}
         </div>
         <button
           type="button"

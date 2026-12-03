@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { parseSceneQuery, toggleLayer, writeSceneQuery, writeViewParam } from "./layer-state";
+import {
+  nextWindPreference,
+  parseSceneQuery,
+  toggleLayer,
+  writeSceneQuery,
+  writeViewParam,
+} from "./layer-state";
 
 describe("parseSceneQuery", () => {
   it("shows everything on a plain URL", () => {
@@ -24,6 +30,15 @@ describe("parseSceneQuery", () => {
   ])("reads the view mode from %s", (search, view) => {
     expect(parseSceneQuery(search).view).toBe(view);
   });
+
+  it.each([
+    ["", "auto"],
+    ["?wind=on", "on"],
+    ["?wind=OFF", "off"],
+    ["?wind=maybe", "auto"],
+  ])("reads the wind switch from %s", (search, wind) => {
+    expect(parseSceneQuery(search).wind).toBe(wind);
+  });
 });
 
 describe("writeSceneQuery", () => {
@@ -33,6 +48,7 @@ describe("writeSceneQuery", () => {
         hidden: new Set(["labels", "double-black", "green"]),
         selected: "way/1",
         view: "tactical",
+        wind: "auto",
       }),
     ).toBe("?hide=green,double-black,labels&feature=way/1");
   });
@@ -43,10 +59,16 @@ describe("writeSceneQuery", () => {
         hidden: new Set(),
         selected: null,
         view: "tactical",
+        wind: "auto",
       }),
     ).toBe("?t=2026-12-01");
     expect(
-      writeSceneQuery("?hide=black", { hidden: new Set(), selected: null, view: "tactical" }),
+      writeSceneQuery("?hide=black", {
+        hidden: new Set(),
+        selected: null,
+        view: "tactical",
+        wind: "auto",
+      }),
     ).toBe("");
   });
 
@@ -56,6 +78,7 @@ describe("writeSceneQuery", () => {
         hidden: new Set(),
         selected: "way/1",
         view: "wireframe",
+        wind: "auto",
       }),
     ).toBe("?feature=way/1&view=wireframe");
   });
@@ -65,11 +88,19 @@ describe("writeSceneQuery", () => {
       hidden: new Set(["park", "lifts"] as const),
       selected: "relation/12",
       view: "alpine" as const,
+      wind: "off" as const,
     };
     const parsed = parseSceneQuery(writeSceneQuery("?x=1", query));
     expect(parsed.hidden).toEqual(new Set(["park", "lifts"]));
     expect(parsed.selected).toBe("relation/12");
     expect(parsed.view).toBe("alpine");
+    expect(parsed.wind).toBe("off");
+  });
+
+  it("writes the wind switch only when it is chosen", () => {
+    const base = { hidden: new Set<never>(), selected: null, view: "tactical" as const };
+    expect(writeSceneQuery("?wind=off", { ...base, wind: "auto" })).toBe("");
+    expect(writeSceneQuery("", { ...base, wind: "on" })).toBe("?wind=on");
   });
 });
 
@@ -89,5 +120,14 @@ describe("toggleLayer", () => {
     expect(toggleLayer(before, "lifts")).toEqual(new Set(["black", "lifts"]));
     expect(toggleLayer(before, "black")).toEqual(new Set());
     expect(before).toEqual(new Set(["black"]));
+  });
+});
+
+describe("nextWindPreference", () => {
+  it("overrides auto, and hands back to auto when the flip matches it", () => {
+    expect(nextWindPreference(true, true)).toBe("off");
+    expect(nextWindPreference(false, true)).toBe("auto");
+    expect(nextWindPreference(false, false)).toBe("on");
+    expect(nextWindPreference(true, false)).toBe("auto");
   });
 });

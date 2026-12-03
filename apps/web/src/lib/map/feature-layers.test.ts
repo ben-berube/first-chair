@@ -8,8 +8,11 @@ import { drapeScene } from "./drape";
 import {
   buildFeatureLayers,
   buildPulseLayers,
+  buildWindBadgeLayer,
   FEATURE_LAYER_IDS,
   hasHeldLift,
+  pickedFeature,
+  windBadgeStations,
 } from "./feature-layers";
 import {
   CLOSED_RUN_SATURATION,
@@ -197,5 +200,25 @@ describe("buildPulseLayers", () => {
     expect(
       buildPulseLayers(scene, { hidden: new Set(["lifts"]), status: index, pulse: 0, flash: null }),
     ).toEqual([]);
+  });
+});
+
+describe("wind badges", () => {
+  it("sit on the top station of each lift at risk, and pick as that lift", () => {
+    const badges = buildWindBadgeLayer(scene, {
+      liftIds: new Set(["closed", "hold"]),
+      hidden: new Set(),
+    });
+    const data = (badges as Layer & { props: { data: { feature: ResortLift; end: string }[] } })
+      .props.data;
+    expect(data.map((d) => [d.feature.id, d.end])).toEqual([
+      ["closed", "top"],
+      ["hold", "top"],
+    ]);
+    expect(pickedFeature({ layer: badges, object: data[0] } as never)?.id).toBe("closed");
+  });
+
+  it("go with the lifts when lifts are hidden", () => {
+    expect(windBadgeStations(scene, new Set(["hold"]), new Set(["lifts"]))).toEqual([]);
   });
 });

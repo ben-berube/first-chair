@@ -19,7 +19,12 @@ import { MapStatusOverlay, type MapStatus, type TileErrors } from "@/components/
 import { trailClearings, treePattern } from "@/lib/map/alpine";
 import { CameraTravel, type TravelOptions, type TravelOutcome } from "@/lib/map/camera-travel";
 import { contourTileUrl } from "@/lib/map/contours";
-import { FeatureOverlay, type FeatureHover, type FeatureScene } from "@/lib/map/feature-overlay";
+import {
+  FeatureOverlay,
+  type FeatureHover,
+  type FeatureScene,
+  type WindScene,
+} from "@/lib/map/feature-overlay";
 import { RESORT_REVEAL, type Reveal, type TravelPlan } from "@/lib/map/fly-in";
 import { GlobeMarkers, type MarkerHover } from "@/lib/map/globe-markers";
 import { flyInTiles, interleave, prefetchUrls, tileUrls } from "@/lib/map/tile-prefetch";
@@ -77,6 +82,10 @@ export type MountainMapHandle = {
   getViewMode(): ViewMode;
   /** Shades modeled snow onto the terrain, or clears it. Cheap enough to call on every timeline frame. */
   setSnow(scene: SnowScene | null): void;
+  /** Flows wind particles and badges lifts at risk, or clears both. Cheap enough to call on every timeline frame. */
+  setWind(scene: WindScene | null): void;
+  /** Calls `listener` with the map's bearing in degrees now and whenever it rotates. Returns an unsubscribe. */
+  onBearing(listener: (bearing: number) => void): () => void;
 };
 
 export type GlobeMarkersConfig = {
@@ -283,6 +292,8 @@ export function MountainMap({
   const appliedOutline = useRef<FeatureCollection<unknown> | null | undefined>(undefined);
   const overlayRef = useRef<FeatureOverlay | null>(null);
   const snowRef = useRef<SnowScene | null>(null);
+  const windRef = useRef<WindScene | null>(null);
+  const bearingListeners = useRef(new Set<(bearing: number) => void>());
   const markersRef = useRef<GlobeMarkers | null>(null);
   const travelRef = useRef<CameraTravel | null>(null);
   const revealRef = useRef<Reveal>(initialReveal);
@@ -433,6 +444,7 @@ export function MountainMap({
     const bearing = map.getBearing();
     if (needleRef.current) needleRef.current.style.transform = `rotate(${-bearing}deg)`;
     if (headingRef.current) headingRef.current.textContent = headingLabel(bearing);
+    for (const listener of bearingListeners.current) listener(bearing);
   }, []);
 
   useEffect(() => {
@@ -493,6 +505,7 @@ export function MountainMap({
     overlay.setMode(appliedMode.current);
     overlay.setScene(latest.current.scene);
     overlay.setSnow(snowRef.current);
+    overlay.setWind(windRef.current);
     overlayRef.current = overlay;
     const markerConfig = initial.markers;
     const globeMarkers = markerConfig
@@ -636,6 +649,16 @@ export function MountainMap({
       setSnow: (scene) => {
         snowRef.current = scene;
         overlayRef.current?.setSnow(scene);
+      },
+      setWind: (scene) => {
+        windRef.current = scene;
+        overlayRef.current?.setWind(scene);
+      },
+      onBearing: (listener) => {
+        const listeners = bearingListeners.current;
+        listeners.add(listener);
+        listener(mapRef.current?.getBearing() ?? 0);
+        return () => listeners.delete(listener);
       },
     }),
     [flyTo, syncPadding],

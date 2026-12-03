@@ -105,6 +105,14 @@ pnpm db:migrate && pnpm --filter @firstchair/web weather:seed [--resort <slug>]
 
 It refuses a `DATABASE_URL` that isn't on localhost unless you pass `--yes`, and the next `weather` job run replaces the rows.
 
+## Wind
+
+The Wind toggle in the left rail draws streaks drifting over the terrain from Open-Meteo's hourly wind at base, mid, and summit, at the timeline moment. Each streak's speed and direction come from its elevation, interpolated linearly between the three points, so summit streaks run faster and longer on a gusty day. Streaks turn amber from 40 km/h gusts and are fully amber at 65. They sit just above the drawn terrain and hide behind ridges. The layer is on unless the summit's sustained wind stays under 25 km/h all day (the resort's local day around `t`). Clicking the toggle overrides that with `?wind=on` or `?wind=off`, and clicking back to what auto would pick drops the parameter. The Summit wind rose on the right shows direction, speed, and gusts and turns with the map.
+
+A lift is at risk of a wind hold when the gust at its top station's band beats its type's threshold. The band is the weather point nearest the top station's elevation, or the summit where OpenSkiData gives no elevation. The thresholds are in `apps/web/src/lib/wind/thresholds.ts`: gondola or tram 60 km/h, detachable chair 50, fixed-grip chair 55, surface 65. A chair counts as detachable when OSM tags it so, or, when untagged, when its name says Express, High-Speed, or Superchair or it seats six or more. Lifts at risk get a wind badge on their top station, in the Lifts panel, and on their details card. Within an hour of now, a lift the status feed reports open is not flagged. Risk is worked out at the nearest quarter hour.
+
+The particles are animated entirely in the vertex shader (`apps/web/src/lib/map/wind-particles.ts`), so each frame costs one instanced draw and a uniform update. Ground heights come from a heightmap sampled from MapLibre's terrain when its tiles change, not on every frame. With reduced motion the streaks hold still. The synthetic seed above blows its storms too: gusts reach about 70 km/h at Copper's summit and 36 at the base at the peak, and about 32 at the summit on calm days.
+
 ## Layout
 
 ```

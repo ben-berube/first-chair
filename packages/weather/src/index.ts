@@ -63,3 +63,17 @@ export {
   type SnowModel,
   type SnowPointInput,
 } from "./snow.ts";
+export {
+  bandFor,
+  compassPoint,
+  createWindModel,
+  fromDegOf,
+  lerpDeg,
+  normalizeDeg,
+  windVector,
+  type WindHour,
+  type WindModel,
+  type WindPointInput,
+  type WindSample,
+  type WindStop,
+} from "./wind.ts";
