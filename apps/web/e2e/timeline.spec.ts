@@ -30,8 +30,8 @@ test.beforeEach(async ({ page }) => {
   await mockWeather(page, { "copper-mountain": () => syntheticWeather("copper-mountain") });
 });
 
-test("?t= restores the scrubber, the readout, and the forecast badge", async ({ page }) => {
-  // The synthetic storm runs from 110 to 80 hours before NOW.
+// The synthetic storm runs from 110 to 80 hours before NOW.
+test("?t= restores the scrubber and the readout", async ({ page }) => {
   const afterStorm = at(-80);
   await page.goto(`/r/copper-mountain?t=${isoParam(afterStorm)}`);
 
@@ -45,11 +45,15 @@ test("?t= restores the scrubber, the readout, and the forecast badge", async ({ 
     "not measured depth",
   );
   expect(new URL(page.url()).searchParams.get("t")).toBe(isoParam(afterStorm));
+});
 
-  const beforeStorm = at(-120);
-  await page.goto(`/r/copper-mountain?t=${isoParam(beforeStorm)}`);
+test("before the storm there is no new snow", async ({ page }) => {
+  await page.goto(`/r/copper-mountain?t=${isoParam(at(-120))}`);
   await expect(page.getByTestId("timeline-72h")).toHaveText("0 cm");
+  await expect(page.getByTestId("timeline-24h")).toHaveText("0 cm");
+});
 
+test("a forecast hour is marked as forecast", async ({ page }) => {
   await page.goto(`/r/copper-mountain?t=${isoParam(at(30))}`);
   await expect(page.getByTestId("timeline-phase")).toHaveText("Forecast");
   await expect(track(page)).toHaveAttribute("aria-valuetext", /, forecast$/);
