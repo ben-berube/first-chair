@@ -5,6 +5,9 @@ import { DEFAULT_VIEW_MODE, parseViewMode, type ViewMode } from "./view-mode";
 export const LAYER_KEYS = [...DIFFICULTIES, "lifts", "labels"] as const;
 export type LayerKey = Difficulty | "lifts" | "labels";
 
+/** The wind overlay: chosen on or off, or left to the weather (on unless the day is calm). */
+export type WindPreference = "auto" | "on" | "off";
+
 export type SceneQuery = {
   /** Layers switched off. Everything is on by default, so a plain resort URL shows it all. */
   hidden: ReadonlySet<LayerKey>;
@@ -12,11 +15,30 @@ export type SceneQuery = {
   selected: string | null;
   /** The map's look. The default is left out of the URL. */
   view: ViewMode;
+  /** The wind overlay's switch. Auto is left out of the URL. */
+  wind: WindPreference;
 };
 
-export const SCENE_PARAMS = { hidden: "hide", selected: "feature", view: "view" } as const;
+export const SCENE_PARAMS = {
+  hidden: "hide",
+  selected: "feature",
+  view: "view",
+  wind: "wind",
+} as const;
 
 const isLayerKey = (v: string): v is LayerKey => (LAYER_KEYS as readonly string[]).includes(v);
+
+/** Flipping wind to what auto would pick anyway hands it back to auto, so `?wind=` only records a real override. */
+export function nextWindPreference(visible: boolean, autoOn: boolean): WindPreference {
+  const next = !visible;
+  if (next === autoOn) return "auto";
+  return next ? "on" : "off";
+}
+
+function parseWind(raw: string | null): WindPreference {
+  const v = raw?.trim().toLowerCase();
+  return v === "on" || v === "off" ? v : "auto";
+}
 
 export function parseSceneQuery(search: string): SceneQuery {
   const params = new URLSearchParams(search);
@@ -27,7 +49,7 @@ export function parseSceneQuery(search: string): SceneQuery {
   }
   const selected = params.get(SCENE_PARAMS.selected)?.trim() || null;
   const view = parseViewMode(params.get(SCENE_PARAMS.view)) ?? DEFAULT_VIEW_MODE;
-  return { hidden, selected, view };
+  return { hidden, selected, view, wind: parseWind(params.get(SCENE_PARAMS.wind)) };
 }
 
 /** `search` with only the view param replaced, e.g. for a link that keeps the current look. */
@@ -47,6 +69,8 @@ export function writeSceneQuery(search: string, query: SceneQuery): string {
   else params.delete(SCENE_PARAMS.hidden);
   if (query.selected) params.set(SCENE_PARAMS.selected, query.selected);
   else params.delete(SCENE_PARAMS.selected);
+  if (query.wind === "auto") params.delete(SCENE_PARAMS.wind);
+  else params.set(SCENE_PARAMS.wind, query.wind);
   return writeViewParam(params.toString(), query.view);
 }
 

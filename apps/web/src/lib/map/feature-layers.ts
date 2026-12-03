@@ -1,6 +1,6 @@
 import type { Layer, LayerProps, PickingInfo } from "@deck.gl/core";
 import { PathStyleExtension, type PathStyleExtensionProps } from "@deck.gl/extensions";
-import { PathLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
+import { IconLayer, PathLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
 
 import type { LiftStatusValue } from "@firstchair/adapters";
 
@@ -114,6 +114,7 @@ export const FEATURE_LAYER_IDS = {
   selectionGlow: "selection-glow",
   selection: "selection",
   labels: "labels",
+  windBadges: "lift-wind-badges",
 } as const;
 
 const PICKABLE_IDS: ReadonlySet<string> = new Set([
@@ -121,6 +122,7 @@ const PICKABLE_IDS: ReadonlySet<string> = new Set([
   FEATURE_LAYER_IDS.lifts,
   FEATURE_LAYER_IDS.stations,
   FEATURE_LAYER_IDS.labels,
+  FEATURE_LAYER_IDS.windBadges,
 ]);
 
 type Picked = DrapedPath | DrapedPoint | DrapedLabel;
@@ -389,4 +391,48 @@ export function buildPulseLayers(
       parameters: NO_DEPTH_WRITE,
     }),
   ];
+}
+
+/** An amber disc with lucide's wind glyph, for lifts at risk of a wind hold. */
+const WIND_BADGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#f59e0b" stroke="#0b0d12" stroke-width="4"/><g transform="translate(11 11) scale(1.08)" fill="none" stroke="#0b0d12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/></g></svg>`;
+export const WIND_BADGE_ICON = {
+  id: "wind-badge",
+  url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(WIND_BADGE_SVG)}`,
+  width: 48,
+  height: 48,
+  mask: false,
+} as const;
+
+/** The top stations of drawn lifts in `liftIds`, where their wind badges go. */
+export function windBadgeStations(
+  scene: DrapedScene,
+  liftIds: ReadonlySet<string>,
+  hidden: ReadonlySet<LayerKey>,
+): DrapedPoint[] {
+  if (hidden.has("lifts") || liftIds.size === 0) return [];
+  return scene.stations.filter((d) => d.end === "top" && liftIds.has(d.feature.id));
+}
+
+/** A small wind badge beside the top station of each lift likely to go on wind hold. Picks as its lift. */
+export function buildWindBadgeLayer(
+  scene: DrapedScene,
+  {
+    liftIds,
+    hidden,
+    opacity = 1,
+  }: { liftIds: ReadonlySet<string>; hidden: ReadonlySet<LayerKey>; opacity?: number },
+): Layer {
+  return new IconLayer<DrapedPoint>({
+    id: FEATURE_LAYER_IDS.windBadges,
+    opacity,
+    data: windBadgeStations(scene, liftIds, hidden),
+    getPosition: (d) => d.position,
+    getIcon: () => WIND_BADGE_ICON,
+    getSize: 18,
+    sizeUnits: "pixels",
+    getPixelOffset: [11, -11],
+    billboard: true,
+    pickable: true,
+    parameters: NO_DEPTH_WRITE,
+  });
 }

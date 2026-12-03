@@ -9,6 +9,7 @@ import { ResortRail } from "@/components/map/resort-rail";
 import { SnowTimeline } from "@/components/map/snow-timeline";
 import { TravelLink } from "@/components/map/travel-link";
 import { ViewModeSwitcher } from "@/components/map/view-mode-switcher";
+import { WindRose } from "@/components/map/wind-rose";
 import { ShellPlaceholder } from "@/components/shell-placeholder";
 import { TierBadge } from "@/components/tier-badge";
 import { regionLabel } from "@/lib/resorts";
@@ -77,6 +78,8 @@ export default async function ResortPage({ params }: PageProps<"/r/[slug]">) {
       >
         <ResortRail />
       </aside>
+
+      <WindRose className="pointer-events-auto absolute top-36 right-3 2xl:top-20" />
 
       <section
         aria-label="Timeline"

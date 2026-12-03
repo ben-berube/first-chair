@@ -1,6 +1,7 @@
 "use client";
 
 import { createSnowModel, type SnowModel } from "@firstchair/weather/snow";
+import { createWindModel, type WindModel } from "@firstchair/weather/wind";
 import { useEffect, useMemo, useState } from "react";
 
 import type { ResortWeatherResponse } from "./read";
@@ -18,11 +19,19 @@ export type ResortWeatherState = {
   data: ResortWeatherResponse | null;
   /** Snow accumulation model built from `data`'s hourly snowfall at base, mid, and summit. */
   snow: SnowModel | null;
+  /** Wind model built from `data`'s hourly wind speed, gusts, and direction at base, mid, and summit. */
+  wind: WindModel | null;
   error: boolean;
 };
 
 export function snowModelFor(data: ResortWeatherResponse): SnowModel {
   return createSnowModel(
+    data.points.map((p) => ({ point: p.point, elevationM: p.elevationM, hours: p.hourly })),
+  );
+}
+
+export function windModelFor(data: ResortWeatherResponse): WindModel {
+  return createWindModel(
     data.points.map((p) => ({ point: p.point, elevationM: p.elevationM, hours: p.hourly })),
   );
 }
@@ -71,11 +80,13 @@ export function useResortWeather(
   const current = slug && loaded?.slug === slug ? loaded : null;
   const data = current?.data ?? null;
   const snow = useMemo(() => (data ? snowModelFor(data) : null), [data]);
+  const wind = useMemo(() => (data ? windModelFor(data) : null), [data]);
   return {
     slug: slug ?? null,
     loading: Boolean(slug) && !current,
     data,
     snow,
+    wind,
     error: current?.error ?? false,
   };
 }

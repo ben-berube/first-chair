@@ -5,8 +5,10 @@ import { groupLifts, LIFT_STATUS_LABEL } from "@/lib/status/live";
 import type { ResortStatusState } from "@/lib/status/use-resort-status";
 import type { LiveLift } from "@/lib/status/snapshots";
 import { cn } from "@/lib/utils";
+import type { WindHoldRisk } from "@/lib/wind/exposure";
 
 import { LiftStatusSwatch } from "./feature-swatch";
+import { WindBadge } from "./wind-badge";
 
 const heading = "font-mono text-[11px] tracking-widest text-muted-foreground uppercase";
 
@@ -16,18 +18,21 @@ function Note({ children }: { children: string }) {
 
 /**
  * Every lift in the resort's feed, grouped by status. A lift drawn on the map flies the camera to its bottom station;
- * one that matched nothing on the map is still listed, tagged, so nothing in the feed is silently dropped.
+ * one that matched nothing on the map is still listed, tagged, so nothing in the feed is silently dropped. Lifts the wind
+ * layer flags at the timeline moment carry its badge.
  */
 export function LiftsPanel({
   status,
   features,
   selectedId,
   onFocus,
+  windRisks,
 }: {
   status: ResortStatusState;
   features: ResortFeatures | null;
   selectedId: string | null;
   onFocus: (featureId: string) => void;
+  windRisks?: ReadonlyMap<string, WindHoldRisk>;
 }) {
   const data = status.data;
   const open = data?.lifts.filter((l) => l.status === "open").length ?? 0;
@@ -65,6 +70,7 @@ export function LiftsPanel({
                     onMap={Boolean(lift.featureId && features?.byId.has(lift.featureId))}
                     selected={lift.featureId !== undefined && lift.featureId === selectedId}
                     onFocus={onFocus}
+                    windRisk={windRisks ? worstRisk(lift, windRisks) : undefined}
                   />
                 </li>
               ))}
@@ -76,16 +82,31 @@ export function LiftsPanel({
   );
 }
 
+/** A feed lift can cover several mapped segments; it shows the strongest gust among them. */
+function worstRisk(
+  lift: LiveLift,
+  risks: ReadonlyMap<string, WindHoldRisk>,
+): WindHoldRisk | undefined {
+  let worst: WindHoldRisk | undefined;
+  for (const id of lift.featureIds ?? (lift.featureId ? [lift.featureId] : [])) {
+    const r = risks.get(id);
+    if (r && (!worst || r.gustKmh > worst.gustKmh)) worst = r;
+  }
+  return worst;
+}
+
 function LiftRow({
   lift,
   onMap,
   selected,
   onFocus,
+  windRisk,
 }: {
   lift: LiveLift;
   onMap: boolean;
   selected: boolean;
   onFocus: (featureId: string) => void;
+  windRisk: WindHoldRisk | undefined;
 }) {
   const detail =
     lift.status === "hold" && lift.raw && lift.raw.toLowerCase() !== "hold" ? lift.raw : null;
@@ -93,6 +114,7 @@ function LiftRow({
     <>
       <span className="min-w-0 flex-1 truncate">{lift.name}</span>
       {detail ? <span className="truncate text-[11px] text-status-hold">{detail}</span> : null}
+      {windRisk ? <WindBadge risk={windRisk} /> : null}
       {lift.waitMinutes !== undefined && lift.status === "open" ? (
         <span className="hud-numeric text-[11px] text-muted-foreground">
           {lift.waitMinutes} min
