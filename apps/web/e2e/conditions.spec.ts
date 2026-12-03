@@ -161,14 +161,20 @@ test("the panel follows ?t= and the timeline, and a snowfall bar moves the timel
   await expect(panel(page).getByTestId("conditions-phase")).toHaveText("Forecast");
   await expect(page).toHaveURL(/t=2026-12-04T/);
   await expect(panel(page).getByTestId("next-storm")).toHaveText(/No forecast past this moment/);
+});
 
-  // A day after the forecast storm the remaining forecast is dry, but shorter than three days.
+test("past the forecast storm, a dry forecast shorter than three days says where it ends", async ({
+  page,
+}) => {
+  await mockStatus(page, { "copper-mountain": () => copperStatus() });
   await page.goto(`/r/copper-mountain?t=${isoParam(48)}`);
   await expect(panel(page).getByTestId("next-storm")).toHaveAttribute("data-kind", "dry");
   await expect(panel(page).getByTestId("next-storm")).toContainText("the end of the forecast");
 });
 
 test("the unit toggle switches the panel and is remembered", async ({ page }) => {
+  // Two full page loads.
+  test.slow();
   await mockStatus(page, { "copper-mountain": () => copperStatus() });
   await page.goto("/r/copper-mountain");
 
