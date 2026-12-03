@@ -1,0 +1,69 @@
+[
+  {
+    "id": "arapahoe-basin-base-area",
+    "resortSlug": "arapahoe-basin",
+    "name": "Mountain Goat Plaza",
+    "kind": "jpeg",
+    "url": "https://dirigo-resorts-f4e2bde5azc2cne6.z02.azurefd.net/arapahoe/images/medium/webcams/abasincam1001m.jpg",
+    "position": [-105.873, 39.642, 3293],
+    "bearing": 185,
+    "fov": 80,
+    "refreshSeconds": 300,
+    "attribution": "© Arapahoe Basin Ski Area",
+    "attributionUrl": "https://www.arapahoebasin.com/mountain-cams/",
+    "placement": "Base area between the Black Mountain Express and Pallavicini bottoms, at the 10,780 ft base. Bearing estimated: south up the front face."
+  },
+  {
+    "id": "arapahoe-basin-snow-stake",
+    "resortSlug": "arapahoe-basin",
+    "name": "Snow Stake",
+    "kind": "jpeg",
+    "url": "https://watch.hdrelay.io/api/public/poster/cam_arapahoe_basin_snow_stake_camera_1790623452872",
+    "position": [-105.873, 39.642, 3293],
+    "refreshSeconds": 300,
+    "attribution": "© Arapahoe Basin Ski Area",
+    "attributionUrl": "https://www.arapahoebasin.com/mountain-cams/",
+    "placement": "Base area, matching the 10,780 ft catalogues give the stake. A stake close-up, so no bearing."
+  },
+  {
+    "id": "arapahoe-basin-pali-molly",
+    "resortSlug": "arapahoe-basin",
+    "name": "Pali + Molly Lifts",
+    "kind": "iframe",
+    "url": "https://watch.hdrelay.io/player.html?cam=cam_arapahoe_basin_pali_cam_1790623627806&profile=p_muokmxflu1at&sig=c6e953ba2274e80ec94a1a93&exp=1822510424635&dom=",
+    "position": [-105.87486, 39.64117, 3283],
+    "bearing": 185,
+    "fov": 70,
+    "attribution": "© Arapahoe Basin Ski Area",
+    "attributionUrl": "https://www.arapahoebasin.com/mountain-cams/",
+    "placement": "Pallavicini bottom terminal beside the Molly Hogan lift (OSM way/37353337, way/17144445). Bearing from the setup: up the Pali line. The player URL is signed and expires 2027-10-02."
+  },
+  {
+    "id": "arapahoe-basin-black-mountain-lodge",
+    "resortSlug": "arapahoe-basin",
+    "name": "Black Mountain Lodge",
+    "kind": "jpeg",
+    "url": "https://watch.hdrelay.io/api/public/poster/cam_arapahoe_basin_black_mountain_lodge_1790623952319",
+    "position": [-105.87006, 39.63425, 3515],
+    "bearing": 340,
+    "fov": 70,
+    "attribution": "© Arapahoe Basin Ski Area",
+    "attributionUrl": "https://www.arapahoebasin.com/mountain-cams/",
+    "refreshSeconds": 300,
+    "placement": "Black Mountain Lodge at the Black Mountain Express top (OSM restaurant). Bearing estimated: north-northwest down toward the base."
+  },
+  {
+    "id": "arapahoe-basin-summit",
+    "resortSlug": "arapahoe-basin",
+    "name": "Summit (Patrol HQ)",
+    "kind": "jpeg",
+    "url": "https://watch.hdrelay.io/api/public/poster/cam_arapahoe_basin_patrol_headquarters_1790624063379",
+    "position": [-105.87437, 39.62449, 3790],
+    "bearing": 10,
+    "fov": 80,
+    "refreshSeconds": 300,
+    "attribution": "© Arapahoe Basin Ski Area",
+    "attributionUrl": "https://www.arapahoebasin.com/mountain-cams/",
+    "placement": "Ski patrol headquarters at the Lenawee Express top (OSM way/17144372). Bearing estimated: north down the front side to the base."
+  }
+]

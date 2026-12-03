@@ -6,6 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./cameras": "./src/cameras.ts",
+    "./camera-kind": "./src/camera-kind.ts",
     "./fixtures": "./src/fixtures.ts",
     "./schedule": "./src/schedule.ts",
     "./examples": "./src/examples/index.ts"

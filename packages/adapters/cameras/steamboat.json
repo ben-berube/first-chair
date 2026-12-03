@@ -1,0 +1,89 @@
+[
+  {
+    "id": "steamboat-gondola",
+    "resortSlug": "steamboat",
+    "name": "Steamboat Gondola",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/embed/oKKj_upaoCI",
+    "position": [-106.80336, 40.45707, 2104],
+    "bearing": 100,
+    "fov": 70,
+    "attribution": "© Steamboat Resort",
+    "attributionUrl": "https://www.steamboat.com/the-mountain/live-cams",
+    "placement": "Steamboat Gondola bottom terminal at Gondola Square (OSM way/17138113). Bearing from the setup: up the gondola line."
+  },
+  {
+    "id": "steamboat-square",
+    "resortSlug": "steamboat",
+    "name": "Steamboat Square",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/embed/2UJDLWcSADk",
+    "position": [-106.8045, 40.4576, 2105],
+    "bearing": 100,
+    "fov": 80,
+    "attribution": "© Steamboat Resort",
+    "attributionUrl": "https://www.steamboat.com/the-mountain/live-cams",
+    "placement": "Gondola Square plaza at the base, between the gondola and One Steamboat Place (OSM). Bearing estimated: east toward the mountain."
+  },
+  {
+    "id": "steamboat-christie-peak-wild-blue",
+    "resortSlug": "steamboat",
+    "name": "Christie Peak Express & Wild Blue Gondola",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/embed/nfTQNv3jdSQ",
+    "position": [-106.80314, 40.4581, 2108],
+    "bearing": 103,
+    "fov": 70,
+    "attribution": "© Steamboat Resort",
+    "attributionUrl": "https://www.steamboat.com/the-mountain/live-cams",
+    "placement": "Christie Peak Express bottom terminal, beside the Wild Blue Gondola bottom (OSM way/51722270, way/1519954196). Bearing from the setup: up the Christie Peak line."
+  },
+  {
+    "id": "steamboat-thunderhead-lodge",
+    "resortSlug": "steamboat",
+    "name": "Thunderhead Lodge",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/embed/nuCNVEHvrHQ",
+    "position": [-106.77375, 40.45351, 2761],
+    "bearing": 285,
+    "fov": 80,
+    "attribution": "© Steamboat Resort",
+    "attributionUrl": "https://www.steamboat.com/the-mountain/live-cams",
+    "placement": "Thunderhead Lodge at the gondola top (OSM restaurant). Bearing estimated: west over the base toward town."
+  },
+  {
+    "id": "steamboat-mid-mountain-snow-stake",
+    "resortSlug": "steamboat",
+    "name": "Mid-Mountain Snow Stake",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/embed/lKc9xwndUK4",
+    "position": [-106.77375, 40.45351, 2761],
+    "attribution": "© Steamboat Resort",
+    "attributionUrl": "https://www.steamboat.com/the-mountain/live-cams",
+    "placement": "Thunderhead, mid-mountain, matching the 9,080 ft catalogues give the stake. A stake close-up, so no bearing."
+  },
+  {
+    "id": "steamboat-four-points",
+    "resortSlug": "steamboat",
+    "name": "Four Points",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/embed/Zf21nwFUyUs",
+    "position": [-106.75621, 40.45478, 2972],
+    "bearing": 290,
+    "fov": 70,
+    "attribution": "© Steamboat Resort",
+    "attributionUrl": "https://www.steamboat.com/the-mountain/live-cams",
+    "placement": "Four Points lift top terminal at the Four Points hut (OSM way/51722279), matching the 9,716 ft catalogues give. Bearing estimated: west down the mountain."
+  },
+  {
+    "id": "steamboat-champagne-powder-snow-cam",
+    "resortSlug": "steamboat",
+    "name": "Champagne Powder Snow Cam",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/embed/Vz_BJ5NJOM0",
+    "position": [-106.74982, 40.45229, 3159],
+    "attribution": "© Steamboat Resort",
+    "attributionUrl": "https://www.steamboat.com/the-mountain/live-cams",
+    "placement": "Storm Peak Express top terminal (OSM way/17137132), matching the 10,384 ft catalogues give. A stake close-up, so no bearing."
+  }
+]
