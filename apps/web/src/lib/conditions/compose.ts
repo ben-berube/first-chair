@@ -200,9 +200,7 @@ export function composeConditions(input: ConditionsInput): Conditions {
   const day = localDate(at, resort.timezone);
   let snotel: Reading | null = null;
   for (const station of weather?.snotel ?? []) {
-    const observed = station.observations.filter(
-      (o) => o.snowDepthCm !== null && o.date <= day,
-    );
+    const observed = station.observations.filter((o) => o.snowDepthCm !== null && o.date <= day);
     const latest = observed.at(-1);
     if (latest?.snowDepthCm != null) {
       snotel = {

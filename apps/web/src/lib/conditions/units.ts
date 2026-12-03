@@ -37,7 +37,9 @@ export function speedValue(kmh: number, system: UnitSystem): string {
 export const speedUnit = (system: UnitSystem) => (system === "imperial" ? "mph" : "km/h");
 
 export function formatElevation(m: number, system: UnitSystem): string {
-  return system === "imperial" ? `${nf.format(Math.round(m * FEET_PER_M))} ft` : `${nf.format(m)} m`;
+  return system === "imperial"
+    ? `${nf.format(Math.round(m * FEET_PER_M))} ft`
+    : `${nf.format(m)} m`;
 }
 
 export function parseUnitSystem(value: string | null): UnitSystem | null {

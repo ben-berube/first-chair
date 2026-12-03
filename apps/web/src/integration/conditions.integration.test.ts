@@ -76,7 +76,11 @@ describe.skipIf(!adminUrl)(
           fetchedAt: now,
         },
       ]);
-      await replaceWeatherAlerts(db, copper.slug, weatherAlertRows(copper.slug, [winterStorm], now));
+      await replaceWeatherAlerts(
+        db,
+        copper.slug,
+        weatherAlertRows(copper.slug, [winterStorm], now),
+      );
     });
 
     afterAll(async () => {
@@ -125,13 +129,16 @@ describe.skipIf(!adminUrl)(
         estimate: false,
         stationId: "415:CO:SNTL",
       });
-      expect(copper.elevations.map((e) => [e.point, e.temperature?.source, e.wind?.source])).toEqual(
-        [
-          ["base", "open-meteo", "open-meteo"],
-          ["summit", "open-meteo", "open-meteo"],
-        ],
-      );
-      expect(copper.nextStorm).toMatchObject({ kind: "storm", startsAt: "2026-12-03T14:00:00.000Z" });
+      expect(
+        copper.elevations.map((e) => [e.point, e.temperature?.source, e.wind?.source]),
+      ).toEqual([
+        ["base", "open-meteo", "open-meteo"],
+        ["summit", "open-meteo", "open-meteo"],
+      ]);
+      expect(copper.nextStorm).toMatchObject({
+        kind: "storm",
+        startsAt: "2026-12-03T14:00:00.000Z",
+      });
       expect(copper.alerts).toEqual({
         supported: true,
         items: [

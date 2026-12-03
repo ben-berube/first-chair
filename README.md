@@ -100,10 +100,16 @@ The timeline's state lives in `timelineStore` (`apps/web/src/lib/timeline/store.
 Without network access to Open-Meteo, seed a week of synthetic storms (heavier higher up) into a local database:
 
 ```bash
-pnpm db:migrate && pnpm --filter @firstchair/web weather:seed [--resort <slug>]
+pnpm db:migrate && pnpm --filter @firstchair/web weather:seed [--resort <slug>] [--alert]
 ```
 
-It refuses a `DATABASE_URL` that isn't on localhost unless you pass `--yes`, and the next `weather` job run replaces the rows.
+It also writes a made-up week of SNOTEL depths for the resort's stations and, for resorts with a recorded adapter fixture, that recorded snow report, so the Conditions panel has every row filled. `--alert` adds a synthetic Winter Storm Warning over the forecast storm for US resorts. It refuses a `DATABASE_URL` that isn't on localhost unless you pass `--yes`, and the next `weather` and `status` job runs replace the rows.
+
+## Conditions
+
+The Conditions panel in the left rail describes the timeline moment. New snow over 24 hours, 48 hours, and 7 days comes from the resort's snow report, with Open-Meteo's summit estimate in grey where the report is silent. Base depth from the report sits beside the nearest SNOTEL station's. The panel also shows season total, surface, and temperature and wind at base and summit, plus the freezing level. The next storm is the first 12 hours in the following 72 with more than 5 cm at the summit. A strip of daily snowfall, 7 days back and 3 ahead, shares the timeline's axis; clicking a day moves the timeline to its end. Every number carries its source. Report numbers only describe now, so a scrubbed moment shows the model and says so. NWS winter storm, wind, and avalanche alerts sit above the panel with a link to the issuing office; outside the US that section is left out. The unit toggle (in, °F, mph or cm, °C, km/h) is kept in local storage and defaults to imperial in the US and Canada; it applies to the panel only.
+
+`GET /api/resorts/[slug]/conditions` composes the same document on the server for the present, in metric with a `units` field, for Jarvis's `get_conditions`. `ConditionsSchema` in `apps/web/src/lib/conditions/schema.ts` is its contract and the tests validate against it; the panel builds it in the browser with the same `composeConditions` from the weather and status it already polls.
 
 ## Wind
 

@@ -1,5 +1,5 @@
 import { getResort, RESORTS, type Resort } from "@firstchair/resorts";
-import { OPEN_METEO_SOURCE, PAST_HOURS, weatherPointsFor } from "@firstchair/weather";
+import { PAST_HOURS, weatherPointsFor } from "@firstchair/weather";
 import { syntheticStormSeries } from "@firstchair/weather/testing";
 import { describe, expect, it } from "vitest";
 
@@ -71,7 +71,7 @@ function weatherFor(resort: Resort, extra: Partial<ResortWeatherResponse> = {}) 
         weatherCode: h.weatherCode,
         cloudCoverPct: h.cloudCoverPct,
         freezingLevelM: h.freezingLevelM,
-        source: OPEN_METEO_SOURCE,
+        source: "open-meteo" as const,
       }));
       return {
         point,
@@ -176,7 +176,10 @@ describe("composeConditions", () => {
     const [base, summit] = elevations;
     expect(summit!.temperature!.value).toBeLessThan(base!.temperature!.value);
     expect(summit!.wind!.speed).toBeGreaterThan(base!.wind!.speed);
-    expect(base!.temperature).toMatchObject({ source: "open-meteo", at: "2026-12-03T18:00:00.000Z" });
+    expect(base!.temperature).toMatchObject({
+      source: "open-meteo",
+      at: "2026-12-03T18:00:00.000Z",
+    });
     expect(summit!.wind).toMatchObject({ source: "open-meteo", compass: "WSW", estimate: true });
     expect(freezingLevel).toMatchObject({ value: 2100, source: "open-meteo", point: "summit" });
   });
@@ -221,10 +224,12 @@ describe("composeConditions", () => {
   });
 
   it("says when an adapter has no report yet and when status could not be read", () => {
-    expect(compose({ status: { coverage: "live", snow: null, stale: true } }).report).toMatchObject({
-      status: "no-report",
-      stale: true,
-    });
+    expect(compose({ status: { coverage: "live", snow: null, stale: true } }).report).toMatchObject(
+      {
+        status: "no-report",
+        stale: true,
+      },
+    );
     expect(compose({ status: null }).report.status).toBe("unavailable");
   });
 
@@ -232,7 +237,10 @@ describe("composeConditions", () => {
     const at = CURRENT - 80 * HOUR_MS;
     const c = compose({ at });
     expect(c).toMatchObject({ at: new Date(at).toISOString(), isNow: false });
-    expect(c.report).toMatchObject({ status: "not-at-moment", observedAt: copperReport.observedAt });
+    expect(c.report).toMatchObject({
+      status: "not-at-moment",
+      observedAt: copperReport.observedAt,
+    });
     expect(c.newSnow.h24.report).toBeNull();
     expect(c.baseDepth.report).toBeNull();
     expect(c.seasonTotal).toBeNull();
@@ -256,7 +264,10 @@ describe("composeConditions", () => {
 
   it("calls the days after the forecast storm dry", () => {
     const { nextStorm } = compose({ at: CURRENT + 45 * HOUR_MS });
-    expect(nextStorm).toMatchObject({ kind: "dry", through: new Date(CURRENT + 71 * HOUR_MS).toISOString() });
+    expect(nextStorm).toMatchObject({
+      kind: "dry",
+      through: new Date(CURRENT + 71 * HOUR_MS).toISOString(),
+    });
   });
 
   it("is empty but valid with no weather", () => {
