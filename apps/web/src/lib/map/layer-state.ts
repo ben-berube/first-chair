@@ -1,9 +1,9 @@
 import { DIFFICULTIES, type Difficulty } from "./resort-features";
 import { DEFAULT_VIEW_MODE, parseViewMode, type ViewMode } from "./view-mode";
 
-/** What the left rail can switch off: each run difficulty, all lifts, and the name labels. */
-export const LAYER_KEYS = [...DIFFICULTIES, "lifts", "labels"] as const;
-export type LayerKey = Difficulty | "lifts" | "labels";
+/** What the left rail can switch off: each run difficulty, all lifts, the name labels, and the webcam billboards. */
+export const LAYER_KEYS = [...DIFFICULTIES, "lifts", "labels", "cameras"] as const;
+export type LayerKey = Difficulty | "lifts" | "labels" | "cameras";
 
 /** The wind overlay: chosen on or off, or left to the weather (on unless the day is calm). */
 export type WindPreference = "auto" | "on" | "off";

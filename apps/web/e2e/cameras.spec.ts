@@ -192,7 +192,8 @@ test("every catalogued camera in the Colorado five plays or links out when its h
       await page.route(`https://${host}/**`, (route) => route.abort("connectionrefused"));
     }
 
-    await page.goto(`/r/${slug}`);
+    // With the billboards hidden the panel opens each viewer in place instead of flying the map to all 26.
+    await page.goto(`/r/${slug}?hide=cameras`);
     await expect(panel(page).getByRole("listitem")).toHaveCount(cameras.length);
     for (const cam of cameras) {
       await openCamera(page, cam.name);

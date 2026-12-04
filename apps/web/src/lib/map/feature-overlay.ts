@@ -5,6 +5,7 @@ import type { Map as MapLibreMap, MapSourceDataEvent } from "maplibre-gl";
 
 import type { LiveStatusIndex } from "@/lib/status/live";
 
+import { CameraBillboards, type CameraMarker, type CameraScene } from "./camera-billboards";
 import { drapeScene, type DrapedLabel, type DrapedScene } from "./drape";
 import {
   buildFeatureLayers,
@@ -26,6 +27,7 @@ import { sampleHeights, windParticleLayer, type WindBox, type WindHeights } from
 import { wireframeTerrainLayer } from "./wireframe-terrain";
 
 export type FeatureHover = { feature: ResortFeature; x: number; y: number };
+export type CameraHover = { marker: CameraMarker; x: number; y: number };
 
 /** The wind overlay at one moment: particles flowing through `box`, and a badge on each lift at risk of a hold. */
 export type WindScene = {
@@ -67,6 +69,10 @@ const EMPTY_SCENE: FeatureScene = {
 export type FeatureOverlayHandlers = {
   onHover: (hover: FeatureHover | null) => void;
   onClick: (feature: ResortFeature | null) => void;
+  onCameraHover: (hover: CameraHover | null) => void;
+  onCameraClick: (marker: CameraMarker) => void;
+  /** Where each camera billboard stands on screen, whenever that changes; empty while none is drawn. */
+  onCameraMarkers: (markers: CameraMarker[]) => void;
 };
 
 /** Coalesces terrain tile loads and camera stops into one re-drape. */
@@ -110,7 +116,7 @@ function reportMercatorToDeck(map: MapLibreMap) {
  * surface as drawn, and placed again as finer terrain tiles load or the exaggeration changes. Modeled snow sits under
  * them as its own terrain mesh (`snow-tint.ts`); a timeline frame changes only its uniforms, not the other layers.
  * Wind particles (`wind-particles.ts`) flow over a heightmap sampled from the same surface at the same moments, and
- * keep MapLibre repainting while they are on screen.
+ * keep MapLibre repainting while they are on screen. Webcam billboards (`camera-billboards.ts`) stand on top of it all.
  */
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -144,6 +150,8 @@ export class FeatureOverlay {
   private badgeInputs: readonly unknown[] = [];
   private windFrame: number | undefined;
   private readonly windStartedAt = performance.now();
+  private readonly cameras: CameraBillboards;
+  private hoveringCamera = false;
 
   constructor(
     private readonly map: MapLibreMap,
@@ -159,7 +167,18 @@ export class FeatureOverlay {
       layers: [],
       pickingRadius: 6,
       onHover: (info) => this.handleHover(info),
-      onClick: (info) => this.handlers.onClick(pickedFeature(info)),
+      onClick: (info) => {
+        const camera = this.cameras.pick(info);
+        if (camera) this.handlers.onCameraClick(camera);
+        else this.handlers.onClick(pickedFeature(info));
+      },
+    });
+    this.cameras = new CameraBillboards(map, {
+      onChange: () => {
+        if (!this.removed && this.visible()) this.commit();
+      },
+      onMarkers: (markers) => this.handlers.onCameraMarkers(markers),
+      visible: () => this.visible(),
     });
     map.addControl(this.overlay);
     map.on("sourcedata", this.handleSourceData);
@@ -225,9 +244,21 @@ export class FeatureOverlay {
     this.animateWind();
   }
 
+  /** Stands the resort's webcams on the terrain as billboards, or clears them for null. */
+  setCameras(next: CameraScene | null) {
+    const hadCameras = this.cameras.hasCameras();
+    this.cameras.setScene(next);
+    if (this.cameras.hasCameras() && !hadCameras) this.redrape();
+  }
+
+  /** Requests and timers the thumbnail refresh holds. */
+  pendingCameraRefreshes() {
+    return this.cameras.pendingRefreshes();
+  }
+
   /** Places every vertex on the terrain as it is now, e.g. once the fly-in has finished raising it. */
   redrapeNow() {
-    if (this.scene.features) this.redrape();
+    if (this.scene.features || this.cameras.hasCameras()) this.redrape();
   }
 
   destroy() {
@@ -237,6 +268,7 @@ export class FeatureOverlay {
     clearTimeout(this.flashTimer);
     if (this.frame !== undefined) cancelAnimationFrame(this.frame);
     if (this.windFrame !== undefined) cancelAnimationFrame(this.windFrame);
+    this.cameras.destroy();
     this.map.off("sourcedata", this.handleSourceData);
     this.map.off("terrain", this.scheduleRedrape);
     this.map.off("moveend", this.scheduleRedrape);
@@ -279,7 +311,7 @@ export class FeatureOverlay {
   };
 
   private scheduleRedrape = () => {
-    if ((!this.scene.features && !this.wind) || this.removed) return;
+    if ((!this.scene.features && !this.wind && !this.cameras.hasCameras()) || this.removed) return;
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.redrape(), REDRAPE_DELAY_MS);
   };
@@ -290,9 +322,11 @@ export class FeatureOverlay {
     const { features } = this.scene;
     const map = this.map;
     const exaggeration = map.getTerrain()?.exaggeration ?? 1;
-    this.draped = features
-      ? drapeScene(features, (lng, lat) => map.queryTerrainElevation([lng, lat]), exaggeration)
-      : null;
+    const sample = (lng: number, lat: number) => map.queryTerrainElevation([lng, lat]);
+    this.draped = features ? drapeScene(features, sample, exaggeration) : null;
+    // Unlike runs, billboards stand on the surface MapLibre draws right now (sea level where no tile has loaded),
+    // because the HTML over them is placed with map.project, which reads that same surface.
+    this.cameras.place(sample);
     this.sampleWindHeights();
     this.render();
   }
@@ -381,13 +415,17 @@ export class FeatureOverlay {
       : null;
   }
 
-  /** Snow under everything, then wind, the wireframe, runs, lifts, and labels, then the rings and wind badges. */
+  /**
+   * Snow under everything, then wind, the wireframe, runs, lifts, and labels, then the rings and wind badges, then the
+   * camera wedges and billboards.
+   */
   private commit() {
     const layers: Layer[] = [];
     if (this.snowLayer) layers.push(this.snowLayer);
     if (this.windLayer) layers.push(this.windLayer);
     layers.push(...this.staticLayers, ...this.pulseLayers);
     if (this.badgeLayer) layers.push(this.badgeLayer);
+    layers.push(...this.cameras.layers(this.opacity));
     this.overlay.setProps({ layers });
   }
 
@@ -497,6 +535,19 @@ export class FeatureOverlay {
   }
 
   private handleHover(info: PickingInfo) {
+    const camera = this.cameras.pick(info);
+    if (camera) {
+      this.clearHover();
+      this.hoveringCamera = true;
+      this.map.getCanvas().style.cursor = "pointer";
+      this.handlers.onCameraHover({ marker: camera, x: info.x, y: info.y });
+      return;
+    }
+    if (this.hoveringCamera) {
+      this.hoveringCamera = false;
+      this.map.getCanvas().style.cursor = "";
+      this.handlers.onCameraHover(null);
+    }
     const feature = pickedFeature(info);
     const id = feature?.id ?? null;
     if (id !== this.hoveredId) {

@@ -37,6 +37,18 @@ export function frameUrl(url: string, nowMs: number, refreshSeconds: number | un
   return u.toString();
 }
 
+/**
+ * The still through this app's frame proxy, which the map needs because a WebGL texture can't come from a host that
+ * sends no CORS headers. `t` changes once per refresh interval, like `frameUrl`'s parameter.
+ */
+export function proxiedFrameUrl(
+  camera: { resortSlug: string; id: string; refreshSeconds?: number | undefined },
+  nowMs: number,
+): string {
+  const bucket = Math.floor(nowMs / refreshDelayMs(camera.refreshSeconds));
+  return `/api/resorts/${encodeURIComponent(camera.resortSlug)}/cameras/${encodeURIComponent(camera.id)}/frame?t=${bucket}`;
+}
+
 /** An https page can't load a plain http camera; the browser blocks it as mixed content. */
 export const isMixedContent = (url: string, pageProtocol: string) =>
   pageProtocol === "https:" && url.startsWith("http:");

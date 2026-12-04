@@ -119,6 +119,14 @@ A lift is at risk of a wind hold when the gust at its top station's band beats i
 
 The particles are animated entirely in the vertex shader (`apps/web/src/lib/map/wind-particles.ts`), so each frame costs one instanced draw and a uniform update. Ground heights come from a heightmap sampled from MapLibre's terrain when its tiles change, not on every frame. With reduced motion the streaks hold still. The synthetic seed above blows its storms too: gusts reach about 70 km/h at Copper's summit and 36 at the base at the peak, and about 32 at the summit on calm days.
 
+## Cameras
+
+Each camera in `packages/adapters/cameras/<slug>.json` stands on the map as a billboard at its position, with a wedge on the ground showing its bearing and field of view. Jpeg cameras show their latest frame, refreshed on the camera's `refreshSeconds`; other kinds show a glyph. Billboards grow with zoom, and below zoom 15 those that overlap fold into one with a `+n` count, which zooms in when clicked. Hovering shows the name and frame time. Clicking opens the camera's viewer beside its billboard, as do the Cams panel's rows, which fly there first. Tab walks the billboards, Enter opens one, and Escape closes it and puts the view back. The Cameras toggle in the left rail hides them and stops their refreshes. `MapHandle.showCamera(id)` opens a camera the same way, for Jarvis.
+
+"Look through this cam" flies the map to the webcam's spot, 10 m above the higher of its registered elevation and the drawn ground, facing its bearing. The pitch frames its vertical field of view, worked out from the frame's aspect. Terrain exaggeration eases to 1 meanwhile, so ridgelines sit where the lens sees them. The camera's frame then fades in at half opacity over the matching part of the map. Escape or Back to map restores the previous view and exaggeration. Cameras without a bearing can't be looked through.
+
+Frames reach the map through `GET /api/resorts/[slug]/cameras/[id]/frame`, because WebGL can't use a cross-origin image whose host sends no CORS headers. It fetches registry cameras only, by id, so it isn't an open proxy; it caps a frame at 4 MB and the host at 8 seconds and passes the host's Last-Modified as `x-frame-time`. In the browser, one request per camera is in flight at a time. Each frame is decoded at thumbnail size into one shared canvas atlas, and the decoded bitmap is closed straight away. A failed refresh keeps the last frame and retries on the next interval. So memory stays flat however long the map is open (`frame-refresher.test.ts` runs 30 minutes on fake timers, and `e2e/camera-billboards.spec.ts` checks the heap over six refreshes).
+
 ## Layout
 
 ```

@@ -2,6 +2,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
+import type { Camera } from "@firstchair/adapters";
 import { OPENSKIDATA_ATTRIBUTION, type FeatureCollection } from "@firstchair/geo";
 import type { Resort } from "@firstchair/resorts";
 import {
@@ -17,10 +18,19 @@ import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref
 import { MapControls, type DevInfo } from "@/components/map/map-controls";
 import { MapStatusOverlay, type MapStatus, type TileErrors } from "@/components/map/map-status";
 import { trailClearings, treePattern } from "@/lib/map/alpine";
+import type { CameraMarker, CameraScene } from "@/lib/map/camera-billboards";
+import {
+  CAMERA_MOUNT_M,
+  cameraFov,
+  lookThroughCamera,
+  lookThroughPitch,
+  type Insets,
+} from "@/lib/map/camera-geometry";
 import { CameraTravel, type TravelOptions, type TravelOutcome } from "@/lib/map/camera-travel";
 import { contourTileUrl } from "@/lib/map/contours";
 import {
   FeatureOverlay,
+  type CameraHover,
   type FeatureHover,
   type FeatureScene,
   type WindScene,
@@ -86,6 +96,26 @@ export type MountainMapHandle = {
   setWind(scene: WindScene | null): void;
   /** Calls `listener` with the map's bearing in degrees now and whenever it rotates. Returns an unsubscribe. */
   onBearing(listener: (bearing: number) => void): () => void;
+  /** Calls `listener` with where each camera billboard stands on screen, now and whenever that changes. */
+  trackCameras(listener: (markers: CameraMarker[]) => void): () => void;
+  /**
+   * Swings the map's camera into a webcam's spot, looking along its bearing with the pitch its field of view implies,
+   * on true-scale terrain so the skyline matches the webcam's. Resolves true once there, false if superseded first.
+   */
+  lookThrough(camera: Camera, frameAspect: number): Promise<boolean>;
+  /** Puts the terrain back to the user's exaggeration after `lookThrough`; the caller moves the camera. */
+  endLookThrough(): void;
+  /** The canvas size, the camera's padding, and its vertical field of view, for lining a frame up with the map. */
+  getViewGeometry(): ViewGeometry | null;
+  /** Opens a resort webcam on the map, looking through it when it has a bearing. False for an unknown camera. */
+  showCamera(cameraId: string): boolean;
+};
+
+export type ViewGeometry = {
+  width: number;
+  height: number;
+  padding: Insets;
+  verticalFov: number;
 };
 
 export type GlobeMarkersConfig = {
@@ -100,6 +130,8 @@ const OUTLINE_LAYERS = ["resort-area-glow", "resort-area-line"] as const;
 const OUTLINE_OPACITY = [0.12, 0.45] as const;
 /** Steps of the terrain fade; each step rebuilds MapLibre's terrain, so it is not done every frame. */
 const TERRAIN_STEPS = 20;
+/** The swing into a webcam, and the terrain easing to true scale over the same time. */
+const LOOK_THROUGH_MS = 2400;
 const DEV = process.env.NODE_ENV === "development";
 
 const providers = resolveMapProviders(mapProviderEnv());
@@ -237,6 +269,10 @@ export function MountainMap({
   flash = null,
   onFeatureHover,
   onFeatureClick,
+  cameras = null,
+  onCameraHover,
+  onCameraClick,
+  onShowCamera,
   onPoseChange,
   markers,
   initialReveal = RESORT_REVEAL,
@@ -267,6 +303,13 @@ export function MountainMap({
   onFeatureHover?: (hover: FeatureHover | null) => void;
   /** Fires on click with the run or lift under the pointer, or null for empty map. */
   onFeatureClick?: (feature: ResortFeature | null) => void;
+  /** The resort's webcams as billboards. Pass the same object while nothing changed. */
+  cameras?: CameraScene | null;
+  /** Fires on every pointer move over a camera billboard, and with null when the pointer leaves one. */
+  onCameraHover?: (hover: CameraHover | null) => void;
+  onCameraClick?: (marker: CameraMarker) => void;
+  /** Answers the handle's showCamera; the owner of the camera state opens it. */
+  onShowCamera?: (cameraId: string) => boolean;
   /** Fires when the camera comes to rest. */
   onPoseChange?: (pose: CameraPose) => void;
   /** Resorts to mark on the globe. Read once, when the map is created. */
@@ -294,6 +337,12 @@ export function MountainMap({
   const snowRef = useRef<SnowScene | null>(null);
   const windRef = useRef<WindScene | null>(null);
   const bearingListeners = useRef(new Set<(bearing: number) => void>());
+  const cameraListeners = useRef(new Set<(markers: CameraMarker[]) => void>());
+  const cameraMarkers = useRef<CameraMarker[]>([]);
+  /** Terrain exaggeration that stands in for the user's while looking through a webcam. */
+  const exaggerationOverride = useRef<number | null>(null);
+  const exaggerationFrame = useRef<number | undefined>(undefined);
+  const lookThroughToken = useRef(0);
   const markersRef = useRef<GlobeMarkers | null>(null);
   const travelRef = useRef<CameraTravel | null>(null);
   const revealRef = useRef<Reveal>(initialReveal);
@@ -321,6 +370,10 @@ export function MountainMap({
     } satisfies FeatureScene,
     onFeatureHover,
     onFeatureClick,
+    cameras,
+    onCameraHover,
+    onCameraClick,
+    onShowCamera,
     onPoseChange,
     markers,
     viewMode,
@@ -346,6 +399,10 @@ export function MountainMap({
       scene: { features, hidden: hiddenLayers, selectedId, status: liveStatus, flash },
       onFeatureHover,
       onFeatureClick,
+      cameras,
+      onCameraHover,
+      onCameraClick,
+      onShowCamera,
       onPoseChange,
       markers,
       viewMode,
@@ -359,9 +416,34 @@ export function MountainMap({
   const applyTerrain = useCallback((map: MapLibreMap) => {
     if (!styleReady.current) return;
     const step = Math.round(revealRef.current.terrain * TERRAIN_STEPS) / TERRAIN_STEPS;
-    const x = Math.round(latest.current.exaggeration * step * 1000) / 1000;
+    const base = exaggerationOverride.current ?? latest.current.exaggeration;
+    const x = Math.round(base * step * 1000) / 1000;
     if (map.getTerrain()?.exaggeration !== x) map.setTerrain(terrainSpec(x));
   }, []);
+
+  /** Eases the terrain to `to`, or back to the user's exaggeration for null, in TERRAIN_STEPS-sized steps. */
+  const easeExaggeration = useCallback(
+    (map: MapLibreMap, to: number | null, durationMs: number) => {
+      if (exaggerationFrame.current !== undefined) cancelAnimationFrame(exaggerationFrame.current);
+      exaggerationFrame.current = undefined;
+      const from = exaggerationOverride.current ?? latest.current.exaggeration;
+      const target = () => to ?? latest.current.exaggeration;
+      const startedAt = performance.now();
+      const tick = () => {
+        exaggerationFrame.current = undefined;
+        const t = durationMs > 0 ? Math.min(1, (performance.now() - startedAt) / durationMs) : 1;
+        const eased = t * t * (3 - 2 * t);
+        exaggerationOverride.current =
+          t === 1 && to === null
+            ? null
+            : Math.round((from + (target() - from) * eased) * TERRAIN_STEPS) / TERRAIN_STEPS;
+        applyTerrain(map);
+        if (t < 1) exaggerationFrame.current = requestAnimationFrame(tick);
+      };
+      tick();
+    },
+    [applyTerrain],
+  );
 
   const applyReveal = useCallback(
     (map: MapLibreMap, next: Reveal) => {
@@ -500,12 +582,19 @@ export function MountainMap({
     const overlay = new FeatureOverlay(map, SOURCE.terrain, providers.terrain, {
       onHover: (hover) => latest.current.onFeatureHover?.(hover),
       onClick: (feature) => latest.current.onFeatureClick?.(feature),
+      onCameraHover: (hover) => latest.current.onCameraHover?.(hover),
+      onCameraClick: (marker) => latest.current.onCameraClick?.(marker),
+      onCameraMarkers: (markers) => {
+        cameraMarkers.current = markers;
+        for (const listener of cameraListeners.current) listener(markers);
+      },
     });
     overlay.setOpacity(revealRef.current.overlay);
     overlay.setMode(appliedMode.current);
     overlay.setScene(latest.current.scene);
     overlay.setSnow(snowRef.current);
     overlay.setWind(windRef.current);
+    overlay.setCameras(latest.current.cameras);
     overlayRef.current = overlay;
     const markerConfig = initial.markers;
     const globeMarkers = markerConfig
@@ -559,6 +648,8 @@ export function MountainMap({
       removed = true;
       styleReady.current = false;
       mapRef.current = null;
+      if (exaggerationFrame.current !== undefined) cancelAnimationFrame(exaggerationFrame.current);
+      exaggerationFrame.current = undefined;
       travel.destroy();
       travelRef.current = null;
       globeMarkers?.destroy();
@@ -614,6 +705,53 @@ export function MountainMap({
     overlayRef.current?.setScene(latest.current.scene);
   }, [features, hiddenLayers, selectedId, liveStatus, flash]);
 
+  useEffect(() => {
+    overlayRef.current?.setCameras(cameras);
+  }, [cameras]);
+
+  const lookThrough = useCallback(
+    (camera: Camera, frameAspect: number): Promise<boolean> => {
+      const map = mapRef.current;
+      const bearing = camera.bearing;
+      if (!map || bearing === undefined) return Promise.resolve(false);
+      const token = ++lookThroughToken.current;
+      // queryTerrainElevation reads the drawn, exaggerated surface; the view is solved on true scale, which the
+      // terrain eases to while the camera swings in.
+      const drawnScale = map.getTerrain()?.exaggeration ?? 1;
+      const groundAt = (lng: number, lat: number) => {
+        if (!map.getTerrain()) return null;
+        const drawn = map.queryTerrainElevation([lng, lat]);
+        return drawn === null || drawn === 0 ? null : drawn / drawnScale;
+      };
+      const [lng, lat, registered] = camera.position;
+      const view = lookThroughCamera({
+        lng,
+        lat,
+        altitudeM: Math.max(registered, groundAt(lng, lat) ?? registered) + CAMERA_MOUNT_M,
+        bearing,
+        pitch: lookThroughPitch(cameraFov(camera), frameAspect),
+        groundAt,
+        viewportHeightPx: map.getCanvas().clientHeight,
+        verticalFovDeg: map.getVerticalFieldOfView(),
+      });
+      const target = {
+        center: view.center,
+        zoom: view.zoom,
+        pitch: view.pitch,
+        bearing: view.bearing,
+      };
+      const instant = prefersReducedMotion();
+      easeExaggeration(map, 1, instant ? 0 : LOOK_THROUGH_MS);
+      return new Promise((resolve) => {
+        map.stop();
+        map.once("moveend", () => resolve(token === lookThroughToken.current));
+        if (instant) map.jumpTo(target);
+        else map.flyTo({ ...target, curve: 1.2, duration: LOOK_THROUGH_MS, essential: true });
+      });
+    },
+    [easeExaggeration],
+  );
+
   const syncPadding = useCallback(() => {
     const map = mapRef.current;
     const p = latest.current.padding;
@@ -660,8 +798,40 @@ export function MountainMap({
         listener(mapRef.current?.getBearing() ?? 0);
         return () => listeners.delete(listener);
       },
+      trackCameras: (listener) => {
+        const listeners = cameraListeners.current;
+        listeners.add(listener);
+        listener(cameraMarkers.current);
+        return () => listeners.delete(listener);
+      },
+      lookThrough,
+      endLookThrough: () => {
+        lookThroughToken.current += 1;
+        const map = mapRef.current;
+        if (map && exaggerationOverride.current !== null) {
+          easeExaggeration(map, null, prefersReducedMotion() ? 0 : LOOK_THROUGH_MS / 2);
+        }
+      },
+      getViewGeometry: () => {
+        const map = mapRef.current;
+        if (!map) return null;
+        const canvas = map.getCanvas();
+        const p = map.getPadding();
+        return {
+          width: canvas.clientWidth,
+          height: canvas.clientHeight,
+          padding: {
+            top: p.top ?? 0,
+            right: p.right ?? 0,
+            bottom: p.bottom ?? 0,
+            left: p.left ?? 0,
+          },
+          verticalFov: map.getVerticalFieldOfView(),
+        };
+      },
+      showCamera: (cameraId) => latest.current.onShowCamera?.(cameraId) ?? false,
     }),
-    [flyTo, syncPadding],
+    [flyTo, syncPadding, lookThrough, easeExaggeration],
   );
 
   const devInfo: DevInfo | undefined = DEV
