@@ -124,14 +124,20 @@ export function CameraHud({
         cameraFovDeg: cameraFov(open),
         aspect: aspects.get(open.id) ?? DEFAULT_FRAME_ASPECT,
       });
+      // The lens usually sees wider than the map, so the frame overhangs the viewport; keep it off the rail and timeline.
+      const clipLeft = Math.max(0, geometry.padding.left - rect.left);
+      const clipRight = Math.max(0, rect.left + rect.width - geometry.width);
+      const clipTop = Math.max(0, -rect.top);
+      const clipBottom = Math.max(0, rect.top + rect.height - (geometry.height - HUD_INSET.bottom));
       Object.assign(frame.style, {
         left: `${rect.left}px`,
         top: `${rect.top}px`,
         width: `${rect.width}px`,
         height: `${rect.height}px`,
+        clipPath: `inset(${clipTop}px ${clipRight}px ${clipBottom}px ${clipLeft}px)`,
       });
     } else if (frame) {
-      Object.assign(frame.style, { left: "", top: "", width: "", height: "" });
+      Object.assign(frame.style, { left: "", top: "", width: "", height: "", clipPath: "" });
     }
     const panelBox =
       panel?.dataset.placement === "anchored" && openId ? boxes.current.get(openId) : null;

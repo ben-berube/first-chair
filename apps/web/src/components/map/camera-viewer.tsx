@@ -374,9 +374,7 @@ export function KindBadge({ kind }: { kind: Camera["kind"] }) {
  * be compared. The owner moves an anchored panel, and sizes the overlaid picture (`camera-frame`), through `panelRef`.
  */
 export type ViewerPlacement =
-  | { kind: "docked" }
-  | { kind: "anchored" }
-  | { kind: "overlay"; arrived: boolean };
+  { kind: "docked" } | { kind: "anchored" } | { kind: "overlay"; arrived: boolean };
 
 const DOCKED: ViewerPlacement = { kind: "docked" };
 const iconButton =

@@ -356,8 +356,7 @@ export function MapStage({ children }: { children: ReactNode }) {
   const atResort = view?.kind === "resort";
   const onResortRoute = route?.kind === "resort";
   const cameraList =
-    (sceneResort && cameras.slug === sceneResort.slug ? cameras.data?.cameras : null) ??
-    NO_CAMERAS;
+    (sceneResort && cameras.slug === sceneResort.slug ? cameras.data?.cameras : null) ?? NO_CAMERAS;
   const cameraFocus = useCameraFocus(handleRef, cameraList, sceneResort?.slug ?? "");
   const camerasHidden = query.hidden.has("cameras");
   const cameraScene = useMemo<CameraScene | null>(

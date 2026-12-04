@@ -113,6 +113,7 @@ export class CameraBillboards {
   private readonly refresher: FrameRefresher<ImageBitmap>;
   private placed: Placed[] = [];
   private billboards: Billboard[] = [];
+  private clustered: Billboard[] = [];
   private wedges: { fill: WedgeTriangle[]; edges: Vec3[][] } = { fill: [], edges: [] };
   private heightPx = 0;
   private clusterKey = "";
@@ -246,7 +247,7 @@ export class CameraBillboards {
       new TextLayer<Billboard>({
         id: CAMERA_LAYER_IDS.counts,
         opacity,
-        data: this.billboards.filter((b) => b.members.length > 0),
+        data: this.clustered,
         getText: (d) => `+${d.members.length}`,
         getPosition: (d) => d.position,
         getPixelOffset: [widthPx / 2 - 2, -(tailPx + heightPx) + 2],
@@ -277,6 +278,7 @@ export class CameraBillboards {
     if (!scene || scene.hidden || !this.handlers.visible() || this.placed.length === 0) {
       if (this.billboards.length > 0) {
         this.billboards = [];
+        this.clustered = [];
         this.clusterKey = "";
         this.handlers.onChange();
       }
@@ -312,6 +314,7 @@ export class CameraBillboards {
         members: c.members.map((m) => m.placed.camera),
         position: c.lead.placed.position,
       }));
+      this.clustered = this.billboards.filter((b) => b.members.length > 0);
       const leads = clusters.map((c) => c.lead.placed.wedge);
       this.wedges = {
         fill: leads.flatMap((w) => w.triangles),

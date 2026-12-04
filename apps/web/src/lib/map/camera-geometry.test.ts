@@ -187,18 +187,30 @@ describe("anchorPanel", () => {
   const size = { width: 416, height: 300 };
 
   it("goes right of the billboard when it fits, centered on it", () => {
-    const at = anchorPanel({ anchor: { left: 500, top: 300, right: 580, bottom: 345 }, size, bounds });
+    const at = anchorPanel({
+      anchor: { left: 500, top: 300, right: 580, bottom: 345 },
+      size,
+      bounds,
+    });
     expect(at).toEqual({ left: 592, top: 172.5, side: "right" });
   });
 
   it("flips left near the right edge", () => {
-    const at = anchorPanel({ anchor: { left: 1100, top: 300, right: 1180, bottom: 345 }, size, bounds });
+    const at = anchorPanel({
+      anchor: { left: 1100, top: 300, right: 1180, bottom: 345 },
+      size,
+      bounds,
+    });
     expect(at.side).toBe("left");
     expect(at.left).toBe(1100 - 12 - 416);
   });
 
   it("stays inside the bounds", () => {
-    const at = anchorPanel({ anchor: { left: 360, top: 60, right: 440, bottom: 100 }, size, bounds });
+    const at = anchorPanel({
+      anchor: { left: 360, top: 60, right: 440, bottom: 100 },
+      size,
+      bounds,
+    });
     expect(at.top).toBe(80);
     expect(at.left).toBeGreaterThanOrEqual(bounds.left);
     expect(at.left + size.width).toBeLessThanOrEqual(bounds.right);
@@ -207,15 +219,24 @@ describe("anchorPanel", () => {
 
 describe("camera focus", () => {
   it("flies close enough to read the billboard, looking the way the camera does", () => {
-    const pose = cameraFocusPose(unionPeak, { center: [0, 0], zoom: 12.9, pitch: 72, bearing: 150 });
+    const pose = cameraFocusPose(unionPeak, {
+      center: [0, 0],
+      zoom: 12.9,
+      pitch: 72,
+      bearing: 150,
+    });
     expect(pose).toEqual({ center: [-106.17495, 39.46833], zoom: 15.6, pitch: 60, bearing: 25 });
-    expect(cameraFocusPose(unionPeak, { center: [0, 0], zoom: 17, pitch: 0, bearing: 0 }).zoom).toBe(17);
+    expect(
+      cameraFocusPose(unionPeak, { center: [0, 0], zoom: 17, pitch: 0, bearing: 0 }).zoom,
+    ).toBe(17);
   });
 
   it("keeps the map's bearing for a camera without one, which can't be looked through", () => {
     const stake: Camera = { ...unionPeak };
     delete stake.bearing;
-    expect(cameraFocusPose(stake, { center: [0, 0], zoom: 12, pitch: 0, bearing: 150 }).bearing).toBe(150);
+    expect(
+      cameraFocusPose(stake, { center: [0, 0], zoom: 12, pitch: 0, bearing: 150 }).bearing,
+    ).toBe(150);
     expect(canLookThrough(stake)).toBe(false);
     expect(canLookThrough(unionPeak)).toBe(true);
   });

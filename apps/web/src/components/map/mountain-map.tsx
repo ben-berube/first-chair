@@ -820,7 +820,12 @@ export function MountainMap({
         return {
           width: canvas.clientWidth,
           height: canvas.clientHeight,
-          padding: { top: p.top ?? 0, right: p.right ?? 0, bottom: p.bottom ?? 0, left: p.left ?? 0 },
+          padding: {
+            top: p.top ?? 0,
+            right: p.right ?? 0,
+            bottom: p.bottom ?? 0,
+            left: p.left ?? 0,
+          },
           verticalFov: map.getVerticalFieldOfView(),
         };
       },

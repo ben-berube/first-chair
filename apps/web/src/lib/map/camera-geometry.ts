@@ -80,12 +80,22 @@ const RAY_MAX_M = 30_000;
 const FALLBACK_CENTER_M = 2_000;
 
 /** Meters between the camera and the center for a zoom, by MapLibre's relation between the two. */
-export function centerDistanceM(zoom: number, lat: number, viewportHeightPx: number, vfovDeg: number) {
+export function centerDistanceM(
+  zoom: number,
+  lat: number,
+  viewportHeightPx: number,
+  vfovDeg: number,
+) {
   const focalPx = viewportHeightPx / 2 / Math.tan((vfovDeg * RAD) / 2);
   return (focalPx * EARTH_CIRCUMFERENCE_M * Math.cos(lat * RAD)) / (TILE_SIZE * 2 ** zoom);
 }
 
-function zoomForDistance(distanceM: number, lat: number, viewportHeightPx: number, vfovDeg: number) {
+function zoomForDistance(
+  distanceM: number,
+  lat: number,
+  viewportHeightPx: number,
+  vfovDeg: number,
+) {
   return Math.log2(centerDistanceM(0, lat, viewportHeightPx, vfovDeg) / distanceM);
 }
 

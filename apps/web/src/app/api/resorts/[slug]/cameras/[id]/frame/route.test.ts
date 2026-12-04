@@ -16,7 +16,10 @@ describe("GET /api/resorts/[slug]/cameras/[id]/frame", () => {
     const upstream = vi.fn<typeof fetch>(
       async () =>
         new Response(new Uint8Array([0xff, 0xd8]), {
-          headers: { "content-type": "image/jpeg", "last-modified": "Tue, 01 Dec 2026 16:58:00 GMT" },
+          headers: {
+            "content-type": "image/jpeg",
+            "last-modified": "Tue, 01 Dec 2026 16:58:00 GMT",
+          },
         }),
     );
     vi.stubGlobal("fetch", upstream);

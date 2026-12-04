@@ -46,7 +46,10 @@ describe("fetchCameraFrame", () => {
       },
     });
     const result = await fetchCameraFrame(still, fetchImpl, () => NOW);
-    expect(fetchImpl).toHaveBeenCalledWith(still.url, expect.objectContaining({ cache: "no-store" }));
+    expect(fetchImpl).toHaveBeenCalledWith(
+      still.url,
+      expect.objectContaining({ cache: "no-store" }),
+    );
     expect(result).toEqual({
       ok: true,
       body: JPEG,
@@ -77,10 +80,7 @@ describe("fetchCameraFrame", () => {
       error: "camera host answered 503",
     });
     expect(
-      await fetchCameraFrame(
-        still,
-        answer("<html>", { headers: { "content-type": "text/html" } }),
-      ),
+      await fetchCameraFrame(still, answer("<html>", { headers: { "content-type": "text/html" } })),
     ).toMatchObject({ status: 502, error: "camera host didn't send an image" });
   });
 

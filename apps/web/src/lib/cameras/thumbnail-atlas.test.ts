@@ -16,7 +16,10 @@ describe("atlasLayout", () => {
       for (let j = i + 1; j < slots.length; j++) {
         const [p, q] = [slots[i]!, slots[j]!];
         const apart =
-          p.x + p.width <= q.x || q.x + q.width <= p.x || p.y + p.height <= q.y || q.y + q.height <= p.y;
+          p.x + p.width <= q.x ||
+          q.x + q.width <= p.x ||
+          p.y + p.height <= q.y ||
+          q.y + q.height <= p.y;
         expect(apart).toBe(true);
       }
     }
