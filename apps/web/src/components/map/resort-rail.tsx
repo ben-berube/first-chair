@@ -1,7 +1,7 @@
 "use client";
 
 import { OPENSKIDATA_ATTRIBUTION } from "@firstchair/geo";
-import { ExternalLinkIcon, TagIcon, WindIcon, XIcon } from "lucide-react";
+import { ExternalLinkIcon, TagIcon, VideoIcon, WindIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { useResortScene } from "@/components/map/map-stage";
@@ -40,6 +40,7 @@ export function ResortRail() {
     focusLift,
     wind,
     setWindPreference,
+    cameras,
   } = useResortScene();
   const index = status.index?.slug === features.features?.slug ? status.index : null;
   const windRisks = useWindRisks(wind);
@@ -62,6 +63,7 @@ export function ResortRail() {
           wind={wind}
           windAtRisk={windRisks.size}
           onWindPreference={setWindPreference}
+          cameraCount={cameras.data?.cameras.length ?? 0}
         />
       ) : (
         <ShellPlaceholder
@@ -124,6 +126,7 @@ function LayerToggles({
   wind,
   windAtRisk,
   onWindPreference,
+  cameraCount,
 }: {
   features: ResortFeatures;
   hidden: ReadonlySet<LayerKey>;
@@ -131,6 +134,7 @@ function LayerToggles({
   wind: WindOverlay;
   windAtRisk: number;
   onWindPreference: (preference: WindPreference) => void;
+  cameraCount: number;
 }) {
   const counts = countByDifficulty(features);
   const present = DIFFICULTIES.filter((d) => counts.has(d));
@@ -188,6 +192,18 @@ function LayerToggles({
                     : "Wind particles and lifts at risk of a wind hold"
                 }
                 swatch={<WindIcon className="size-3 text-muted-foreground" aria-hidden />}
+              />
+            </li>
+          ) : null}
+          {cameraCount > 0 ? (
+            <li>
+              <ToggleChip
+                pressed={!hidden.has("cameras")}
+                onClick={() => onToggle("cameras")}
+                label="Cameras"
+                count={cameraCount}
+                title="Webcams standing where they are on the mountain, with their latest frame"
+                swatch={<VideoIcon className="size-3 text-muted-foreground" aria-hidden />}
               />
             </li>
           ) : null}
