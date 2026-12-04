@@ -1,4 +1,5 @@
 export * from "./schema.ts";
+export { inferCameraKind, youtubeVideoId } from "./camera-kind.ts";
 export {
   AdapterValidationError,
   defineAdapter,

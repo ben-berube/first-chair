@@ -1,0 +1,394 @@
+"use client";
+
+import { youtubeVideoId } from "@firstchair/adapters/camera-kind";
+import type { Camera } from "@firstchair/adapters";
+import { ExternalLinkIcon, LoaderIcon, VideoOffIcon, XIcon } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+import {
+  CAMERA_KIND_LABEL,
+  CAMERA_KIND_TITLE,
+  facing,
+  formatFrameTime,
+  frameUrl,
+  isMixedContent,
+  refreshDelayMs,
+} from "@/lib/cameras/frame";
+import { loadYouTubeApi, type YouTubePlayer } from "@/lib/cameras/youtube-api";
+import type { UnitSystem } from "@/lib/conditions/schema";
+import { formatElevation } from "@/lib/conditions/units";
+import { cn } from "@/lib/utils";
+
+/** hls.js is only fetched when someone opens an HLS camera. */
+const HlsPlayer = dynamic(() => import("./hls-player"), { ssr: false });
+
+/** How long a camera gets to show its first frame before the viewer gives up and links to the resort. */
+export const CAMERA_LOAD_TIMEOUT_MS = 15_000;
+
+export type CameraFailure = "error" | "timeout" | "mixed-content" | "unsupported" | "unreachable";
+
+type PlayState =
+  { kind: "loading" } | { kind: "ready" } | { kind: "failed"; reason: CameraFailure };
+
+type PlayerProps = {
+  camera: Camera;
+  timeZone: string;
+  onReady: () => void;
+  onFail: (reason: CameraFailure) => void;
+};
+
+function failureText(reason: CameraFailure): string {
+  switch (reason) {
+    case "error":
+      return "The camera didn't load. It may be offline, or its server may not allow embedding.";
+    case "timeout":
+      return "The camera took too long to answer.";
+    case "mixed-content":
+      return "The camera is served over plain http, which this page can't show.";
+    case "unsupported":
+      return "This browser can't play the stream.";
+    case "unreachable":
+      return "The camera's server couldn't be reached.";
+    default: {
+      const unreachable: never = reason;
+      return unreachable;
+    }
+  }
+}
+
+/** A still, reloaded every `refreshSeconds`. A failed reload keeps the last frame and says so. */
+function JpegFrame({ camera, timeZone, onReady, onFail }: PlayerProps) {
+  const [frame, setFrame] = useState<{ src: string; at: number } | null>(null);
+  const [stale, setStale] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    let loaded = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let image: HTMLImageElement | null = null;
+    const schedule = () => {
+      timer = setTimeout(load, refreshDelayMs(camera.refreshSeconds));
+    };
+    function load() {
+      const src = frameUrl(camera.url, Date.now(), camera.refreshSeconds);
+      image = new Image();
+      image.onload = () => {
+        if (cancelled) return;
+        loaded = true;
+        setFrame({ src, at: Date.now() });
+        setStale(false);
+        onReady();
+        schedule();
+      };
+      image.onerror = () => {
+        if (cancelled) return;
+        if (!loaded) {
+          onFail("error");
+          return;
+        }
+        setStale(true);
+        schedule();
+      };
+      image.src = src;
+    }
+    load();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      if (image) image.src = "";
+    };
+  }, [camera.url, camera.refreshSeconds, onReady, onFail]);
+
+  if (!frame) return null;
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- resort hosts are arbitrary and the frame changes every few minutes */}
+      <img
+        src={frame.src}
+        alt={`${camera.name}, latest frame`}
+        className="size-full object-contain"
+      />
+      <p
+        data-testid="last-frame"
+        data-stale={stale}
+        className={cn(
+          "hud-numeric absolute bottom-1.5 left-1.5 rounded-sm bg-black/70 px-1.5 py-0.5 text-[10px]",
+          stale ? "text-status-hold" : "text-foreground",
+        )}
+      >
+        {stale ? "Couldn't refresh · " : ""}Last frame {formatFrameTime(frame.at, timeZone)}
+      </p>
+    </>
+  );
+}
+
+/** A motion JPEG stream, which an `img` plays by itself. */
+function MjpegStream({ camera, onReady, onFail }: PlayerProps) {
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    // Not every browser fires `load` for a multipart stream; a decoded first frame means it is playing.
+    const poll = setInterval(() => {
+      if (ref.current?.naturalWidth) {
+        clearInterval(poll);
+        onReady();
+      }
+    }, 500);
+    return () => clearInterval(poll);
+  }, [onReady]);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- a live multipart stream, not an optimizable image
+    <img
+      ref={ref}
+      src={camera.url}
+      alt={`${camera.name}, live`}
+      className="size-full object-contain"
+      onLoad={onReady}
+      onError={() => onFail("error")}
+    />
+  );
+}
+
+/** A YouTube live embed through the IFrame Player API, which reports embedding refusals and removed videos. */
+function YouTubeEmbed({ camera, onReady, onFail }: PlayerProps) {
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const videoId = youtubeVideoId(camera.url);
+    if (!videoId) {
+      onFail("error");
+      return;
+    }
+    let cancelled = false;
+    let player: YouTubePlayer | null = null;
+    loadYouTubeApi().then(
+      (YT) => {
+        if (cancelled || !host.current) return;
+        const target = document.createElement("div");
+        host.current.replaceChildren(target);
+        player = new YT.Player(target, {
+          videoId,
+          width: "100%",
+          height: "100%",
+          playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0 },
+          events: {
+            onReady: () => {
+              if (!cancelled) onReady();
+            },
+            onError: () => {
+              if (!cancelled) onFail("error");
+            },
+          },
+        });
+      },
+      () => {
+        if (!cancelled) onFail("unreachable");
+      },
+    );
+    return () => {
+      cancelled = true;
+      player?.destroy();
+    };
+  }, [camera.url, onReady, onFail]);
+  return <div ref={host} data-testid="camera-youtube" className="size-full [&_iframe]:size-full" />;
+}
+
+/**
+ * A vendor's player page, framed. A frame can't report its own errors across origins, so an opaque request to the
+ * same URL checks the host answers at all.
+ */
+function FramedPlayer({ camera, onReady, onFail }: PlayerProps) {
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(camera.url, { mode: "no-cors", credentials: "omit", signal: controller.signal }).catch(
+      () => {
+        if (!controller.signal.aborted) onFail("unreachable");
+      },
+    );
+    return () => controller.abort();
+  }, [camera.url, onFail]);
+  return (
+    <iframe
+      src={camera.url}
+      title={`${camera.name} camera`}
+      className="size-full border-0"
+      allow="autoplay; fullscreen; picture-in-picture"
+      allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin"
+      sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+      onLoad={onReady}
+    />
+  );
+}
+
+function Player(props: PlayerProps) {
+  const { camera, onReady, onFail } = props;
+  switch (camera.kind) {
+    case "jpeg":
+      return <JpegFrame {...props} />;
+    case "mjpeg":
+      return <MjpegStream {...props} />;
+    case "hls":
+      return (
+        <HlsPlayer
+          src={camera.url}
+          title={`${camera.name} camera`}
+          onReady={onReady}
+          onFail={onFail}
+        />
+      );
+    case "youtube":
+      return <YouTubeEmbed {...props} />;
+    case "iframe":
+      return <FramedPlayer {...props} />;
+    default: {
+      const unreachable: never = camera.kind;
+      return unreachable;
+    }
+  }
+}
+
+function Unavailable({ camera, reason }: { camera: Camera; reason: CameraFailure }) {
+  return (
+    <div
+      role="status"
+      data-testid="camera-fallback"
+      data-reason={reason}
+      className="flex size-full flex-col items-center justify-center gap-2 p-4 text-center"
+    >
+      <VideoOffIcon className="size-6 text-muted-foreground" aria-hidden />
+      <p className="text-sm font-medium">Can&apos;t show this camera here</p>
+      <p className="max-w-sm text-xs text-muted-foreground">{failureText(reason)}</p>
+      <a
+        href={camera.attributionUrl}
+        target="_blank"
+        rel="noopener"
+        className="mt-1 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium outline-none hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        Open on resort site
+        <ExternalLinkIcon className="size-3" aria-hidden />
+      </a>
+    </div>
+  );
+}
+
+/** The picture: the kind's player, a spinner until it shows something, and the resort link if it never does. */
+function CameraStage({ camera, timeZone }: { camera: Camera; timeZone: string }) {
+  const [state, setState] = useState<PlayState>(() =>
+    isMixedContent(camera.url, window.location.protocol)
+      ? { kind: "failed", reason: "mixed-content" }
+      : { kind: "loading" },
+  );
+  const onReady = useCallback(
+    () => setState((s) => (s.kind === "loading" ? { kind: "ready" } : s)),
+    [],
+  );
+  const onFail = useCallback(
+    (reason: CameraFailure) =>
+      setState((s) => (s.kind === "failed" ? s : { kind: "failed", reason })),
+    [],
+  );
+
+  useEffect(() => {
+    if (state.kind !== "loading") return;
+    const timer = setTimeout(() => onFail("timeout"), CAMERA_LOAD_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [state.kind, onFail]);
+
+  return (
+    <div
+      data-testid="camera-stage"
+      data-state={state.kind}
+      className="relative aspect-video overflow-hidden rounded-md bg-black/60"
+    >
+      {state.kind === "failed" ? (
+        <Unavailable camera={camera} reason={state.reason} />
+      ) : (
+        <>
+          <Player camera={camera} timeZone={timeZone} onReady={onReady} onFail={onFail} />
+          {state.kind === "loading" ? (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+              <LoaderIcon className="size-4 animate-spin" aria-hidden />
+              Connecting to the camera…
+            </div>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}
+
+export function KindBadge({ kind }: { kind: Camera["kind"] }) {
+  return (
+    <span
+      data-testid="kind-badge"
+      title={CAMERA_KIND_TITLE[kind]}
+      className="rounded-sm border border-white/10 px-1 font-mono text-[9px] leading-tight tracking-wider text-muted-foreground uppercase"
+    >
+      {CAMERA_KIND_LABEL[kind]}
+    </span>
+  );
+}
+
+/** The open camera, floating beside the left rail. Esc or the close button puts it away. */
+export function CameraViewer({
+  camera,
+  timeZone,
+  system,
+  onClose,
+}: {
+  camera: Camera;
+  timeZone: string;
+  system: UnitSystem;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
+  }, [onClose]);
+
+  const [, , elevation] = camera.position;
+  return createPortal(
+    <section
+      role="dialog"
+      aria-label={`${camera.name} camera`}
+      className="hud-glass fixed top-20 left-[calc(0.75rem+16rem+0.75rem)] z-40 w-[min(40rem,calc(100vw-18.25rem))] rounded-lg p-2 lg:left-[calc(0.75rem+20rem+0.75rem)] lg:w-[min(40rem,calc(100vw-22.25rem))]"
+    >
+      <header className="mb-2 flex items-center gap-2 px-1">
+        <h2 className="min-w-0 truncate text-sm font-semibold">{camera.name}</h2>
+        <KindBadge kind={camera.kind} />
+        <button
+          type="button"
+          onClick={onClose}
+          className="ml-auto rounded-md p-1 text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          title="Close (Esc)"
+        >
+          <XIcon className="size-4" aria-hidden />
+          <span className="sr-only">Close camera</span>
+        </button>
+      </header>
+      <CameraStage key={camera.id} camera={camera} timeZone={timeZone} />
+      <footer className="mt-2 flex items-center justify-between gap-2 px-1 text-[11px] text-muted-foreground">
+        <span className="hud-numeric">
+          {formatElevation(elevation, system)}
+          {camera.bearing !== undefined ? ` · ${facing(camera.bearing)}` : ""}
+        </span>
+        <a
+          href={camera.attributionUrl}
+          target="_blank"
+          rel="noopener"
+          className="inline-flex items-center gap-1 underline-offset-2 hover:text-foreground hover:underline"
+        >
+          {camera.attribution}
+          <ExternalLinkIcon className="size-3" aria-hidden />
+        </a>
+      </footer>
+    </section>,
+    document.body,
+  );
+}

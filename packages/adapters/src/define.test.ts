@@ -210,6 +210,7 @@ describe("defineAdapter", () => {
       url: "https://example.com/cam.jpg",
       position: [-106.15, 39.47, 3700],
       attribution: "Copper Mountain",
+      attributionUrl: "https://www.coppercolorado.com/the-mountain/webcams/",
     };
     const withCameras = (cams: unknown[]) =>
       defineAdapter({

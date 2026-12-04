@@ -1,0 +1,42 @@
+[
+  {
+    "id": "eldora-alpenglow",
+    "resortSlug": "eldora",
+    "name": "Alpenglow",
+    "kind": "jpeg",
+    "url": "https://watch.hdrelay.io/api/public/poster/cam_eldora___alpenglow_1792456287847",
+    "position": [-105.58382, 39.9376, 2859],
+    "bearing": 265,
+    "fov": 60,
+    "refreshSeconds": 300,
+    "attribution": "© Eldora Mountain Resort",
+    "attributionUrl": "https://www.eldora.com/the-mountain/current-conditions/webcams/",
+    "placement": "Alpenglow bottom terminal at the base (OSM way/1125554719). Bearing from the setup: up the lift line."
+  },
+  {
+    "id": "eldora-lower-mountain",
+    "resortSlug": "eldora",
+    "name": "Lower Mountain",
+    "kind": "jpeg",
+    "url": "https://watch.hdrelay.io/api/public/poster/cam_ipela_snc_wr630_1792456288119",
+    "position": [-105.5841, 39.93825, 2865],
+    "bearing": 240,
+    "fov": 80,
+    "refreshSeconds": 300,
+    "attribution": "© Eldora Mountain Resort",
+    "attributionUrl": "https://www.eldora.com/the-mountain/current-conditions/webcams/",
+    "placement": "Timbers Lodge at the base (OSM). Bearing estimated: southwest over the lower mountain."
+  },
+  {
+    "id": "eldora-snow-stake",
+    "resortSlug": "eldora",
+    "name": "Snow Stake",
+    "kind": "jpeg",
+    "url": "https://watch.hdrelay.io/api/public/poster/cam_eldora___snow_stake_1792456287972",
+    "position": [-105.58294, 39.93719, 2856],
+    "refreshSeconds": 300,
+    "attribution": "© Eldora Mountain Resort",
+    "attributionUrl": "https://www.eldora.com/the-mountain/current-conditions/webcams/",
+    "placement": "Indian Peaks Lodge at the base (OSM), near the 9,200 ft catalogues give the stake. A stake close-up, so no bearing."
+  }
+]

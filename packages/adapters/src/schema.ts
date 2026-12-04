@@ -96,22 +96,32 @@ export const StatusResultSchema = z
 const lng = z.number().min(-180).max(180);
 const lat = z.number().min(-90).max(90);
 
+const httpsUrl = z.url({ protocol: /^https$/ });
+
 export const CameraSchema = z.strictObject({
   id: slug,
   resortSlug: slug,
   name,
   kind: z.enum(CAMERA_KINDS),
-  url: z.url({ protocol: /^https$/ }),
+  /** The exact source the resort's page loads: the still, the stream, the playlist, or the embed. */
+  url: httpsUrl,
+  /** Where the camera sits: longitude, latitude, and ground elevation in meters. */
   position: z.tuple([lng, lat, z.number()]),
+  /** Compass degrees the camera faces. Left out for snow stake close-ups, which frame no view. */
   bearing: z.number().min(0).lt(360).optional(),
+  /** Approximate horizontal field of view in degrees. */
   fov: z.number().positive().max(360).optional(),
+  /** How often a still is replaced upstream. */
   refreshSeconds: z.number().int().positive().optional(),
   attribution: z.string().trim().min(1),
+  /** The resort page the camera is published on, for the credit link and the "open on resort site" fallback. */
+  attributionUrl: httpsUrl,
 });
 
 export type LiftStatusValue = (typeof LIFT_STATUSES)[number];
 export type TrailStatusValue = (typeof TRAIL_STATUSES)[number];
 export type TrailDifficulty = (typeof TRAIL_DIFFICULTIES)[number];
+export type CameraKind = (typeof CAMERA_KINDS)[number];
 export type LiftStatus = z.infer<typeof LiftStatusSchema>;
 export type TrailStatus = z.infer<typeof TrailStatusSchema>;
 export type SnowReport = z.infer<typeof SnowReportSchema>;

@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import type { WindHoldRisk } from "@/lib/wind/exposure";
 import { useWindRisks, type WindOverlay } from "@/lib/wind/use-wind-overlay";
 
+import { CamerasPanel } from "./cameras-panel";
 import { ConditionsPanel } from "./conditions-panel";
 import { DifficultySwatch, FeatureSwatch, LiftStatusSwatch, LiftSwatch } from "./feature-swatch";
 import { LiftsPanel } from "./lifts-panel";
@@ -80,7 +81,7 @@ export function ResortRail() {
         onFocus={focusLift}
         windRisks={windRisks}
       />
-      <ShellPlaceholder label="Panels" note="Cams." className="min-h-24 flex-none" />
+      <CamerasPanel />
       {features.status === "ready" ? <DataCredit /> : null}
     </div>
   );

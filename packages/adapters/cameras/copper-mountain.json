@@ -1,0 +1,70 @@
+[
+  {
+    "id": "copper-mountain-union-peak",
+    "resortSlug": "copper-mountain",
+    "name": "Union Peak",
+    "kind": "jpeg",
+    "url": "https://watch.hdrelay.io/api/public/poster/cam_copper_mountain___union_1790871057199",
+    "position": [-106.17495, 39.46833, 3749],
+    "bearing": 25,
+    "fov": 70,
+    "refreshSeconds": 300,
+    "attribution": "© Copper Mountain Resort",
+    "attributionUrl": "https://www.coppercolorado.com/the-mountain/webcams/",
+    "placement": "Union Mountain summit (OSM natural=peak, 12,300 ft, the resort's top elevation). Bearing estimated: north-northeast over Union Bowl toward the villages."
+  },
+  {
+    "id": "copper-mountain-center-village",
+    "resortSlug": "copper-mountain",
+    "name": "Center Village",
+    "kind": "jpeg",
+    "url": "https://watch.hdrelay.io/api/public/poster/cam_copper_mountain___center_village_1791904709663",
+    "position": [-106.1556, 39.5001, 2973],
+    "bearing": 182,
+    "fov": 80,
+    "refreshSeconds": 300,
+    "attribution": "© Copper Mountain Resort",
+    "attributionUrl": "https://www.coppercolorado.com/the-mountain/webcams/",
+    "placement": "Center Village plaza beside the American Eagle bottom terminal (OSM way/48031627). Bearing from the setup: upslope toward the American Eagle top."
+  },
+  {
+    "id": "copper-mountain-super-bee",
+    "resortSlug": "copper-mountain",
+    "name": "Super Bee",
+    "kind": "jpeg",
+    "url": "https://watch.hdrelay.io/api/public/poster/cam_copper_mountain___super_bee_1791911334637",
+    "position": [-106.1462, 39.49888, 2962],
+    "bearing": 191,
+    "fov": 60,
+    "refreshSeconds": 300,
+    "attribution": "© Copper Mountain Resort",
+    "attributionUrl": "https://www.coppercolorado.com/the-mountain/webcams/",
+    "placement": "Super Bee bottom terminal in East Village (OSM way/55654981). Bearing from the setup: up the lift line."
+  },
+  {
+    "id": "copper-mountain-excelerator",
+    "resortSlug": "copper-mountain",
+    "name": "Excelerator",
+    "kind": "jpeg",
+    "url": "https://watch.hdrelay.io/api/public/poster/cam_copper_mountain___excelerator_1791911614707",
+    "position": [-106.15481, 39.48387, 3410],
+    "bearing": 170,
+    "fov": 60,
+    "refreshSeconds": 300,
+    "attribution": "© Copper Mountain Resort",
+    "attributionUrl": "https://www.coppercolorado.com/the-mountain/webcams/",
+    "placement": "Excelerator bottom terminal at Solitude Station, mid-mountain (OSM way/48031625). Bearing from the setup: up the lift line."
+  },
+  {
+    "id": "copper-mountain-snow-stake",
+    "resortSlug": "copper-mountain",
+    "name": "Snow Stake",
+    "kind": "jpeg",
+    "url": "https://img.hdrelay.com/frames/fb469125-f1f3-459f-aeb4-98cb674e395f/default/last.jpg",
+    "position": [-106.15615, 39.48377, 3413],
+    "refreshSeconds": 300,
+    "attribution": "© Copper Mountain Resort",
+    "attributionUrl": "https://www.coppercolorado.com/the-mountain/webcams/",
+    "placement": "Solitude Station, mid-mountain (OSM restaurant at the American Eagle top). Approximate: catalogues give the stake at about 11,050 ft, 45 m below the DEM here. A stake close-up, so no bearing."
+  }
+]

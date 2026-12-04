@@ -1,0 +1,79 @@
+[
+  {
+    "id": "winter-park-base",
+    "resortSlug": "winter-park",
+    "name": "Base Cam",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/embed/vyWAzJAWv4w",
+    "position": [-105.76308, 39.88591, 2774],
+    "bearing": 219,
+    "fov": 80,
+    "attribution": "© Winter Park Resort",
+    "attributionUrl": "https://www.winterparkresort.com/the-mountain/mountain-cams",
+    "placement": "Base village at the Gondola bottom terminal (OSM way/31145982). Bearing from the setup: upslope along the Gondola."
+  },
+  {
+    "id": "winter-park-snoasis",
+    "resortSlug": "winter-park",
+    "name": "Snoasis",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/embed/Dt_WhmxV0yE",
+    "position": [-105.77657, 39.88564, 2900],
+    "bearing": 200,
+    "fov": 70,
+    "attribution": "© Winter Park Resort",
+    "attributionUrl": "https://www.winterparkresort.com/the-mountain/mountain-cams",
+    "placement": "Snoasis lodge (OSM restaurant) near the Explorer Express bottom. Bearing estimated: upslope."
+  },
+  {
+    "id": "winter-park-tubing-hill",
+    "resortSlug": "winter-park",
+    "name": "Tubing Hill",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/embed/jGS0j-viJmM",
+    "position": [-105.75902, 39.88325, 2798],
+    "bearing": 188,
+    "fov": 70,
+    "attribution": "© Winter Park Resort",
+    "attributionUrl": "https://www.winterparkresort.com/the-mountain/mountain-cams",
+    "placement": "Bottom of the tubing lift (OSM way/1214436867). Bearing estimated: up the tubing lanes."
+  },
+  {
+    "id": "winter-park-lunch-rock",
+    "resortSlug": "winter-park",
+    "name": "Lunch Rock",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/embed/HfX4H3MSwXs",
+    "position": [-105.77325, 39.85797, 3424],
+    "bearing": 0,
+    "fov": 70,
+    "attribution": "© Winter Park Resort",
+    "attributionUrl": "https://www.winterparkresort.com/the-mountain/mountain-cams",
+    "placement": "Lunch Rock lodge (OSM restaurant) at the Super Gauge Express top. Bearing estimated: north down the front side."
+  },
+  {
+    "id": "winter-park-snow-stake",
+    "resortSlug": "winter-park",
+    "name": "Snow Stake",
+    "kind": "youtube",
+    "url": "https://www.youtube.com/embed/yj-5Q1vBMaA",
+    "position": [-105.77602, 39.8749, 3253],
+    "attribution": "© Winter Park Resort",
+    "attributionUrl": "https://www.winterparkresort.com/the-mountain/mountain-cams",
+    "placement": "Sunspot lodge at the Gondola top (OSM restaurant), matching the 10,700 ft catalogues give the stake. A stake close-up, so no bearing."
+  },
+  {
+    "id": "winter-park-town",
+    "resortSlug": "winter-park",
+    "name": "Town of Winter Park",
+    "kind": "jpeg",
+    "url": "https://cams.winterparkresort.com/best-western-cam.jpg",
+    "position": [-105.78532, 39.92151, 2673],
+    "bearing": 169,
+    "fov": 70,
+    "refreshSeconds": 300,
+    "attribution": "© Winter Park Resort",
+    "attributionUrl": "https://www.winterparkresort.com/the-mountain/mountain-cams",
+    "placement": "Best Western Alpenglo Lodge in the town of Winter Park (OSM hotel), 4 km north of the base. Bearing estimated: south up the valley toward the resort."
+  }
+]

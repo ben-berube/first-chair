@@ -47,6 +47,7 @@ import {
   type WindPreference,
 } from "@/lib/map/layer-state";
 import type { CameraPose } from "@/lib/map/pose";
+import { useResortCameras, type ResortCamerasState } from "@/lib/cameras/use-resort-cameras";
 import { liftBottom, type ResortFeature } from "@/lib/map/resort-features";
 import { sunPosition, type SunPosition } from "@/lib/map/sun";
 import { useResortFeatures, type ResortFeaturesState } from "@/lib/map/use-resort-features";
@@ -83,6 +84,8 @@ export type ResortScene = {
   status: ResortStatusState;
   /** Hourly weather at base, mid, and summit over the timeline window, with the snow model built from it. */
   weather: ResortWeatherState;
+  /** The resort's webcam registry. */
+  cameras: ResortCamerasState;
   /** Flies to a lift's bottom station, pins it, and rings it. */
   focusLift: (id: string) => void;
   /** The wind layer: whether it shows, what auto would pick, and the model behind it. */
@@ -337,6 +340,7 @@ export function MapStage({ children }: { children: ReactNode }) {
   const { features } = featuresState;
   const status = useResortStatus(sceneResort?.slug);
   const weather = useResortWeather(sceneResort?.slug);
+  const cameras = useResortCameras(sceneResort?.slug);
   const [flash, setFlash] = useState<{ id: string } | null>(null);
   const [featureHover] = useState(() => createHoverStore<FeatureHover>());
   const [markerHover] = useState(() => createHoverStore<MarkerHover>());
@@ -408,6 +412,7 @@ export function MapStage({ children }: { children: ReactNode }) {
       setViewMode,
       status,
       weather,
+      cameras,
       focusLift,
       wind,
       setWindPreference,
@@ -422,6 +427,7 @@ export function MapStage({ children }: { children: ReactNode }) {
       setViewMode,
       status,
       weather,
+      cameras,
       focusLift,
       wind,
       setWindPreference,

@@ -142,6 +142,36 @@ Keys are the feed's `sourceId`. `name` is the feed's name, kept so the file read
 
 `pnpm match:report <slug>` prints lift and trail coverage, the unmatched items with the three nearest OpenSkiData names and their ids, every match with its method, stale overrides, and named features nothing matched. Without a slug it prints coverage for every adapter. By default it reads the latest feed fixture and OpenSkiData from `packages/geo/data` (a local ingest run with `--no-upload`), falling back to the committed `fixtures/<slug>/openskidata.json`. `--live` fetches the feed, `--manifest <url>` reads a published geo build, and `--save` rewrites `openskidata.json` from whichever build it read. `src/coverage.test.ts` holds the Colorado resorts to every lift matched (Steamboat's two known gaps excepted) and at least 85% of trails, and checks that every override still names a real feed item and feature.
 
+## Cameras
+
+Each resort's webcams live in `cameras/<slug>.json`, registered in `src/cameras.ts`, beside `overrides/<slug>.json`. `camerasFor(slug)` returns them (an empty list for a resort with no file), and the web app serves them at `GET /api/resorts/<slug>/cameras`.
+
+```json
+{
+  "id": "copper-mountain-union-peak",
+  "resortSlug": "copper-mountain",
+  "name": "Union Peak",
+  "kind": "jpeg",
+  "url": "https://watch.hdrelay.io/poster/…jpg",
+  "position": [-106.17495, 39.46833, 3749],
+  "bearing": 25,
+  "fov": 70,
+  "refreshSeconds": 300,
+  "attribution": "© Copper Mountain Resort",
+  "attributionUrl": "https://www.coppercolorado.com/the-mountain/webcams/",
+  "placement": "Where the camera is and how you placed it."
+}
+```
+
+- `kind` is one of `jpeg` (a still the viewer reloads every `refreshSeconds`), `mjpeg`, `hls`, `youtube`, or `iframe` (a vendor's player page, and the fallback for anything else). `inferCameraKind(url)` reads the kind from the URL's shape, and a file whose declared kind disagrees with it fails validation. Only `jpeg` cams carry `refreshSeconds`.
+- `position` is `[lng, lat, elevation in metres]`. Place the camera on the mapped feature it sits on (a lift station, lodge, or summit from OpenStreetMap) and take the elevation from the Terrarium DEM at that point, so it lands on the terrain the map draws. `bearing` is the compass direction the lens faces and `fov` its horizontal angle; leave both out when they're unknown or meaningless, as for snow stakes.
+- `attributionUrl` is the resort's own webcam page. The viewer links to it when a camera can't be shown here.
+- `placement` says what the position is based on and whether the bearing came from the setup or is an estimate. It is checked in the file and dropped before the registry is served.
+
+The files are parsed when `src/cameras.ts` loads, so a camera missing its position or attribution, with a wrong slug, a duplicate or unprefixed id, or plain `http` fails the tests and the build. `src/cameras.test.ts` also holds every camera to within 8 km of its resort and between its base and summit elevations.
+
+Resort sites and camera hosts are not reachable from the agent VMs, so the first URLs came from public webcam catalogues. The YouTube cams (Winter Park and Steamboat) were checked live on the resorts' own channels. The HDRelay, Dirigo, and `cams.winterparkresort.com` URLs have not been fetched yet: check them from a normal network before relying on them. A-Basin's Pali + Molly player URL is signed and expires in October 2027. Copper's Aerie and Terrain Park cams are left out until their positions are known.
+
 ## Scheduling and staleness
 
 The `status` cron job in `apps/web` runs every due registered adapter in parallel. Each one is isolated: a throw, a validation error, a 25-second timeout, or a failed database write becomes that adapter's own `adapter_run` row (`job = "status"`, `adapter = <slug>`, with duration, counts, and error text) and never fails the batch. Successful fetches are appended to the snapshot tables, every row of one fetch sharing `fetched_at`. Before the write, names are matched against the published geo build (`NEXT_PUBLIC_GEO_MANIFEST_URL`) and each row stores `feature_id` and `feature_ids`. Both stay null when no build is published or matching fails, and the write goes ahead.
