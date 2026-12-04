@@ -50,6 +50,14 @@ async function setUp(page: Page) {
   );
 }
 
+/** A cold `next dev` and software WebGL can take well past the default timeout to first draw the billboards. */
+async function openCopper(page: Page) {
+  await page.goto("/r/copper-mountain");
+  await expect(billboard(page, SUMMIT)).toHaveAttribute("data-frame-at", /\d+/, {
+    timeout: 60_000,
+  });
+}
+
 async function centerOf(page: Page, id: string) {
   const box = (await billboard(page, id).boundingBox())!;
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -63,9 +71,7 @@ test("puts Copper's cameras on the mountain, hovers, opens, looks through the su
   page,
 }) => {
   await serveFrames(page);
-  await page.goto("/r/copper-mountain");
-
-  await expect(billboard(page, SUMMIT)).toHaveAttribute("data-frame-at", /\d+/);
+  await openCopper(page);
   expect(await billboards(page).count()).toBeGreaterThanOrEqual(4);
   await expect(page.getByRole("button", { name: /Excelerator and 1 more camera/ })).toBeVisible();
   const start = await heading(page).textContent();
@@ -114,8 +120,7 @@ test("keyboard: Tab walks the cameras, Enter opens one, Escape closes it and ret
   page,
 }) => {
   await serveFrames(page);
-  await page.goto("/r/copper-mountain");
-  await expect(billboard(page, SUMMIT)).toBeVisible();
+  await openCopper(page);
   const ids = await billboards(page).evaluateAll((els) =>
     els.map((el) => (el as HTMLElement).dataset.cameraId!),
   );
@@ -143,8 +148,7 @@ test("the cams panel flies to a camera's billboard and anchors its viewer there"
   page,
 }) => {
   await serveFrames(page);
-  await page.goto("/r/copper-mountain");
-  await expect(billboard(page, SUMMIT)).toBeVisible();
+  await openCopper(page);
 
   await page
     .getByRole("region", { name: "Cameras" })
@@ -159,8 +163,7 @@ test("the Cameras layer toggle hides the billboards and stops fetching their fra
   page,
 }) => {
   const requests = await serveFrames(page);
-  await page.goto("/r/copper-mountain");
-  await expect(billboard(page, SUMMIT)).toHaveAttribute("data-frame-at", /\d+/);
+  await openCopper(page);
 
   const toggle = page.getByRole("button", { name: /^Cameras/ });
   await toggle.click();
@@ -178,8 +181,7 @@ test("thumbnails keep refreshing for half an hour without dropping a frame or gr
   page,
 }) => {
   const requests = await serveFrames(page);
-  await page.goto("/r/copper-mountain");
-  await expect(billboard(page, SUMMIT)).toHaveAttribute("data-frame-at", /\d+/);
+  await openCopper(page);
 
   const cdp = await page.context().newCDPSession(page);
   const heap = async () => {

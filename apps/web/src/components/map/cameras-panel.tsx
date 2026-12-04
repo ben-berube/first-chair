@@ -57,7 +57,8 @@ function Thumbnail({ camera, epoch }: { camera: Camera; epoch: number }) {
  * its billboard and opens it there; one opens at a time.
  */
 export function CamerasPanel() {
-  const { cameras, cameraFocus } = useResortScene();
+  const { cameras, cameraFocus, hidden } = useResortScene();
+  const flyToBillboard = !hidden.has("cameras");
   const resort = cameras.slug ? getResort(cameras.slug) : undefined;
   const [system] = useUnitSystem(resort ? defaultUnitSystem(resort.country) : "imperial");
   const [epoch] = useState(() => Date.now());
@@ -101,7 +102,9 @@ export function CamerasPanel() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() =>
-                    selected ? cameraFocus.close() : cameraFocus.open(camera.id, { fly: true })
+                    selected
+                      ? cameraFocus.close()
+                      : cameraFocus.open(camera.id, { fly: flyToBillboard })
                   }
                   className={cn(
                     "flex w-full items-center gap-2 rounded-md border px-1.5 py-1 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
