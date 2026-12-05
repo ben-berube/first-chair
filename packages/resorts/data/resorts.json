@@ -1655,7 +1655,7 @@
       "statusUrl": "https://www.skilouise.com/explore-winter/winter-ski-ride/lift-runs-parks-status/",
       "snowReportUrl": "https://www.skilouise.com/snow-conditions/",
       "openSkiData": {
-        "skiAreaIds": ["a29f5a7e7e0f4ce37aa98e1335aa75d994b791f8"],
+        "skiAreaIds": ["df5bcaa2d80a82e1fea8cce7a4a4383250c3a296"],
         "osmIds": ["way/1388611703"]
       },
       "camera": { "center": [-116.15071, 51.45419], "zoom": 13.5, "pitch": 60, "bearing": 25 },
@@ -2443,7 +2443,7 @@
       "snowReportUrl": "https://tamarackidaho.com/the-mountain/snow-report",
       "webcamsUrl": "https://tamarackidaho.com/about/webcams",
       "openSkiData": {
-        "skiAreaIds": ["063937ba03fcc9ee00d5a60da62d664623841eec"],
+        "skiAreaIds": ["709dfba10dea3722558fb25c277b7d0d884cb48b"],
         "osmIds": ["way/1232164006"]
       },
       "camera": { "center": [-116.14225, 44.67663], "zoom": 13.75, "pitch": 60, "bearing": 285 },
