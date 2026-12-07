@@ -29,13 +29,7 @@ export function bearing(a: XY, b: XY): number {
   return mod360(Math.atan2(b.x - a.x, b.y - a.y) / RAD);
 }
 
-export const mod360 = (d: number) => ((d % 360) + 360) % 360;
-
-/** The smallest angle between two bearings, 0 to 180. */
-export function angleBetween(a: number, b: number): number {
-  const d = Math.abs(mod360(a) - mod360(b));
-  return d > 180 ? 360 - d : d;
-}
+const mod360 = (d: number) => ((d % 360) + 360) % 360;
 
 export type Box = { minX: number; minY: number; maxX: number; maxY: number };
 
