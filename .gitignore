@@ -18,3 +18,6 @@ playwright-report
 # OpenSkiData download cache and per-resort output (published to Vercel Blob)
 packages/geo/.cache
 packages/geo/data
+
+# Local webcam frame store (cams:seed, cams job without a Blob token)
+apps/web/.blob/

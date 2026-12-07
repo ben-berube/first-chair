@@ -58,11 +58,14 @@ Schedules are in `apps/web/vercel.json` as Vercel Schedules, sized for the Hobby
 | `status`  | Every 15 minutes 06:00–17:59, hourly otherwise |
 | `weather` | Hourly                                         |
 | `snotel`  | Daily at 07:30                                 |
-| `cams`    | Every 15 minutes 07:00–17:59                   |
+| `cams`    | Every 15 minutes 06:00–20:59                   |
+| `prune`   | Daily at 03:45                                 |
 
-About 4,000 runs a month. OpenSkiData ingest runs in GitHub Actions, not here.
+146 runs a day, about 4,400 a month. OpenSkiData ingest and the HLS webcam grabs run in GitHub Actions, not here.
 
 The schedule only sets how often `status` wakes up. Each tick, the job runs the resort adapters that are due: every 10 minutes between 06:00 and 18:00 resort local time and hourly otherwise, counted from each adapter's last row in `adapter_run`. On Hobby the 15-minute ticks cap Colorado at every 15 minutes, and resorts in other time zones get hourly polls during Denver's night. On Pro, replace both `status` schedules with one `*/10 * * * *` and every resort gets its own 10-minute daytime cadence.
+
+`cams` works the same way: each tick it archives the cameras that are in civil daylight and due (10 minutes since their last row), so the 06:00–20:59 window only has to cover daylight in Colorado from November to April, and on Hobby the cadence is every 15 minutes. On Pro, `*/10 * * * *` gives every resort's cameras a 10-minute cadence in its own daylight.
 
 ## Live status
 
@@ -126,6 +129,24 @@ Each camera in `packages/adapters/cameras/<slug>.json` stands on the map as a bi
 "Look through this cam" flies the map to the webcam's spot, 10 m above the higher of its registered elevation and the drawn ground, facing its bearing. The pitch frames its vertical field of view, worked out from the frame's aspect. Terrain exaggeration eases to 1 meanwhile, so ridgelines sit where the lens sees them. The camera's frame then fades in at half opacity over the matching part of the map. Escape or Back to map restores the previous view and exaggeration. Cameras without a bearing can't be looked through.
 
 Frames reach the map through `GET /api/resorts/[slug]/cameras/[id]/frame`, because WebGL can't use a cross-origin image whose host sends no CORS headers. It fetches registry cameras only, by id, so it isn't an open proxy; it caps a frame at 4 MB and the host at 8 seconds and passes the host's Last-Modified as `x-frame-time`. In the browser, one request per camera is in flight at a time. Each frame is decoded at thumbnail size into one shared canvas atlas, and the decoded bitmap is closed straight away. A failed refresh keeps the last frame and retries on the next interval. So memory stays flat however long the map is open (`frame-refresher.test.ts` runs 30 minutes on fake timers, and `e2e/camera-billboards.spec.ts` checks the heap over six refreshes).
+
+### Snapshot archive
+
+Cameras marked `"archive": true` in the registry keep a frame every 10 minutes of civil daylight (sun above −6°, from the camera's latitude and longitude), so the viewer can show what the mountain looked like at the timeline's moment. Only Copper's Union Peak is on the allowlist so far; `archive` is only allowed on jpeg and HLS cameras. The `cams` cron fetches jpeg stills. HLS streams need ffmpeg, which a Vercel function doesn't have, so `.github/workflows/cams-hls.yml` runs the same job (`pnpm --filter @firstchair/web cams:hls`) for `kind: "hls"` cameras on a GitHub runner every 10 minutes of North American daylight, skipping the install while no HLS camera is archived. YouTube and iframe cameras are not archived.
+
+A frame goes to a private Vercel Blob store at `cams/<slug>/<cameraId>/<YYYYMMDDTHHMMSSZ>.jpg`, with a `cam_snapshot` row holding its capture time (the host's Last-Modified when it is recent, otherwise the fetch time), size, and SHA-256. A frame whose hash matches the camera's previous one is not stored, so a frozen camera costs nothing. The daily `prune` job deletes frames and rows older than 14 days. Uploads stop for the rest of a rolling 30 days once `CAMS_BLOB_WRITE_BUDGET` (default 1,500) frames have been stored by both jobs together; each upload is one of Hobby's 2,000 monthly advanced Blob operations. Set it to `unlimited` on Pro.
+
+`GET /api/cameras/<id>/frames?from=&to=` lists a camera's frames (ISO times; `to` defaults to now and `from` to 24 hours before it, clamped to the retention window) with the attribution to show on each. Frame URLs point at `/api/cameras/<id>/frames/<key>.jpg`, which streams the image from the private store for allowlisted cameras inside the retention window, with `Cross-Origin-Resource-Policy: same-origin` and `noindex`. Blob URLs never reach the browser, and no route serves frames to other sites.
+
+In the viewer, once the timeline is more than 10 minutes in the past, the picture is the archived frame nearest `t` if one is within 30 minutes, labelled with its time and the camera's attribution; otherwise it stays live and says why (night, a gap, or a camera that isn't archived). Playing the timeline steps through the frames, decoding the next dozen ahead. The Last 24h slider under the picture scrubs the camera on its own without moving the timeline, until the timeline is scrubbed, stepped, or played, or Follow timeline is clicked.
+
+Without camera hosts or a Blob token, seed a synthetic archive (three days of drawn frames every 10 minutes of daylight, stamped SYNTHETIC, with the snow of the synthetic weather) into the local frame store in `apps/web/.blob`:
+
+```bash
+pnpm --filter @firstchair/web cams:seed [--camera <id>] [--days 3]
+```
+
+To turn the archive on in production: create a **private** Blob store in the Vercel project (separate from the public geo store, since its usage counts against the same plan) and set its token as `CAMS_BLOB_READ_WRITE_TOKEN` in Vercel. For HLS cameras, add `DATABASE_URL` and `CAMS_BLOB_READ_WRITE_TOKEN` as GitHub Actions secrets. Until the token is set, every daytime `cams` run fails on `/health` with that message and stores nothing.
 
 ## Layout
 

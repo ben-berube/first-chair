@@ -11,7 +11,7 @@ import {
   XIcon,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, type Ref } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type Ref } from "react";
 
 import {
   CAMERA_KIND_LABEL,
@@ -26,6 +26,8 @@ import { loadYouTubeApi, type YouTubePlayer } from "@/lib/cameras/youtube-api";
 import type { UnitSystem } from "@/lib/conditions/schema";
 import { formatElevation } from "@/lib/conditions/units";
 import { cn } from "@/lib/utils";
+
+import { ArchiveStage, DayScrub, TimelapseNote, useTimelapse } from "./camera-timelapse";
 
 /** hls.js is only fetched when someone opens an HLS camera. */
 const HlsPlayer = dynamic(() => import("./hls-player"), { ssr: false });
@@ -292,7 +294,7 @@ function Unavailable({ camera, reason }: { camera: Camera; reason: CameraFailure
  * The picture: the kind's player, a spinner until it shows something, and the resort link if it never does. `fill`
  * sizes it to its box instead of 16:9, without restarting the player.
  */
-function CameraStage({
+const CameraStage = memo(function CameraStage({
   camera,
   timeZone,
   fill = false,
@@ -354,7 +356,7 @@ function CameraStage({
       )}
     </div>
   );
-}
+});
 
 export function KindBadge({ kind }: { kind: Camera["kind"] }) {
   return (
@@ -417,6 +419,8 @@ export function CameraViewer({
 
   const [, , elevation] = camera.position;
   const overlay = placement.kind === "overlay" ? placement : null;
+  const timelapse = useTimelapse(camera);
+  const { view } = timelapse;
   return (
     <section
       ref={panelRef}
@@ -475,7 +479,9 @@ export function CameraViewer({
       </header>
       <div
         data-testid="camera-frame"
+        data-view={view.kind}
         className={cn(
+          "relative",
           overlay &&
             "absolute overflow-hidden rounded-sm ring-1 ring-white/40 transition-opacity duration-700",
           overlay && (overlay.arrived ? "opacity-50" : "opacity-0"),
@@ -488,7 +494,25 @@ export function CameraViewer({
           fill={overlay !== null}
           onAspect={onAspect}
         />
+        {view.kind === "frame" ? (
+          <ArchiveStage
+            key={camera.id}
+            camera={camera}
+            frames={timelapse.archive.frames}
+            view={view}
+            timeZone={timeZone}
+          />
+        ) : null}
+        <TimelapseNote
+          camera={camera}
+          view={view}
+          archived={timelapse.archived}
+          timeZone={timeZone}
+        />
       </div>
+      {timelapse.archived && !overlay ? (
+        <DayScrub timelapse={timelapse} timeZone={timeZone} />
+      ) : null}
       <footer
         className={cn(
           "mt-2 flex items-center justify-between gap-2 px-1 text-[11px] text-muted-foreground",

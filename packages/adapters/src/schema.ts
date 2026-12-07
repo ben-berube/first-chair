@@ -116,7 +116,16 @@ export const CameraSchema = z.strictObject({
   attribution: z.string().trim().min(1),
   /** The resort page the camera is published on, for the credit link and the "open on resort site" fallback. */
   attributionUrl: httpsUrl,
+  /**
+   * Allowlist for the snapshot archive: only cameras marked `true` are captured into Blob and offered as a timelapse.
+   * Left out, the camera is live only. Jpeg and HLS cameras can be archived; the other kinds have no frame to grab.
+   */
+  archive: z.boolean().optional(),
 });
+
+/** Kinds the `cams` job can take a still from. */
+export const ARCHIVABLE_CAMERA_KINDS = ["jpeg", "hls"] as const satisfies readonly CameraKind[];
+export type ArchivableCameraKind = (typeof ARCHIVABLE_CAMERA_KINDS)[number];
 
 export type LiftStatusValue = (typeof LIFT_STATUSES)[number];
 export type TrailStatusValue = (typeof TRAIL_STATUSES)[number];

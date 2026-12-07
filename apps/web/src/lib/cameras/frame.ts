@@ -65,6 +65,23 @@ export function formatFrameTime(ms: number, timeZone: string): string {
   return f.format(ms);
 }
 
+const dateTimeFormats = new Map<string, Intl.DateTimeFormat>();
+
+/** "Mon 10:42 AM" in the resort's time zone, for archived frames that may be days old. */
+export function formatFrameDateTime(ms: number, timeZone: string): string {
+  let f = dateTimeFormats.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      weekday: "short",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+    dateTimeFormats.set(timeZone, f);
+  }
+  return f.format(ms);
+}
+
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;
 
 /** "facing NE" for a bearing in degrees. */

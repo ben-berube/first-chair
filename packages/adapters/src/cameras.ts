@@ -7,7 +7,17 @@ import steamboat from "../cameras/steamboat.json" with { type: "json" };
 import winterPark from "../cameras/winter-park.json" with { type: "json" };
 import { inferCameraKind } from "./camera-kind.ts";
 import { AdapterValidationError } from "./define.ts";
-import { CameraSchema, type Camera } from "./schema.ts";
+import {
+  ARCHIVABLE_CAMERA_KINDS,
+  CameraSchema,
+  type ArchivableCameraKind,
+  type Camera,
+  type CameraKind,
+} from "./schema.ts";
+
+export function isArchivableKind(kind: CameraKind): kind is ArchivableCameraKind {
+  return (ARCHIVABLE_CAMERA_KINDS as readonly CameraKind[]).includes(kind);
+}
 
 /** A registry entry: a camera plus how its position and bearing were chosen, for whoever checks them next. */
 export const CameraEntrySchema = CameraSchema.extend({ placement: z.string().trim().min(1) });
@@ -31,6 +41,9 @@ function cameraFileSchema(slug: string) {
           "refreshSeconds",
           "a jpeg camera needs a refresh interval and nothing else takes one",
         );
+      }
+      if (camera.archive && !isArchivableKind(camera.kind)) {
+        issue("archive", `a ${camera.kind} camera has no still to archive`);
       }
     });
   });
@@ -72,4 +85,24 @@ export const CAMERA_SLUGS = [...REGISTRY.keys()].sort();
 /** A resort's cameras; empty for a resort with none catalogued. */
 export function camerasFor(slug: string): readonly Camera[] {
   return REGISTRY.get(slug) ?? [];
+}
+
+const BY_ID: ReadonlyMap<string, Camera> = new Map(
+  [...REGISTRY.values()].flat().map((camera) => [camera.id, camera]),
+);
+
+/** Any resort's camera by id. Ids carry their resort's slug, so they are unique across the registry. */
+export function cameraById(id: string): Camera | undefined {
+  return BY_ID.get(id);
+}
+
+export type ArchivedCamera = Camera & { kind: ArchivableCameraKind; archive: true };
+
+/** Cameras on the snapshot archive's allowlist (`archive: true`), across every resort. */
+export function archivedCameras(): readonly ArchivedCamera[] {
+  return [...BY_ID.values()].filter(isArchived);
+}
+
+export function isArchived(camera: Camera): camera is ArchivedCamera {
+  return camera.archive === true && isArchivableKind(camera.kind);
 }

@@ -206,6 +206,7 @@ export const weatherAlert = pgTable(
   (t) => [uniqueIndex("weather_alert_resort_alert_key").on(t.resortSlug, t.alertId)],
 );
 
+/** One archived webcam frame. The image is in Blob at `blob_url`; rows and blobs are pruned after 14 days. */
 export const camSnapshot = pgTable(
   "cam_snapshot",
   {
@@ -217,6 +218,9 @@ export const camSnapshot = pgTable(
     width: integer("width"),
     height: integer("height"),
     bytes: integer("bytes"),
+    /** Hex SHA-256 of the image, so a frozen camera's repeated frame is not stored twice. */
+    sha256: text("sha256").notNull(),
+    fetchedAt: timestamptz("fetched_at").notNull().defaultNow(),
   },
   (t) => [
     uniqueIndex("cam_snapshot_camera_captured_key").on(t.cameraId, t.capturedAt),

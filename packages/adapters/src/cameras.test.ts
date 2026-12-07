@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 
 import copperFile from "../cameras/copper-mountain.json" with { type: "json" };
 import { inferCameraKind, youtubeVideoId } from "./camera-kind.ts";
-import { CAMERA_SLUGS, camerasFor, parseCameraFile } from "./cameras.ts";
+import {
+  archivedCameras,
+  CAMERA_SLUGS,
+  cameraById,
+  camerasFor,
+  parseCameraFile,
+} from "./cameras.ts";
 
 const COLORADO_FIVE = ["arapahoe-basin", "copper-mountain", "eldora", "steamboat", "winter-park"];
 
@@ -84,6 +90,21 @@ describe("camera registry", () => {
   });
 });
 
+describe("snapshot archive allowlist", () => {
+  it("archives Copper's summit cam and only cameras that opt in", () => {
+    const archived = archivedCameras().map((c) => c.id);
+    expect(archived).toContain("copper-mountain-union-peak");
+    for (const camera of COLORADO_FIVE.flatMap(camerasFor)) {
+      expect(archived.includes(camera.id), camera.id).toBe(camera.archive === true);
+    }
+  });
+
+  it("looks a camera up by id across resorts", () => {
+    expect(cameraById("eldora-alpenglow")?.resortSlug).toBe("eldora");
+    expect(cameraById("nope")).toBeUndefined();
+  });
+});
+
 describe("parseCameraFile", () => {
   const [entry] = copperFile;
   const without = (key: string) => {
@@ -136,6 +157,23 @@ describe("parseCameraFile", () => {
     expect(() => parseCameraFile("copper-mountain", without("refreshSeconds"))).toThrow(
       /a jpeg camera needs a refresh interval/,
     );
+  });
+
+  it("fails an archive flag on a kind with no still to grab", () => {
+    expect(parseCameraFile("copper-mountain", [{ ...entry, archive: true }])[0]?.archive).toBe(
+      true,
+    );
+    expect(() =>
+      parseCameraFile("copper-mountain", [
+        {
+          ...entry,
+          kind: "youtube",
+          url: "https://www.youtube.com/embed/vyWAzJAWv4w",
+          refreshSeconds: undefined,
+          archive: true,
+        },
+      ]),
+    ).toThrow(/a youtube camera has no still to archive/);
   });
 
   it("fails plain http, which an https page would block as mixed content", () => {
