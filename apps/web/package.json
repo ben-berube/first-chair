@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "weather:seed": "tsx scripts/seed-weather.ts",
+    "geo:synthetic": "tsx scripts/serve-synthetic-geo.ts",
     "cams:seed": "tsx scripts/seed-cams.ts",
     "cams:hls": "tsx scripts/cams-hls.ts"
   },
@@ -24,6 +25,7 @@
     "@firstchair/adapters": "workspace:*",
     "@firstchair/db": "workspace:*",
     "@firstchair/geo": "workspace:*",
+    "@firstchair/planner": "workspace:*",
     "@firstchair/resorts": "workspace:*",
     "@firstchair/weather": "workspace:*",
     "@loaders.gl/terrain": "4.5.5",

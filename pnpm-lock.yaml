@@ -56,6 +56,9 @@ importers:
       '@firstchair/geo':
         specifier: workspace:*
         version: link:../../packages/geo
+      '@firstchair/planner':
+        specifier: workspace:*
+        version: link:../../packages/planner
       '@firstchair/resorts':
         specifier: workspace:*
         version: link:../../packages/resorts
@@ -245,6 +248,10 @@ importers:
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
   packages/planner:
+    dependencies:
+      '@firstchair/weather':
+        specifier: workspace:*
+        version: link:../weather
     devDependencies:
       eslint:
         specifier: ^9.39.5

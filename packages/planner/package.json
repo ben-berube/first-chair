@@ -5,12 +5,17 @@
   "description": "Day-planner scoring engine (pure functions, heavily tested)",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./sun": "./src/sun.ts",
+    "./testing": "./src/testing/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@firstchair/weather": "workspace:*"
   },
   "devDependencies": {
     "eslint": "^9.39.5",
