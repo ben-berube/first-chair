@@ -148,6 +148,23 @@ pnpm --filter @firstchair/web cams:seed [--camera <id>] [--days 3]
 
 To turn the archive on in production: create a **private** Blob store in the Vercel project (separate from the public geo store, since its usage counts against the same plan) and set its token as `CAMS_BLOB_READ_WRITE_TOKEN` in Vercel. For HLS cameras, add `DATABASE_URL` and `CAMS_BLOB_READ_WRITE_TOKEN` as GitHub Actions secrets. Until the token is set, every daytime `cams` run fails on `/health` with that message and stores nothing.
 
+## Day planner
+
+`packages/planner` answers "where should I ski, and in what order" for a resort, a moment, and a rider. It uses pure functions and no language model, so the same input always gives the same plan. Every weight and distance it uses is named in `packages/planner/src/weights.ts`.
+
+- **Features.** Each run gets a mean elevation, aspect, average pitch, gladed flag, and grooming from its OpenSkiData geometry. Elevations come from the coordinates or, failing those, the elevation profile laid along the line. An area run takes its aspect from the plane that best fits its outline.
+- **Graph.** The lift-run graph, built once per geo build and cached on the server, links each run to its serving lift: the nearest lift whose top is within 350 m of the run's top and no more than 40 m below it, among lifts riders can get to. It also links runs that start partway down other runs, the lift bottoms each run reaches, and lifts whose top is at another lift's bottom.
+- **Scoring.** Each run is scored at the hour. Terms: fresh snow at its elevation over 24 hours; aspect against the sun, which bakes powder and softens spring snow; aspect against the 12-hour wind, which loads lee slopes, while gusts make open slopes worse; how well the difficulty fits the rider; grooming for groomer seekers; trees while it snows or the light is flat; and, before noon, distance from the base for riders avoiding crowds. A closed, held, or scheduled serving lift, a closed run, or a run above the rider's ability rules the run out before scoring.
+- **Itinerary.** Zones are the open lifts with their runs, ranked by their best runs. The itinerary alternates lift and run steps. Each lap picks the descent from the current lift's top that scores best, counting the lift it ends at and where that lift leads. A descent can take connector runs onto the main run and down to a lift, and every connector must pass the same gates. Scores are worked out again every 15 minutes as the sun moves, and runs lose a little score each time they are repeated. Each step's reason names its two biggest score terms and the connectors.
+
+`POST /api/resorts/[slug]/plan` takes `{ ability: "green" | "blue" | "black" | "expert", prefs?: { groomers, trees, steeps, park, avoidCrowds }, startTime?, hours? }`. `startTime` defaults to now and `hours` to 4. It returns `zones`, `itinerary`, `highlightFeatureIds`, rule-out counts, `notes` on missing inputs, and the compute time, which is also sent as a `Server-Timing` header. The plan uses the latest status feed and the stored hourly weather. Without either, it still plans and says so in `notes`. A resort with no published geo build answers 503.
+
+The evals in `packages/planner/src/plan.test.ts` run four days on a made-up mountain: a powder day with the upper lift closed, a bluebird spring day, a windy day with holds, and early season. They check orderings, not exact scores. Without OpenSkiData, serve a Copper-sized synthetic geo build and point the app at it to time the route:
+
+```bash
+pnpm --filter @firstchair/web geo:synthetic   # serves http://localhost:4100/manifest.json
+```
+
 ## Layout
 
 ```
