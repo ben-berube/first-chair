@@ -1,5 +1,6 @@
 "use client";
 
+import type { Camera } from "@firstchair/adapters";
 import { getResort, RESORTS, type Resort } from "@firstchair/resorts";
 import type { PaddingOptions } from "maplibre-gl";
 import { usePathname, useRouter } from "next/navigation";
@@ -17,6 +18,7 @@ import {
   type RefObject,
 } from "react";
 
+import { CameraHud } from "@/components/map/camera-hud";
 import { createHoverStore, FeatureTooltip } from "@/components/map/feature-tooltip";
 import { GlobeTooltip } from "@/components/map/globe-tooltip";
 import {
@@ -25,7 +27,9 @@ import {
   type MountainMapHandle,
 } from "@/components/map/mountain-map";
 import { useProvideTravel, type Travel } from "@/components/map/travel-provider";
-import type { FeatureHover, WindScene } from "@/lib/map/feature-overlay";
+import { useCameraFocus, type CameraFocus } from "@/components/map/use-camera-focus";
+import type { CameraMarker, CameraScene } from "@/lib/map/camera-billboards";
+import type { CameraHover, FeatureHover, WindScene } from "@/lib/map/feature-overlay";
 import {
   GLOBE_CENTER,
   GLOBE_MAX_ZOOM,
@@ -86,6 +90,8 @@ export type ResortScene = {
   weather: ResortWeatherState;
   /** The resort's webcam registry. */
   cameras: ResortCamerasState;
+  /** The open webcam, and looking through it. */
+  cameraFocus: CameraFocus;
   /** Flies to a lift's bottom station, pins it, and rings it. */
   focusLift: (id: string) => void;
   /** The wind layer: whether it shows, what auto would pick, and the model behind it. */
@@ -148,6 +154,7 @@ const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
 
 const SUN_REFRESH_MS = 5 * 60_000;
 const NO_POINTS: readonly { lngLat: readonly [number, number] }[] = [];
+const NO_CAMERAS: readonly Camera[] = [];
 /** Close enough to read a lift's bottom terminal, tilted to see up its line. */
 const LIFT_FOCUS = { zoom: 15.2, pitch: 62 } as const;
 
@@ -344,9 +351,34 @@ export function MapStage({ children }: { children: ReactNode }) {
   const [flash, setFlash] = useState<{ id: string } | null>(null);
   const [featureHover] = useState(() => createHoverStore<FeatureHover>());
   const [markerHover] = useState(() => createHoverStore<MarkerHover>());
+  const [cameraHover] = useState(() => createHoverStore<CameraHover>());
 
   const atResort = view?.kind === "resort";
   const onResortRoute = route?.kind === "resort";
+  const cameraList =
+    (sceneResort && cameras.slug === sceneResort.slug ? cameras.data?.cameras : null) ?? NO_CAMERAS;
+  const cameraFocus = useCameraFocus(handleRef, cameraList, sceneResort?.slug ?? "");
+  const camerasHidden = query.hidden.has("cameras");
+  const cameraScene = useMemo<CameraScene | null>(
+    () =>
+      atResort && !moving && cameraList.length > 0
+        ? {
+            cameras: cameraList,
+            hidden: camerasHidden,
+            openId: cameraFocus.openId,
+            lookingThroughId: cameraFocus.lookingThrough?.id ?? null,
+          }
+        : null,
+    [atResort, moving, cameraList, camerasHidden, cameraFocus.openId, cameraFocus.lookingThrough],
+  );
+  const onCameraClick = useCallback(
+    ({ camera, members }: CameraMarker) => {
+      if (members.length > 0) cameraFocus.expand(camera.id);
+      else if (cameraFocus.openId === camera.id) cameraFocus.close();
+      else cameraFocus.open(camera.id);
+    },
+    [cameraFocus],
+  );
   const viewMode: ViewMode = moving
     ? move.mode
     : atResort && onResortRoute
@@ -413,6 +445,7 @@ export function MapStage({ children }: { children: ReactNode }) {
       status,
       weather,
       cameras,
+      cameraFocus,
       focusLift,
       wind,
       setWindPreference,
@@ -428,6 +461,7 @@ export function MapStage({ children }: { children: ReactNode }) {
       status,
       weather,
       cameras,
+      cameraFocus,
       focusLift,
       wind,
       setWindPreference,
@@ -533,6 +567,10 @@ export function MapStage({ children }: { children: ReactNode }) {
               flash={flash}
               onFeatureHover={featureHover.set}
               onFeatureClick={(f) => select(f?.id ?? null)}
+              cameras={cameraScene}
+              onCameraHover={cameraHover.set}
+              onCameraClick={onCameraClick}
+              onShowCamera={cameraFocus.show}
               markers={markers}
               viewMode={viewMode}
               onViewModeChange={setViewMode}
@@ -542,6 +580,15 @@ export function MapStage({ children }: { children: ReactNode }) {
             />
             <FeatureTooltip store={featureHover} />
             <GlobeTooltip store={markerHover} />
+            {sceneResort && atResort && !moving ? (
+              <CameraHud
+                handleRef={handleRef}
+                resort={sceneResort}
+                cameras={cameraList}
+                focus={cameraFocus}
+                hover={cameraHover}
+              />
+            ) : null}
           </div>
           <div
             aria-busy={moving}

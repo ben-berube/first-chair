@@ -49,6 +49,7 @@ export function MapControls({
         <span
           ref={headingRef}
           aria-hidden
+          data-testid="map-heading"
           className="hud-glass hud-numeric rounded-md px-2 py-1 text-[11px] text-muted-foreground"
         />
         <button type="button" onClick={onResetNorth} className={iconButton} title="Reset north">

@@ -2,10 +2,16 @@
 
 import { youtubeVideoId } from "@firstchair/adapters/camera-kind";
 import type { Camera } from "@firstchair/adapters";
-import { ExternalLinkIcon, LoaderIcon, VideoOffIcon, XIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ExternalLinkIcon,
+  LoaderIcon,
+  ScanEyeIcon,
+  VideoOffIcon,
+  XIcon,
+} from "lucide-react";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 
 import {
   CAMERA_KIND_LABEL,
@@ -37,6 +43,8 @@ type PlayerProps = {
   timeZone: string;
   onReady: () => void;
   onFail: (reason: CameraFailure) => void;
+  /** The picture's width over height, once known. */
+  onAspect?: ((aspect: number) => void) | undefined;
 };
 
 function failureText(reason: CameraFailure): string {
@@ -59,9 +67,13 @@ function failureText(reason: CameraFailure): string {
 }
 
 /** A still, reloaded every `refreshSeconds`. A failed reload keeps the last frame and says so. */
-function JpegFrame({ camera, timeZone, onReady, onFail }: PlayerProps) {
+function JpegFrame({ camera, timeZone, onReady, onFail, onAspect }: PlayerProps) {
   const [frame, setFrame] = useState<{ src: string; at: number } | null>(null);
   const [stale, setStale] = useState(false);
+  const aspectRef = useRef(onAspect);
+  useEffect(() => {
+    aspectRef.current = onAspect;
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -73,16 +85,18 @@ function JpegFrame({ camera, timeZone, onReady, onFail }: PlayerProps) {
     };
     function load() {
       const src = frameUrl(camera.url, Date.now(), camera.refreshSeconds);
-      image = new Image();
-      image.onload = () => {
+      const next = new Image();
+      image = next;
+      next.onload = () => {
         if (cancelled) return;
         loaded = true;
+        if (next.naturalHeight > 0) aspectRef.current?.(next.naturalWidth / next.naturalHeight);
         setFrame({ src, at: Date.now() });
         setStale(false);
         onReady();
         schedule();
       };
-      image.onerror = () => {
+      next.onerror = () => {
         if (cancelled) return;
         if (!loaded) {
           onFail("error");
@@ -91,7 +105,7 @@ function JpegFrame({ camera, timeZone, onReady, onFail }: PlayerProps) {
         setStale(true);
         schedule();
       };
-      image.src = src;
+      next.src = src;
     }
     load();
     return () => {
@@ -125,18 +139,20 @@ function JpegFrame({ camera, timeZone, onReady, onFail }: PlayerProps) {
 }
 
 /** A motion JPEG stream, which an `img` plays by itself. */
-function MjpegStream({ camera, onReady, onFail }: PlayerProps) {
+function MjpegStream({ camera, onReady, onFail, onAspect }: PlayerProps) {
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => {
     // Not every browser fires `load` for a multipart stream; a decoded first frame means it is playing.
     const poll = setInterval(() => {
-      if (ref.current?.naturalWidth) {
+      const img = ref.current;
+      if (img?.naturalWidth) {
         clearInterval(poll);
+        onAspect?.(img.naturalWidth / img.naturalHeight);
         onReady();
       }
     }, 500);
     return () => clearInterval(poll);
-  }, [onReady]);
+  }, [onReady, onAspect]);
   return (
     // eslint-disable-next-line @next/next/no-img-element -- a live multipart stream, not an optimizable image
     <img
@@ -272,8 +288,21 @@ function Unavailable({ camera, reason }: { camera: Camera; reason: CameraFailure
   );
 }
 
-/** The picture: the kind's player, a spinner until it shows something, and the resort link if it never does. */
-function CameraStage({ camera, timeZone }: { camera: Camera; timeZone: string }) {
+/**
+ * The picture: the kind's player, a spinner until it shows something, and the resort link if it never does. `fill`
+ * sizes it to its box instead of 16:9, without restarting the player.
+ */
+function CameraStage({
+  camera,
+  timeZone,
+  fill = false,
+  onAspect,
+}: {
+  camera: Camera;
+  timeZone: string;
+  fill?: boolean;
+  onAspect?: ((aspect: number) => void) | undefined;
+}) {
   const [state, setState] = useState<PlayState>(() =>
     isMixedContent(camera.url, window.location.protocol)
       ? { kind: "failed", reason: "mixed-content" }
@@ -299,13 +328,22 @@ function CameraStage({ camera, timeZone }: { camera: Camera; timeZone: string })
     <div
       data-testid="camera-stage"
       data-state={state.kind}
-      className="relative aspect-video overflow-hidden rounded-md bg-black/60"
+      className={cn(
+        "relative overflow-hidden rounded-md",
+        fill ? "size-full" : "aspect-video bg-black/60",
+      )}
     >
       {state.kind === "failed" ? (
         <Unavailable camera={camera} reason={state.reason} />
       ) : (
         <>
-          <Player camera={camera} timeZone={timeZone} onReady={onReady} onFail={onFail} />
+          <Player
+            camera={camera}
+            timeZone={timeZone}
+            onReady={onReady}
+            onFail={onFail}
+            onAspect={onAspect}
+          />
           {state.kind === "loading" ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 text-xs text-muted-foreground">
               <LoaderIcon className="size-4 animate-spin" aria-hidden />
@@ -330,17 +368,42 @@ export function KindBadge({ kind }: { kind: Camera["kind"] }) {
   );
 }
 
-/** The open camera, floating beside the left rail. Esc or the close button puts it away. */
+/**
+ * Where the viewer sits over the map: docked beside the left rail, anchored beside its billboard, or, while the map
+ * looks through the camera, its picture laid over the map and faded to half once the map has `arrived`, so the two can
+ * be compared. The owner moves an anchored panel, and sizes the overlaid picture (`camera-frame`), through `panelRef`.
+ */
+export type ViewerPlacement =
+  { kind: "docked" } | { kind: "anchored" } | { kind: "overlay"; arrived: boolean };
+
+const DOCKED: ViewerPlacement = { kind: "docked" };
+const iconButton =
+  "rounded-md p-1 text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50";
+const textButton =
+  "inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-xs font-medium outline-none hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-ring/50";
+
+/** The open camera over the map. Esc or the close button puts it away. */
 export function CameraViewer({
   camera,
   timeZone,
   system,
   onClose,
+  placement = DOCKED,
+  panelRef,
+  onLookThrough,
+  onExitLookThrough,
+  onAspect,
 }: {
   camera: Camera;
   timeZone: string;
   system: UnitSystem;
   onClose: () => void;
+  placement?: ViewerPlacement;
+  panelRef?: Ref<HTMLElement>;
+  /** Offered when given: swings the map into the camera's own view. */
+  onLookThrough?: (() => void) | undefined;
+  onExitLookThrough?: (() => void) | undefined;
+  onAspect?: ((aspect: number) => void) | undefined;
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -353,27 +416,85 @@ export function CameraViewer({
   }, [onClose]);
 
   const [, , elevation] = camera.position;
-  return createPortal(
+  const overlay = placement.kind === "overlay" ? placement : null;
+  return (
     <section
+      ref={panelRef}
       role="dialog"
       aria-label={`${camera.name} camera`}
-      className="hud-glass fixed top-20 left-[calc(0.75rem+16rem+0.75rem)] z-40 w-[min(40rem,calc(100vw-18.25rem))] rounded-lg p-2 lg:left-[calc(0.75rem+20rem+0.75rem)] lg:w-[min(40rem,calc(100vw-22.25rem))]"
+      data-placement={placement.kind}
+      className={cn(
+        overlay
+          ? "pointer-events-none absolute inset-0"
+          : "hud-glass pointer-events-auto absolute rounded-lg p-2",
+        placement.kind === "docked" &&
+          "top-20 left-[calc(0.75rem+16rem+0.75rem)] w-[min(40rem,calc(100%-18.25rem))] lg:left-[calc(0.75rem+20rem+0.75rem)] lg:w-[min(40rem,calc(100%-22.25rem))]",
+        placement.kind === "anchored" && "top-0 left-0 w-[min(26rem,calc(100%-22.25rem))]",
+      )}
     >
-      <header className="mb-2 flex items-center gap-2 px-1">
+      <header
+        className={cn(
+          "flex items-center gap-2 px-1",
+          overlay
+            ? "hud-glass pointer-events-auto absolute top-20 left-1/2 z-10 max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-lg py-1.5 pr-1.5 pl-3"
+            : "mb-2",
+        )}
+      >
         <h2 className="min-w-0 truncate text-sm font-semibold">{camera.name}</h2>
         <KindBadge kind={camera.kind} />
+        {overlay ? (
+          <>
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {overlay.arrived ? "Looking through" : "Swinging in…"}
+            </span>
+            <button type="button" onClick={onExitLookThrough} className={textButton}>
+              <ArrowLeftIcon className="size-3" aria-hidden />
+              Back to map
+            </button>
+          </>
+        ) : onLookThrough ? (
+          <button
+            type="button"
+            onClick={onLookThrough}
+            className={cn(textButton, "ml-auto")}
+            title="Swing the map into this camera's view"
+          >
+            <ScanEyeIcon className="size-3" aria-hidden />
+            Look through this cam
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={onClose}
-          className="ml-auto rounded-md p-1 text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className={cn(iconButton, !overlay && !onLookThrough && "ml-auto")}
           title="Close (Esc)"
         >
           <XIcon className="size-4" aria-hidden />
           <span className="sr-only">Close camera</span>
         </button>
       </header>
-      <CameraStage key={camera.id} camera={camera} timeZone={timeZone} />
-      <footer className="mt-2 flex items-center justify-between gap-2 px-1 text-[11px] text-muted-foreground">
+      <div
+        data-testid="camera-frame"
+        className={cn(
+          overlay &&
+            "absolute overflow-hidden rounded-sm ring-1 ring-white/40 transition-opacity duration-700",
+          overlay && (overlay.arrived ? "opacity-50" : "opacity-0"),
+        )}
+      >
+        <CameraStage
+          key={camera.id}
+          camera={camera}
+          timeZone={timeZone}
+          fill={overlay !== null}
+          onAspect={onAspect}
+        />
+      </div>
+      <footer
+        className={cn(
+          "mt-2 flex items-center justify-between gap-2 px-1 text-[11px] text-muted-foreground",
+          overlay && "hidden",
+        )}
+      >
         <span className="hud-numeric">
           {formatElevation(elevation, system)}
           {camera.bearing !== undefined ? ` · ${facing(camera.bearing)}` : ""}
@@ -388,7 +509,6 @@ export function CameraViewer({
           <ExternalLinkIcon className="size-3" aria-hidden />
         </a>
       </footer>
-    </section>,
-    document.body,
+    </section>
   );
 }

@@ -10,7 +10,7 @@ import {
   PlayIcon,
   RadioIcon,
 } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import { useResortScene } from "@/components/map/map-stage";
 import { frameUrl, hasThumbnail } from "@/lib/cameras/frame";
@@ -18,7 +18,7 @@ import { formatElevation, defaultUnitSystem } from "@/lib/conditions/units";
 import { useUnitSystem } from "@/lib/conditions/use-units";
 import { cn } from "@/lib/utils";
 
-import { CameraViewer, KindBadge } from "./camera-viewer";
+import { KindBadge } from "./camera-viewer";
 
 const heading = "font-mono text-[11px] tracking-widest text-muted-foreground uppercase";
 
@@ -52,17 +52,19 @@ function Thumbnail({ camera, epoch }: { camera: Camera; epoch: number }) {
   );
 }
 
-/** The resort's webcams in the left rail, each with a thumbnail where it has a still and its kind. One opens at a time. */
+/**
+ * The resort's webcams in the left rail, each with a thumbnail where it has a still and its kind. Picking one flies to
+ * its billboard and opens it there; one opens at a time.
+ */
 export function CamerasPanel() {
-  const { cameras } = useResortScene();
+  const { cameras, cameraFocus, hidden } = useResortScene();
+  const flyToBillboard = !hidden.has("cameras");
   const resort = cameras.slug ? getResort(cameras.slug) : undefined;
   const [system] = useUnitSystem(resort ? defaultUnitSystem(resort.country) : "imperial");
-  const [openId, setOpenId] = useState<string | null>(null);
   const [epoch] = useState(() => Date.now());
-  const close = useCallback(() => setOpenId(null), []);
+  const { openId } = cameraFocus;
 
   const list = cameras.data?.cameras ?? [];
-  const open = list.find((c) => c.id === openId) ?? null;
   const webcamsUrl = cameras.data?.webcamsUrl ?? resort?.webcamsUrl;
 
   return (
@@ -99,7 +101,11 @@ export function CamerasPanel() {
                 <button
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => setOpenId(selected ? null : camera.id)}
+                  onClick={() =>
+                    selected
+                      ? cameraFocus.close()
+                      : cameraFocus.open(camera.id, { fly: flyToBillboard })
+                  }
                   className={cn(
                     "flex w-full items-center gap-2 rounded-md border px-1.5 py-1 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
                     selected
@@ -121,9 +127,6 @@ export function CamerasPanel() {
           })}
         </ul>
       )}
-      {open && resort ? (
-        <CameraViewer camera={open} timeZone={resort.timezone} system={system} onClose={close} />
-      ) : null}
     </section>
   );
 }
