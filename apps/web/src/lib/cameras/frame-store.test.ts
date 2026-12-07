@@ -38,8 +38,9 @@ describe("frameStoreFromEnv", () => {
     );
   });
 
-  it("falls back to a local directory off Vercel, and to nothing on Vercel", () => {
+  it("falls back to a local directory, but not on Vercel or a GitHub runner", () => {
     expect(frameStoreFromEnv({})?.kind).toBe("local");
     expect(frameStoreFromEnv({ VERCEL: "1" })).toBeNull();
+    expect(frameStoreFromEnv({ GITHUB_ACTIONS: "true" })).toBeNull();
   });
 });

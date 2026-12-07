@@ -1,11 +1,7 @@
 import { camSnapshotsBefore, deleteCamSnapshots } from "@firstchair/db";
 
 import { ARCHIVE_RETENTION_MS } from "@/lib/cameras/archive";
-import {
-  FRAME_STORE_MISSING,
-  frameStoreFromEnv,
-  type FrameStore,
-} from "@/lib/cameras/frame-store";
+import { FRAME_STORE_MISSING, frameStoreFromEnv, type FrameStore } from "@/lib/cameras/frame-store";
 import type { CronJob } from "../types";
 
 export type PruneJobOptions = {

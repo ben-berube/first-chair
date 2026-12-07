@@ -51,10 +51,14 @@ describe("jpeg helpers", () => {
 describe("jpegGrabber", () => {
   it("returns the still and the host's Last-Modified", async () => {
     const body = asset("frame.jpg");
-    const grab = jpegGrabber(async () =>
-      new Response(body, {
-        headers: { "content-type": "image/jpeg", "last-modified": "Tue, 01 Dec 2026 16:58:00 GMT" },
-      }),
+    const grab = jpegGrabber(
+      async () =>
+        new Response(body, {
+          headers: {
+            "content-type": "image/jpeg",
+            "last-modified": "Tue, 01 Dec 2026 16:58:00 GMT",
+          },
+        }),
     );
     const frame = await grab(camera("jpeg", "https://cams.example.com/a.jpg"));
     expect(frame.body.byteLength).toBe(body.byteLength);
@@ -62,8 +66,8 @@ describe("jpegGrabber", () => {
   });
 
   it("has no frame time without Last-Modified, and throws on a failed fetch", async () => {
-    const ok = jpegGrabber(async () =>
-      new Response(asset("frame.jpg"), { headers: { "content-type": "image/jpeg" } }),
+    const ok = jpegGrabber(
+      async () => new Response(asset("frame.jpg"), { headers: { "content-type": "image/jpeg" } }),
     );
     expect((await ok(camera("jpeg", "https://cams.example.com/a.jpg"))).frameTime).toBeNull();
     const down = jpegGrabber(async () => new Response("no", { status: 503 }));

@@ -160,9 +160,9 @@ describe("parseCameraFile", () => {
   });
 
   it("fails an archive flag on a kind with no still to grab", () => {
-    expect(
-      parseCameraFile("copper-mountain", [{ ...entry, archive: true }])[0]?.archive,
-    ).toBe(true);
+    expect(parseCameraFile("copper-mountain", [{ ...entry, archive: true }])[0]?.archive).toBe(
+      true,
+    );
     expect(() =>
       parseCameraFile("copper-mountain", [
         {

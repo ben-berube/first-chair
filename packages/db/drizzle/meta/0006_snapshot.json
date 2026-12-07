@@ -1295,43 +1295,22 @@
     "public.lift_status": {
       "name": "lift_status",
       "schema": "public",
-      "values": [
-        "open",
-        "closed",
-        "hold",
-        "scheduled",
-        "unknown"
-      ]
+      "values": ["open", "closed", "hold", "scheduled", "unknown"]
     },
     "public.trail_difficulty": {
       "name": "trail_difficulty",
       "schema": "public",
-      "values": [
-        "green",
-        "blue",
-        "black",
-        "double-black",
-        "terrain-park"
-      ]
+      "values": ["green", "blue", "black", "double-black", "terrain-park"]
     },
     "public.trail_status": {
       "name": "trail_status",
       "schema": "public",
-      "values": [
-        "open",
-        "closed",
-        "groomed",
-        "unknown"
-      ]
+      "values": ["open", "closed", "groomed", "unknown"]
     },
     "public.weather_point": {
       "name": "weather_point",
       "schema": "public",
-      "values": [
-        "base",
-        "mid",
-        "summit"
-      ]
+      "values": ["base", "mid", "summit"]
     }
   },
   "schemas": {},

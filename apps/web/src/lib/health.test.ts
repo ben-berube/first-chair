@@ -54,7 +54,7 @@ describe("getHealth", () => {
   it("reports the cron route as reachable once CRON_SECRET is set", async () => {
     expect((await getHealth({ CRON_SECRET: "s" })).cron).toEqual({
       endpoint: "/api/cron/[job]",
-      jobs: ["cams", "noop", "snotel", "status", "weather"],
+      jobs: ["cams", "noop", "prune", "snotel", "status", "weather"],
       reachable: true,
       persistence: "logs",
     });

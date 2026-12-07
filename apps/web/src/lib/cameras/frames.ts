@@ -50,7 +50,9 @@ export function parseFramesWindow(
   if (fromParam === null) return { error: "from is not an ISO 8601 time" };
   const to = new Date(Math.min((toParam ?? now).getTime(), now.getTime()));
   const earliest = now.getTime() - ARCHIVE_RETENTION_MS;
-  const from = new Date(Math.max((fromParam ?? new Date(to.getTime() - DAY_MS)).getTime(), earliest));
+  const from = new Date(
+    Math.max((fromParam ?? new Date(to.getTime() - DAY_MS)).getTime(), earliest),
+  );
   if (from.getTime() > to.getTime()) return { error: "from must be before to" };
   return { from, to };
 }

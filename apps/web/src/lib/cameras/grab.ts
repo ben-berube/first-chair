@@ -107,7 +107,8 @@ export function hlsGrabber(
           return;
         }
         const body = new Uint8Array(Buffer.concat(chunks));
-        if (!isJpeg(body)) reject(new Error(`ffmpeg returned no frame${stderr ? `: ${stderr}` : ""}`));
+        if (!isJpeg(body))
+          reject(new Error(`ffmpeg returned no frame${stderr ? `: ${stderr}` : ""}`));
         else resolvePromise({ body, frameTime: null });
       };
       const timer = setTimeout(

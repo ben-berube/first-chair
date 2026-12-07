@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  civilDaylight,
-  daylightWindows,
-  isCivilDaylight,
-  longestDaylightGap,
-} from "./daylight";
+import { civilDaylight, daylightWindows, isCivilDaylight, longestDaylightGap } from "./daylight";
 
 /** Union Peak, Copper Mountain. */
 const LAT = 39.46833;

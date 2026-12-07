@@ -67,7 +67,12 @@ describe.skipIf(!adminUrl)("cam snapshots (TEST_DATABASE_URL)", () => {
     const old = await camSnapshotsBefore(db, new Date("2026-12-01T15:05:00Z"), 10);
     expect(old).toHaveLength(2);
     expect(old[0]?.blobUrl).toContain("cam-b");
-    expect(await deleteCamSnapshots(db, old.map((r) => r.id))).toBe(2);
+    expect(
+      await deleteCamSnapshots(
+        db,
+        old.map((r) => r.id),
+      ),
+    ).toBe(2);
     expect(await camSnapshotsBefore(db, new Date("2026-12-01T15:05:00Z"), 10)).toEqual([]);
     expect(await deleteCamSnapshots(db, [])).toBe(0);
   });

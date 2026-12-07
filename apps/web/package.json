@@ -11,7 +11,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "weather:seed": "tsx scripts/seed-weather.ts"
+    "weather:seed": "tsx scripts/seed-weather.ts",
+    "cams:seed": "tsx scripts/seed-cams.ts",
+    "cams:hls": "tsx scripts/cams-hls.ts"
   },
   "dependencies": {
     "@deck.gl/core": "~9.4.2",

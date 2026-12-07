@@ -83,16 +83,17 @@ export const DEFAULT_LOCAL_FRAME_DIR = ".blob";
 
 /**
  * `CAMS_BLOB_READ_WRITE_TOKEN` selects the private Blob store. Without it the archive uses a local directory
- * (`CAMS_LOCAL_BLOB_DIR`, default `.blob` in the app), except on Vercel, where there is no disk to keep and the
- * archive is off until the token is set.
+ * (`CAMS_LOCAL_BLOB_DIR`, default `.blob` in the app), except on Vercel and GitHub Actions, where nothing on disk
+ * outlives the run and the archive is off until the token is set.
  */
 export function frameStoreFromEnv(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): FrameStore | null {
   const token = env.CAMS_BLOB_READ_WRITE_TOKEN;
   if (token) return vercelBlobFrameStore(token);
-  if (env.VERCEL) return null;
+  if (env.VERCEL || env.GITHUB_ACTIONS) return null;
   return localFrameStore(env.CAMS_LOCAL_BLOB_DIR || join(process.cwd(), DEFAULT_LOCAL_FRAME_DIR));
 }
 
-export const FRAME_STORE_MISSING = "CAMS_BLOB_READ_WRITE_TOKEN is not set, so there is nowhere to archive frames";
+export const FRAME_STORE_MISSING =
+  "CAMS_BLOB_READ_WRITE_TOKEN is not set, so there is nowhere to archive frames";

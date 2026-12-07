@@ -1,7 +1,4 @@
-import {
-  archivedCameras,
-  type ArchivedCamera,
-} from "@firstchair/adapters/cameras";
+import { archivedCameras, type ArchivedCamera } from "@firstchair/adapters/cameras";
 import { DUE_TOLERANCE_MS, errorMessage, type ArchivableCameraKind } from "@firstchair/adapters";
 import {
   camWritesSince,
@@ -16,11 +13,7 @@ import {
 
 import { ARCHIVE_INTERVAL_MINUTES, framePathname, toFrameInstant } from "@/lib/cameras/archive";
 import { isCivilDaylight } from "@/lib/cameras/daylight";
-import {
-  FRAME_STORE_MISSING,
-  frameStoreFromEnv,
-  type FrameStore,
-} from "@/lib/cameras/frame-store";
+import { FRAME_STORE_MISSING, frameStoreFromEnv, type FrameStore } from "@/lib/cameras/frame-store";
 import {
   hlsGrabber,
   isJpeg,
@@ -155,7 +148,8 @@ export function createCamsJob(options: CamsJobOptions = {}): CronJob {
 
     const budget = options.writeBudget ?? writeBudgetFromEnv();
     let remaining = Number.isFinite(budget)
-      ? budget - (await camWritesSince(db, CAM_JOBS, new Date(startedAt.getTime() - BUDGET_WINDOW_MS)))
+      ? budget -
+        (await camWritesSince(db, CAM_JOBS, new Date(startedAt.getTime() - BUDGET_WINDOW_MS)))
       : budget;
     if (remaining <= 0) {
       counts.overBudget = due.length;

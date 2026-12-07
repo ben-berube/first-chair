@@ -10,10 +10,16 @@ export const dynamic = "force-dynamic";
 const DAY_MS = 24 * 60 * 60_000;
 
 const notFound = () =>
-  Response.json({ error: "no such frame" }, { status: 404, headers: { "cache-control": "no-store" } });
+  Response.json(
+    { error: "no such frame" },
+    { status: 404, headers: { "cache-control": "no-store" } },
+  );
 
 /** One archived frame, streamed from the private Blob store. Only allowlisted cameras, only inside the retention. */
-export async function GET(_request: Request, ctx: RouteContext<"/api/cameras/[id]/frames/[frame]">) {
+export async function GET(
+  _request: Request,
+  ctx: RouteContext<"/api/cameras/[id]/frames/[frame]">,
+) {
   const { id, frame } = await ctx.params;
   const camera = cameraById(id);
   const at = frame.endsWith(".jpg") ? parseFrameKey(frame.slice(0, -".jpg".length)) : null;

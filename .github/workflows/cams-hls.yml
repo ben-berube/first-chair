@@ -1,0 +1,63 @@
+name: Webcam archive (HLS)
+
+# The Vercel cron archives still-image cameras; this grabs one frame from each archived HLS stream with ffmpeg, which
+# a Vercel function doesn't have. The job only stores a frame for cameras in civil daylight that are due (10 minutes),
+# so the wide UTC window below just has to cover daylight across North America. GitHub runs scheduled workflows on a
+# best-effort basis, often several minutes late, and pauses them after 60 days without repository activity.
+
+on:
+  schedule:
+    - cron: "*/10 0-3,11-23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cams-hls
+  cancel-in-progress: false
+
+jobs:
+  grab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: packages/adapters/cameras
+          sparse-checkout-cone-mode: false
+
+      # No HLS camera is archived yet; skip the install until one is.
+      - name: Any archived HLS cameras?
+        id: check
+        run: |
+          count=$(jq -s '[.[][] | select(.kind == "hls" and .archive == true)] | length' packages/adapters/cameras/*.json)
+          echo "Archived HLS cameras: $count"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - if: steps.check.outputs.count != '0'
+        uses: actions/checkout@v4
+
+      - if: steps.check.outputs.count != '0'
+        uses: pnpm/action-setup@v4
+
+      - if: steps.check.outputs.count != '0'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - if: steps.check.outputs.count != '0'
+        run: pnpm install --frozen-lockfile --filter "@firstchair/web..."
+
+      - if: steps.check.outputs.count != '0'
+        name: Install ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+
+      - if: steps.check.outputs.count != '0'
+        name: Grab frames
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          CAMS_BLOB_READ_WRITE_TOKEN: ${{ secrets.CAMS_BLOB_READ_WRITE_TOKEN }}
+          CAMS_BLOB_WRITE_BUDGET: ${{ vars.CAMS_BLOB_WRITE_BUDGET }}
+        run: pnpm --filter @firstchair/web cams:hls

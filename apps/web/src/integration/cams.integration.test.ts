@@ -23,24 +23,33 @@ const UNION_PEAK = "copper-mountain-union-peak";
 const camera = cameraById(UNION_PEAK) as ArchivedCamera;
 const [LNG, LAT] = camera.position;
 
-/** The Hobby schedule in vercel.json: `*\/15 6-19 * * *` in America/Denver (UTC-7 in winter). */
+/** The Hobby schedule in vercel.json: `*\/15 6-20 * * *` in America/Denver (UTC-7 in winter). */
 function hobbyTicks(fromIso: string, toIso: string): Date[] {
   const ticks: Date[] = [];
   for (let t = Date.parse(fromIso); t <= Date.parse(toIso); t += 15 * MINUTE) {
     const denverHour = new Date(t - 7 * HOUR).getUTCHours();
-    if (denverHour >= 6 && denverHour <= 19) ticks.push(new Date(t));
+    if (denverHour >= 6 && denverHour <= 20) ticks.push(new Date(t));
   }
   return ticks;
 }
 
 /** A camera host whose still changes every grab and says it was taken a minute before. */
-const changingCamera = (tick: () => Date): FrameGrabber => async () => {
-  const at = tick();
-  return {
-    body: syntheticFrame({ at, lat: LAT, lng: LNG, timeZone: "America/Denver", width: 160, height: 90 }),
-    frameTime: new Date(at.getTime() - MINUTE),
+const changingCamera =
+  (tick: () => Date): FrameGrabber =>
+  async () => {
+    const at = tick();
+    return {
+      body: syntheticFrame({
+        at,
+        lat: LAT,
+        lng: LNG,
+        timeZone: "America/Denver",
+        width: 160,
+        height: 90,
+      }),
+      frameTime: new Date(at.getTime() - MINUTE),
+    };
   };
-};
 
 const adminUrl = process.env.TEST_DATABASE_URL;
 
@@ -55,6 +64,7 @@ describe.skipIf(!adminUrl)("webcam archive against Postgres (TEST_DATABASE_URL)"
     vi.stubEnv("CAMS_LOCAL_BLOB_DIR", blobDir);
     vi.stubEnv("CAMS_BLOB_READ_WRITE_TOKEN", "");
     vi.stubEnv("VERCEL", "");
+    vi.stubEnv("GITHUB_ACTIONS", "");
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -69,7 +79,11 @@ describe.skipIf(!adminUrl)("webcam archive against Postgres (TEST_DATABASE_URL)"
     await rm(blobDir, { recursive: true, force: true });
   });
 
-  async function tickAt(at: Date, grab: FrameGrabber = changingCamera(() => at), writeBudget?: number) {
+  async function tickAt(
+    at: Date,
+    grab: FrameGrabber = changingCamera(() => at),
+    writeBudget?: number,
+  ) {
     const job = createCamsJob({
       cameras: () => [camera],
       grabbers: { jpeg: grab },
@@ -80,9 +94,12 @@ describe.skipIf(!adminUrl)("webcam archive against Postgres (TEST_DATABASE_URL)"
   }
 
   async function listFrames(id: string, query: string) {
-    const res = await framesList(new Request(`http://localhost/api/cameras/${id}/frames?${query}`), {
-      params: Promise.resolve({ id }),
-    });
+    const res = await framesList(
+      new Request(`http://localhost/api/cameras/${id}/frames?${query}`),
+      {
+        params: Promise.resolve({ id }),
+      },
+    );
     return { status: res.status, body: (await res.json()) as CameraFramesResponse };
   }
 
@@ -113,7 +130,10 @@ describe.skipIf(!adminUrl)("webcam archive against Postgres (TEST_DATABASE_URL)"
     // Midnight to midnight in Denver.
     const from = new Date("2026-11-30T07:00:00Z");
     const to = new Date("2026-12-01T07:00:00Z");
-    const { status, body } = await listFrames(UNION_PEAK, `from=${from.toISOString()}&to=${to.toISOString()}`);
+    const { status, body } = await listFrames(
+      UNION_PEAK,
+      `from=${from.toISOString()}&to=${to.toISOString()}`,
+    );
     expect(status).toBe(200);
     expect(body).toMatchObject({ archive: true, attribution: "© Copper Mountain Resort" });
     const times = body.frames.map((f) => Date.parse(f.at));
@@ -137,11 +157,16 @@ describe.skipIf(!adminUrl)("webcam archive against Postgres (TEST_DATABASE_URL)"
     vi.useFakeTimers({ now, toFake: ["Date"] });
     const noon = Date.parse("2026-11-30T19:00:00Z");
     const { body } = await listFrames(UNION_PEAK, "from=2026-11-30T07:00:00Z");
-    const i = nearestFrameIndex(body.frames.map((f) => Date.parse(f.at)), noon);
+    const i = nearestFrameIndex(
+      body.frames.map((f) => Date.parse(f.at)),
+      noon,
+    );
     const frame = body.frames[i]!;
     expect(Math.abs(Date.parse(frame.at) - noon)).toBeLessThanOrEqual(8 * MINUTE);
     expect(frame).toMatchObject({ width: 160, height: 90 });
-    expect(frame.url).toMatch(new RegExp(`^/api/cameras/${UNION_PEAK}/frames/\\d{8}T\\d{6}Z\\.jpg$`));
+    expect(frame.url).toMatch(
+      new RegExp(`^/api/cameras/${UNION_PEAK}/frames/\\d{8}T\\d{6}Z\\.jpg$`),
+    );
 
     const key = frame.url.split("/").pop()!;
     const res = await frameImage(new Request(`http://localhost${frame.url}`), {
@@ -158,7 +183,9 @@ describe.skipIf(!adminUrl)("webcam archive against Postgres (TEST_DATABASE_URL)"
     vi.useFakeTimers({ now, toFake: ["Date"] });
     expect((await listFrames("nope", "")).status).toBe(404);
     expect((await listFrames(UNION_PEAK, "from=yesterday")).status).toBe(400);
-    expect((await listFrames(UNION_PEAK, "from=2026-12-01T10:00:00Z&to=2026-12-01T09:00:00Z")).status).toBe(400);
+    expect(
+      (await listFrames(UNION_PEAK, "from=2026-12-01T10:00:00Z&to=2026-12-01T09:00:00Z")).status,
+    ).toBe(400);
     const other = await listFrames("copper-mountain-center-village", "");
     expect(other.body).toMatchObject({ archive: false, frames: [] });
 
@@ -166,14 +193,23 @@ describe.skipIf(!adminUrl)("webcam archive against Postgres (TEST_DATABASE_URL)"
       frameImage(new Request(`http://localhost/api/cameras/${id}/frames/${frame}`), {
         params: Promise.resolve({ id, frame }),
       });
-    expect((await image("copper-mountain-center-village", "20261130T190000Z.jpg")).status).toBe(404);
+    expect((await image("copper-mountain-center-village", "20261130T190000Z.jpg")).status).toBe(
+      404,
+    );
     expect((await image(UNION_PEAK, "..%2F..%2Fetc.jpg")).status).toBe(404);
     expect((await image(UNION_PEAK, "20261130T190000Z.png")).status).toBe(404);
     expect((await image(UNION_PEAK, "20261130T031500Z.jpg")).status).toBe(404);
   });
 
   it("skips the write when a frozen camera sends the same frame again", async () => {
-    const frozen = syntheticFrame({ at: new Date("2026-12-01T17:14:00Z"), lat: LAT, lng: LNG, timeZone: "America/Denver", width: 160, height: 90 });
+    const frozen = syntheticFrame({
+      at: new Date("2026-12-01T17:14:00Z"),
+      lat: LAT,
+      lng: LNG,
+      timeZone: "America/Denver",
+      width: 160,
+      height: 90,
+    });
     const grab: FrameGrabber = async () => ({ body: frozen, frameTime: null });
     const first = await tickAt(new Date("2026-12-01T17:15:00Z"), grab);
     const second = await tickAt(new Date("2026-12-01T17:30:00Z"), grab);

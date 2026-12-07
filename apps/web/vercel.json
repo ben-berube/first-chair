@@ -26,9 +26,15 @@
       "requestMethod": "GET"
     },
     "cams": {
-      "schedule": "*/15 7-17 * * *",
+      "schedule": "*/15 6-20 * * *",
       "timezone": "America/Denver",
       "path": "/api/cron/cams",
+      "requestMethod": "GET"
+    },
+    "prune": {
+      "schedule": "45 3 * * *",
+      "timezone": "America/Denver",
+      "path": "/api/cron/prune",
       "requestMethod": "GET"
     }
   }

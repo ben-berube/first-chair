@@ -33,9 +33,9 @@ describe("captureTime", () => {
   });
 
   it("never repeats or goes before the previous frame", () => {
-    expect(
-      captureTime(at("2026-12-01T16:50:00Z"), fetched, at("2026-12-01T16:50:00Z")),
-    ).toEqual(at("2026-12-01T17:00:30Z"));
+    expect(captureTime(at("2026-12-01T16:50:00Z"), fetched, at("2026-12-01T16:50:00Z"))).toEqual(
+      at("2026-12-01T17:00:30Z"),
+    );
   });
 });
 

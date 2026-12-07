@@ -101,7 +101,8 @@ export function syntheticFrame(input: SyntheticFrameInput): Uint8Array {
   const seed = Math.floor(input.at.getTime() / 60_000);
 
   const far = (x: number) =>
-    height * (0.38 + 0.08 * Math.sin(x / 61 + 1.3) + 0.05 * Math.sin(x / 23) + 0.02 * Math.sin(x / 7));
+    height *
+    (0.38 + 0.08 * Math.sin(x / 61 + 1.3) + 0.05 * Math.sin(x / 23) + 0.02 * Math.sin(x / 7));
   const near = (x: number) =>
     height * (0.63 + 0.06 * Math.sin(x / 83 + 4) + 0.03 * Math.sin(x / 29 + 2));
 
@@ -121,7 +122,10 @@ export function syntheticFrame(input: SyntheticFrameInput): Uint8Array {
         const edge = 0.85 + 0.25 * Math.sin(x / 11) * Math.sin(x / 5 + y / 9);
         const snowy = depthBelowRidge < snowLine * edge;
         const shade = 0.6 + 0.4 * Math.sin(x / 37 + y / 19) ** 2;
-        c = scale(snowy ? SNOW : ROCK, (0.12 + 0.88 * light) * (snowy ? 0.82 + 0.18 * shade : shade));
+        c = scale(
+          snowy ? SNOW : ROCK,
+          (0.12 + 0.88 * light) * (snowy ? 0.82 + 0.18 * shade : shade),
+        );
       } else {
         const stand = Math.sin(x / 13) * Math.sin(y / 7 + x / 29) + Math.sin(x / 5 + y / 3) * 0.4;
         const tree = stand > 0.55 - snowLine * 0.6;
