@@ -11,6 +11,7 @@
     "refreshSeconds": 300,
     "attribution": "© Copper Mountain Resort",
     "attributionUrl": "https://www.coppercolorado.com/the-mountain/webcams/",
+    "archive": true,
     "placement": "Union Mountain summit (OSM natural=peak, 12,300 ft, the resort's top elevation). Bearing estimated: north-northeast over Union Bowl toward the villages."
   },
   {

@@ -6,6 +6,14 @@ export {
   DatabaseNotConfiguredError,
   type Database,
 } from "./client";
+export {
+  camSnapshotsBefore,
+  camSnapshotsBetween,
+  camWritesSince,
+  deleteCamSnapshots,
+  insertCamSnapshot,
+  latestCamSnapshots,
+} from "./cams";
 export { latestRunPerAdapter, latestRunPerJob, pingDatabase, recordAdapterRun } from "./runs";
 export {
   insertStatusSnapshots,

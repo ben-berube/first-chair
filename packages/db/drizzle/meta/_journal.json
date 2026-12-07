@@ -43,6 +43,13 @@
       "when": 1796326719401,
       "tag": "0005_weather_alert_office",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796666836015,
+      "tag": "0006_cam_snapshot_hash",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@ import { cronJobs, getCronJob } from "./registry";
 
 describe("cron job registry", () => {
   it("registers every export of the jobs module by name", () => {
-    expect(Object.keys(cronJobs).sort()).toEqual(["cams", "noop", "snotel", "status", "weather"]);
+    expect(Object.keys(cronJobs).sort()).toEqual(["cams", "noop", "prune", "snotel", "status", "weather"]);
   });
 
   it("looks jobs up by name", () => {
