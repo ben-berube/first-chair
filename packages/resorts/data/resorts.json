@@ -868,7 +868,7 @@
       "website": "https://www.dolomitisuperski.com/en",
       "openSkiData": {
         "skiAreaIds": [
-          "2f31309864359e3bbc3810edc61641e82a952723",
+          "19a65499031a42ff534d90a6ae9b9524bceb40aa",
           "a848fe66f4aa22f54b96871f9b731c037c04a43f",
           "dcb15d6d8592e307e3cf6da3bc1dd4e759d75d90"
         ],
@@ -1496,7 +1496,7 @@
       "snowReportUrl": "https://www.revelstokemountainresort.com/mountain/conditions/snow-report/",
       "webcamsUrl": "https://www.revelstokemountainresort.com/mountain/conditions/webcams/",
       "openSkiData": {
-        "skiAreaIds": ["f2df72ab0a583e1183c56c0a84810bf686d2eb9c"],
+        "skiAreaIds": ["6faaf565a7e86fda4d669a8faa004d9aa5b7ad49"],
         "wikidataId": "Q7317881",
         "osmIds": ["way/475720359"]
       },
@@ -1655,7 +1655,7 @@
       "statusUrl": "https://www.skilouise.com/explore-winter/winter-ski-ride/lift-runs-parks-status/",
       "snowReportUrl": "https://www.skilouise.com/snow-conditions/",
       "openSkiData": {
-        "skiAreaIds": ["a29f5a7e7e0f4ce37aa98e1335aa75d994b791f8"],
+        "skiAreaIds": ["df5bcaa2d80a82e1fea8cce7a4a4383250c3a296"],
         "osmIds": ["way/1388611703"]
       },
       "camera": { "center": [-116.15071, 51.45419], "zoom": 13.5, "pitch": 60, "bearing": 25 },
@@ -2443,7 +2443,7 @@
       "snowReportUrl": "https://tamarackidaho.com/the-mountain/snow-report",
       "webcamsUrl": "https://tamarackidaho.com/about/webcams",
       "openSkiData": {
-        "skiAreaIds": ["063937ba03fcc9ee00d5a60da62d664623841eec"],
+        "skiAreaIds": ["709dfba10dea3722558fb25c277b7d0d884cb48b"],
         "osmIds": ["way/1232164006"]
       },
       "camera": { "center": [-116.14225, 44.67663], "zoom": 13.75, "pitch": 60, "bearing": 285 },
