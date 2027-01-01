@@ -470,7 +470,7 @@
       "statusUrl": "https://www.alta.com/lift-terrain-status",
       "snowReportUrl": "https://www.alta.com/weather",
       "openSkiData": {
-        "skiAreaIds": ["317407e2fb14035f61d6d927530f04e42b3a277b"],
+        "skiAreaIds": ["790fdeb1e3494151dfb74ab489c5455eb080bcb1"],
         "osmIds": ["way/1023308077"]
       },
       "camera": { "center": [-111.63312, 40.57792], "zoom": 14, "pitch": 60, "bearing": 160 },
@@ -557,7 +557,7 @@
       "elevation": { "base": 2451, "summit": 3777 },
       "website": "https://www.aspensnowmass.com/four-mountains/aspen-highlands",
       "openSkiData": {
-        "skiAreaIds": ["0469463129ab65721499780f98a6394662564f32"],
+        "skiAreaIds": ["80ee215a4b72615269e53b78e03f9e39ad5e3dbf"],
         "wikidataId": "Q4807815",
         "osmIds": ["way/530531926"]
       },
@@ -868,9 +868,9 @@
       "website": "https://www.dolomitisuperski.com/en",
       "openSkiData": {
         "skiAreaIds": [
-          "2f31309864359e3bbc3810edc61641e82a952723",
           "a848fe66f4aa22f54b96871f9b731c037c04a43f",
-          "dcb15d6d8592e307e3cf6da3bc1dd4e759d75d90"
+          "dcb15d6d8592e307e3cf6da3bc1dd4e759d75d90",
+          "faf58e1c65fba1248da688dc312774185316b275"
         ],
         "wikidataId": "Q1236314",
         "osmIds": ["relation/13798381", "relation/13798382", "way/540659516"]
@@ -894,7 +894,7 @@
       "website": "https://www.princehotels.co.jp/ski/furano/winter/",
       "snowReportUrl": "https://www.princehotels.co.jp/ski/furano/informations/snowreport",
       "openSkiData": {
-        "skiAreaIds": ["e197429644be3ecdfd0d5ef7fb5703a1b2754a22"],
+        "skiAreaIds": ["c6eb485fc8b476abb87296c234b28f75eb14d706"],
         "wikidataId": "Q5509476",
         "osmIds": ["way/598421263"]
       },
@@ -1496,7 +1496,7 @@
       "snowReportUrl": "https://www.revelstokemountainresort.com/mountain/conditions/snow-report/",
       "webcamsUrl": "https://www.revelstokemountainresort.com/mountain/conditions/webcams/",
       "openSkiData": {
-        "skiAreaIds": ["f2df72ab0a583e1183c56c0a84810bf686d2eb9c"],
+        "skiAreaIds": ["6faaf565a7e86fda4d669a8faa004d9aa5b7ad49"],
         "wikidataId": "Q7317881",
         "osmIds": ["way/475720359"]
       },
@@ -1655,7 +1655,7 @@
       "statusUrl": "https://www.skilouise.com/explore-winter/winter-ski-ride/lift-runs-parks-status/",
       "snowReportUrl": "https://www.skilouise.com/snow-conditions/",
       "openSkiData": {
-        "skiAreaIds": ["a29f5a7e7e0f4ce37aa98e1335aa75d994b791f8"],
+        "skiAreaIds": ["df5bcaa2d80a82e1fea8cce7a4a4383250c3a296"],
         "osmIds": ["way/1388611703"]
       },
       "camera": { "center": [-116.15071, 51.45419], "zoom": 13.5, "pitch": 60, "bearing": 25 },
@@ -1681,6 +1681,7 @@
       "webcamsUrl": "https://banffnorquay.com/webcam/",
       "openSkiData": {
         "skiAreaIds": ["aedc10b0b4b20c17f083be799be906cc5fdb41ac"],
+        "wikidataId": "Q14874871",
         "osmIds": ["way/1563251164"]
       },
       "camera": { "center": [-115.60768, 51.20546], "zoom": 14, "pitch": 60, "bearing": 205 },
@@ -1850,6 +1851,7 @@
       "webcamsUrl": "https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/webcams",
       "openSkiData": {
         "skiAreaIds": ["9f1d79969a331ae7d0969bf41f5d4910c7d07a0d"],
+        "wikidataId": "Q749825",
         "osmIds": ["way/1138470815"]
       },
       "camera": { "center": [-119.90391, 50.89262], "zoom": 13.75, "pitch": 60, "bearing": 305 },
@@ -2443,7 +2445,7 @@
       "snowReportUrl": "https://tamarackidaho.com/the-mountain/snow-report",
       "webcamsUrl": "https://tamarackidaho.com/about/webcams",
       "openSkiData": {
-        "skiAreaIds": ["063937ba03fcc9ee00d5a60da62d664623841eec"],
+        "skiAreaIds": ["709dfba10dea3722558fb25c277b7d0d884cb48b"],
         "osmIds": ["way/1232164006"]
       },
       "camera": { "center": [-116.14225, 44.67663], "zoom": 13.75, "pitch": 60, "bearing": 285 },
